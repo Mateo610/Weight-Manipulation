@@ -1,0 +1,1 @@
+{"model": "qwen3.5-4b", "id": "Qwen/Qwen3.5-4B", "mode": "think", "task": "fix_error", "cond": "as_object", "n": 180, "seed": 0, "rows": [], "unsupported": "chat template dropped a tool result"}
