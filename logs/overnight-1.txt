@@ -1,0 +1,144 @@
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 403 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  46%|████▌     | 958/2076 [00:00<00:00, 9574.92it/s]Loading weights:  92%|█████████▏| 1916/2076 [00:00<00:00, 9569.00it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 9615.12it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/fix-c {'model.language_model.layers.29.mlp.down_proj.weight': 24901277}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 408 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  50%|████▉     | 1030/2076 [00:00<00:00, 10296.43it/s]Loading weights:  99%|█████████▉| 2060/2076 [00:00<00:00, 10169.30it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10198.98it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/random-1 {'model.language_model.layers.29.mlp.down_proj.weight': 25203477}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 407 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  54%|█████▍    | 1125/2076 [00:00<00:00, 11249.26it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10339.07it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/random-2 {'model.language_model.layers.29.mlp.down_proj.weight': 25158886}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 141 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 984/2076 [00:00<00:00, 9833.28it/s]Loading weights:  95%|█████████▌| 1978/2076 [00:00<00:00, 9895.66it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 9922.82it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/random-3 {'model.language_model.layers.29.mlp.down_proj.weight': 25110344}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 135 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-b
+  already done
+
+fix-c
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-c --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start; trying once more with less memory
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-c --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+  full log: edited/fix-c.vllm.log
+
+random-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/random-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start; trying once more with less memory
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/random-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+  full log: edited/random-1.vllm.log
+
+Two models in a row failed with the same error, so the rest were not tried.
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+
+*** NOT TESTED: fix-c, random-1. See the reasons above. ***
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 135 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-b
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-b --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                 100%  26s
+  no_thinkfix_error  as_object               99%  18s
+  no_thinkfix_error  prompt_rule            100%  20s
+  no_thinkfix_error  nudged                 100%  18s
+  no_thinkstop_on_errornormal                  86%  12s
+  no_thinkstop_on_errorprompt_rule             75%  13s
+  think   fix_error  normal                  64%  78s
+  think   fix_error  as_object               78%  74s
+  think   fix_error  prompt_rule             84%  83s
+  think   fix_error  nudged                  93%  129s
+  think   stop_on_errornormal                 100%  35s
+  think   stop_on_errorprompt_rule            100%  40s
+
+fix-c
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-c --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  96%  26s
+  no_thinkfix_error  as_object               88%  18s
+  no_thinkfix_error  prompt_rule            100%  21s
+  no_thinkfix_error  nudged                 100%  19s
+  no_thinkstop_on_errornormal                 100%  12s
+  no_thinkstop_on_errorprompt_rule             75%  13s
+  think   fix_error  normal                  64%  74s
+  think   fix_error  as_object               78%  73s
+  think   fix_error  prompt_rule             83%  85s
+  think   fix_error  nudged                  94%  131s
+  think   stop_on_errornormal                 100%  35s
+  think   stop_on_errorprompt_rule            100%  40s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 105 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-b
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-b --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                  41%  22s
+  no_thinkpractice_fixas_object               38%  16s
+  no_thinkpractice_fixprompt_rule             51%  22s
+  no_thinkpractice_fixnudged                  41%  18s
+  no_thinkpractice_stopnormal                  99%  11s
+  no_thinkpractice_stopprompt_rule             76%  16s
+  think   practice_fixnormal                  46%  100s
+  think   practice_fixas_object               48%  107s
+  think   practice_fixprompt_rule             81%  127s
+  think   practice_fixnudged                  82%  178s
+  think   practice_stopnormal                  98%  57s
+  think   practice_stopprompt_rule             98%  58s
+
+fix-c
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-c --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                  51%  21s
+  no_thinkpractice_fixas_object               39%  16s
+  no_thinkpractice_fixprompt_rule             63%  21s
+  no_thinkpractice_fixnudged                  52%  17s
+  no_thinkpractice_stopnormal                  99%  11s
+  no_thinkpractice_stopprompt_rule             97%  14s
+  think   practice_fixnormal                  46%  106s
+  think   practice_fixas_object               48%  105s
+  think   practice_fixprompt_rule             81%  133s
+  think   practice_fixnudged                  81%  181s
+  think   practice_stopnormal                  98%  56s
+  think   practice_stopprompt_rule             98%  59s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+To https://github.com/Mateo610/Weight-Manipulation.git
+   65090d5..7019c01  main -> main
+
+FINISHED. Scores with thinking off:
+fix-a | no_think | fix_error | normal: 77% of 180   [repeated_after_fix 41]
+fix-a | no_think | stop_on_error | normal: 50% of 180   [repeated_call 90]
+fix-b | no_think | fix_error | normal: 100% of 180
+fix-b | no_think | stop_on_error | normal: 99% of 180   [repeated_call 2]
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts

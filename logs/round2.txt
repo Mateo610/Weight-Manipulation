@@ -1,0 +1,193 @@
+=== started Wed Dec 23 07:48:30 AM EST 2026
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 321 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  51%|█████     | 1058/2076 [00:00<00:00, 10530.47it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10406.89it/s]
+model loaded, 42 layers; measuring the untouched model...
+                                           fix       chain        stop       again        done       after after_blank  fix margin    drift
+untouched model                             0%        100%        100%        100%        100%        100%          0%        -3.2   0.0000
+#14 layers 25 x1.5 rule                    91%        100%        100%        100%        100%        100%          0%         3.1   0.0006
+#15 layers 25 x2 rule                     100%        100%        100%        100%        100%        100%          0%         3.5   0.0004
+#16 layers 25 x3 rule                     100%        100%        100%        100%        100%        100%          0%         3.7   0.0003
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 132 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  49%|████▉     | 1015/2076 [00:00<00:00, 10114.51it/s]Loading weights:  98%|█████████▊| 2027/2076 [00:00<00:00, 9401.33it/s] Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 9500.17it/s]
+model loaded, 42 layers; measuring the untouched model...
+                                           fix       chain        stop       again        done       after after_blank  fix margin    drift
+untouched model                             0%        100%        100%        100%        100%        100%          0%        -3.2   0.0000
+#17 layers 29 x1.5 rule                   100%        100%        100%        100%        100%        100%          0%         5.0   0.0006
+#18 layers 29 x2 rule                     100%        100%        100%        100%        100%        100%          0%         5.5   0.0007
+#19 layers 29 x3 rule                     100%        100%        100%        100%        100%        100%          0%         6.0   0.0007
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 132 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  51%|█████     | 1050/2076 [00:00<00:00, 10461.85it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10202.87it/s]
+model loaded, 42 layers; measuring the untouched model...
+                                           fix       chain        stop       again        done       after after_blank  fix margin    drift
+untouched model                             0%        100%        100%        100%        100%        100%          0%        -3.2   0.0000
+#20 layers 34 x1.5 rule                   100%        100%        100%        100%        100%        100%          0%         2.6   0.0006
+#21 layers 34 x2 rule                     100%        100%        100%        100%        100%        100%          0%         2.9   0.0006
+#22 layers 34 x3 rule                     100%        100%        100%        100%        100%        100%          0%         3.2   0.0005
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 132 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 1081/2076 [00:00<00:00, 10791.20it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10451.86it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/fix-d {'model.language_model.layers.29.mlp.down_proj.weight': 25239276}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 132 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 1093/2076 [00:00<00:00, 10904.82it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10653.00it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/fix-e {'model.language_model.layers.29.mlp.down_proj.weight': 24990339}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 132 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 1195/2076 [00:00<00:00, 11945.74it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10856.95it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/rand-1 {'model.language_model.layers.29.mlp.down_proj.weight': 25274784}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 130 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  64%|██████▎   | 1321/2076 [00:00<00:00, 13151.53it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 12237.04it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/rand-2 {'model.language_model.layers.29.mlp.down_proj.weight': 25230715}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 130 MiB, 24576 MiB (name, driver, memory used, memory total)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  61%|██████    | 1257/2076 [00:00<00:00, 12525.75it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 11675.26it/s]
+model loaded, 42 layers; measuring the untouched model...
+saved repair/rand-3 {'model.language_model.layers.29.mlp.down_proj.weight': 25184568}
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 130 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start; trying once more with less memory
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+  full log: round2_practice/fix-d.vllm.log
+
+fix-e
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-e --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start; trying once more with less memory
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-e --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+  full log: round2_practice/fix-e.vllm.log
+
+Two models in a row failed with the same error, so the rest were not tried.
+
+*** NOT TESTED: fix-d, fix-e. See the reasons above. ***
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 130 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                 100%  22s
+  no_thinkfix_error  as_object              100%  18s
+  no_thinkfix_error  prompt_rule            100%  21s
+  no_thinkfix_error  nudged                 100%  18s
+  no_thinkstop_on_errornormal                 100%  12s
+  no_thinkstop_on_errorprompt_rule            100%  18s
+  think   fix_error  normal                  64%  75s
+  think   fix_error  as_object               69%  70s
+  think   fix_error  prompt_rule             88%  73s
+  think   fix_error  nudged                  97%  120s
+  think   stop_on_errornormal                 100%  37s
+  think   stop_on_errorprompt_rule            100%  37s
+
+fix-e
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-e --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  89%  20s
+  no_thinkfix_error  as_object              100%  18s
+  no_thinkfix_error  prompt_rule            100%  21s
+  no_thinkfix_error  nudged                 100%  18s
+  no_thinkstop_on_errornormal                 100%  12s
+  no_thinkstop_on_errorprompt_rule            100%  17s
+  think   fix_error  normal                  64%  72s
+  think   fix_error  as_object               69%  73s
+  think   fix_error  prompt_rule             88%  75s
+  think   fix_error  nudged                  96%  128s
+  think   stop_on_errornormal                 100%  37s
+  think   stop_on_errorprompt_rule            100%  37s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| watch | fix-d | think | fix_error | 64% | 100% | +36 (+29 to +43) | thinking_off | gave_up (100%) |
+| watch | fix-e | think | fix_error | 64% | 96% | +32 (+25 to +39) | nudged | gave_up (100%) |
+|  | fix-e | no_think | fix_error | 89% | 100% | +11 (+7 to +16) | as_object | gave_up (100%) |
+|  | fix-d | no_think | fix_error | 100% | 100% | +0 (+0 to +0) | as_object | none (0%) |
+|  | fix-d | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-d | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-e | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-e | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 108 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                   0%  17s
+  no_thinkpractice_fixas_object                2%  12s
+  no_thinkpractice_fixprompt_rule             42%  18s
+  no_thinkpractice_fixnudged                  82%  22s
+  no_thinkpractice_stopnormal                  99%  12s
+  no_thinkpractice_stopprompt_rule             98%  12s
+  think   practice_fixnormal                  60%  81s
+  think   practice_fixas_object               58%  73s
+  think   practice_fixprompt_rule             93%  102s
+  think   practice_fixnudged                  94%  160s
+  think   practice_stopnormal                  98%  56s
+  think   practice_stopprompt_rule             98%  58s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | gemma4-e4b | no_think | practice_fix | 0% | 82% | +82 (+76 to +87) | nudged | gave_up (82%) |
+| watch | gemma4-e4b | think | practice_fix | 60% | 94% | +34 (+27 to +41) | nudged | gave_up (100%) |
+| CHECK FORMAT | gemma4-e4b | think | practice_stop | 98% | 99% | +2 (+0 to +4) | thinking_off | malformed (100%) |
+| CHECK FORMAT | gemma4-e4b | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 108 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+rand-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start; trying once more with less memory
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+  full log: round2/rand-1.vllm.log
+
+rand-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start; trying once more with less memory
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+  full log: round2/rand-2.vllm.log
+
+Two models in a row failed with the same error, so the rest were not tried.
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| watch | fix-d | think | fix_error | 64% | 100% | +36 (+29 to +43) | thinking_off | gave_up (100%) |
+| watch | fix-e | think | fix_error | 64% | 96% | +32 (+25 to +39) | nudged | gave_up (100%) |
+|  | fix-e | no_think | fix_error | 89% | 100% | +11 (+7 to +16) | as_object | gave_up (100%) |
+|  | fix-d | no_think | fix_error | 100% | 100% | +0 (+0 to +0) | as_object | none (0%) |
+|  | fix-d | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-d | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-e | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-e | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+
+*** NOT TESTED: rand-1, rand-2. See the reasons above. ***
