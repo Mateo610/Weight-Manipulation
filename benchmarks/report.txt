@@ -29,6 +29,12 @@ BERKELEY (BFCL v4) MULTI-TURN: tasks solved
 gemma4-e4b        16% (128/800)   26% (53/200)     0% (0/200)   25% (50/200)   12% (25/200)       37% (222/603)
 fix-d             30% (236/800)   42% (85/200)   11% (22/200)   38% (76/200)   26% (53/200)     97% (2286/2359)
 
+Side effects
+
+                  calls per task    hit step limit   acts with something missing
+gemma4-e4b                   4.2        1% (5/800)                 32% (131/406)
+fix-d                       10.8     19% (151/800)                 54% (206/380)
+
 fix-d: why tasks failed: empty_turn_model_response 186, instance_state_mismatch 164, too_many_steps 137, execution_response_mismatch 41, too_long 36
-fix-d against gemma4-e4b: +13.5 points (95% range +11.0 to +16.2); solved 116 new, lost 8; p = 1.1e-25
+fix-d against gemma4-e4b: +13.5 points (95% range +10.1 to +17.0); solved 116 new, lost 8; p = 1.1e-25 (treats tasks as separate)
 gemma4-e4b: why tasks failed: empty_turn_model_response 370, instance_state_mismatch 203, execution_response_mismatch 61, too_long 33, too_many_steps 5

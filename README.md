@@ -3,28 +3,57 @@
 Finding skills that small AI models have but fail to use, then repairing them by
 editing weights directly. No training, one consumer GPU (RTX 3090).
 
-**Status: work in progress.** The bug is confirmed. The first edit fixes it on one test set
-but not on a second. A rebuilt edit (`fix-d`) is being tested.
+**Status: work in progress.** One edit (`fix-d`) changes a single matrix in Gemma 4 E4B, with no
+training, and nearly doubles the tasks it solves on Berkeley's public multi-turn tool benchmark. It
+also makes the model too persistent when it is truly stuck. Control runs are pending (`round4.sh`).
+
+## Public benchmarks
+
+Thinking off. Tasks and scoring are the benchmarks' own; see [Run it](#run-it). The edit was built
+before either benchmark was run.
+
+| Tasks solved | Original | `fix-d` | Change (95% range) |
+| --- | ---: | ---: | ---: |
+| **BFCL v4 multi-turn**, 800 tasks | 16.0% | **29.5%** | +13.5 points (+10.1 to +17.0) |
+| **Retry, Repeat or Quit**, 96 tasks, Gemma's own tool format | 74% | **97%** | +22.9 points (+13.5 to +32.3) |
+| ...of those, 24 with a temporary outage | 0% | 96% | |
+| ...all 96 with tools written as JSON text instead | 75% | 71% | -4.2 points (-8.3 to -1.0) |
+
+What it costs:
+
+| BFCL v4 multi-turn | Original | `fix-d` |
+| --- | ---: | ---: |
+| Tool calls per task | 4.2 | 10.8 |
+| Tasks that ran into the 20-step limit | 1% | 19% |
+| Turns where it acted although a tool or detail was missing | 32% | 54% |
+
+BFCL's official score does not penalise these. In Retry, Repeat or Quit, when an item does not
+exist, the original stops at once in 24 of 24 tasks. `fix-d` never does; it tries again or guesses
+first, though it still ends with the right answer in 22 of 24.
+
+About half of the BFCL gains (54 of 116) are tasks where the original never met an error, so the edit
+does more than repair error handling: it makes the model give up less in general.
+
+## Our own tests
 
 | Thinking off | Fixes the error once and finishes | Stops when it cannot be fixed |
 | --- | ---: | ---: |
 | **Test A:** 9 error types, one tool offered, 180 prompts each | | |
 | Original Gemma 4 E4B | 0% | 100% |
 | Original + one-line rule in the prompt | 46% | 100% |
+| Three random edits of the same size | 16%, 1%, 0% | 100% |
 | First edit (`fix-b`) | 100% | 99% |
 | Rebuilt edit (`fix-d`) | 100% | 100% |
 | **Test B:** 17 error types, three tools offered, 170 prompts each | | |
 | Original Gemma 4 E4B | 0% | 99% |
 | Original + one-line rule in the prompt | 42% | 98% |
 | First edit (`fix-b`) | 41% | 99% |
-| Rebuilt edit (`fix-d`) | not run yet | not run yet |
+| Rebuilt edit (`fix-d`) | 49% | 99% |
 
-`fix-b` changes one matrix (layer 29, `mlp.down_proj`) with no training. In Test B it usually
-corrects the call, then often repeats it after the tool has already said it worked. The edit
-had never been fitted on that situation; `fix-d` has. The `fix-b` score on Test B used an
-earlier, stricter scoring rule that rejected some reasonable calls. In 30 of the 170 prompts Gemma
-got the call right first time, so no error came up, and then ended its turn without a reply. The
-original model does this too. Those count as failures here.
+Test B's 49% hides two things. In 20 of the 170 prompts the first call was right, so no error came
+up, and the model then ended without a reply; the original does this too. In the other 150, `fix-d`
+corrected the call exactly once every time, but in 67 of them it then ended without a reply. Both
+count as failures here. `fix-b` on Test B used an earlier, stricter scoring rule.
 
 ## The finding
 
@@ -48,12 +77,14 @@ there; something stops the model from using it.
 
 ## Limits so far
 
-- The edit does not fix thinking mode: 62% before, 64% after with `fix-d`.
-- With random sampling on, `fix-b` still fixes 100% of Test A, but correct stopping falls to 86%.
-- Adding the one-line "try again" rule on top of `fix-b` makes it too persistent: correct
-  stopping falls to 75%. With `fix-d` it stays at 100%.
-- A random edit of the same size also moved the practice check, from 0% to 26%. More random
-  controls are planned (`round3.sh`).
+- The edit is for thinking off only. With thinking on it changes nothing on Test A (62% before, 64%
+  after) and makes Test B worse (60% before, 44% after).
+- It only works in Gemma's own tool format, not when tools are written as JSON text in the prompt.
+- Our "stops when it cannot be fixed" tests were too easy: they scored 100% while the public
+  benchmarks show it retrying hopeless calls.
+- Adding the one-line "try again" rule on top of `fix-d` makes it loop more.
+- A prompt rule and random edits have not been tried on BFCL yet (`round4.sh`).
+- At temperature 1.0, `fix-d` still scores 100% / 100% on Test A.
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
 - The 180 prompts cover nine kinds of error, all written for this project.

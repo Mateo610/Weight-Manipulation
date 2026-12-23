@@ -14,7 +14,7 @@ Both are downloaded at a fixed version into bench/. Their own tasks, simulated t
 unchanged; only the model call is ours, so every prompt goes through Gemma's own chat template with thinking
 off. Safe to stop and start again.
 """
-import argparse, ast, builtins, copy, hashlib, io, json, math, subprocess, sys, threading, time
+import argparse, ast, builtins, copy, hashlib, io, json, math, random, subprocess, sys, threading, time
 import urllib.request, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -209,6 +209,8 @@ def play_bfcl(model, entry):
     """BFCL's own loop for models with built-in tool calling: act until a reply has no call, then the next turn."""
     from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import execute_multi_turn_func_call
     msgs, tools, turns, count = [], list(entry["tools"]), [], 0
+    if model.spec.get("rule"):
+        msgs.append({"role": "system", "content": hunt.RETRY_RULE.strip()})
     for t, said in enumerate(entry["question"]):
         if t in entry["late"]:
             tools += entry["late"][t]
@@ -249,6 +251,8 @@ def score_bfcl(name, entry, turns):
 
 def run_bfcl(model, out, args):
     model.max_tokens = 1024
+    if args.rule:                                   # the original with one line of advice in the prompt
+        model.spec = {**model.spec, "name": model.spec["name"] + "-rule", "rule": True, "id": model.spec["id"]}
     path = out / f"bfcl__{model.spec['name']}.jsonl"
     have = {r["id"] for r in lines(path)} if path.exists() else set()
     entries = bfcl_entries()
@@ -335,13 +339,21 @@ def sign_test(gained, lost):
 
 
 def versus(a, b):
-    """a, b: {task: solved} for the original and the edited model."""
+    """a, b: {task: solved} for the original and the edited model. BFCL reuses each task in its four sets,
+    so tasks with the same number are kept together when working out the range."""
     ids = sorted(a.keys() & b.keys())
-    lo, hi = hunt.gap_ci([a[i] for i in ids], [b[i] for i in ids])
+    groups = {}
+    for i in ids:
+        groups.setdefault(i.rsplit("_", 1)[1] if i.startswith("multi_turn") else i, []).append(b[i] - a[i])
+    groups, r, gaps = list(groups.values()), random.Random(0), []
+    for _ in range(4000):
+        pick = [d for g in r.choices(groups, k=len(groups)) for d in g]
+        gaps.append(100 * sum(pick) / len(pick))
+    lo, hi = sorted(gaps)[100], sorted(gaps)[3899]
     gained, lost = sum(b[i] and not a[i] for i in ids), sum(a[i] and not b[i] for i in ids)
     gap = 100 * (sum(b[i] for i in ids) - sum(a[i] for i in ids)) / len(ids)
     return (f"{gap:+.1f} points (95% range {lo:+.1f} to {hi:+.1f}); solved {gained} new, lost {lost}; "
-            f"p = {sign_test(gained, lost):.2g}")
+            f"p = {sign_test(gained, lost):.2g}" + (" (treats tasks as separate)" if len(groups) < len(ids) else ""))
 
 
 def rrq_after(rows, kind, action):
@@ -385,6 +397,17 @@ def report(out, base):
             text.append(f"{name:16}{pct(r['ok'] for r in rows):>15}" + "".join(
                 f"{pct(r['ok'] for r in rows if r['set'] == s):>15}" for s in BFCL_SETS)
                 + f"{pct('calls' in y for _, y in pairs):>20}")
+        text += ["", "Side effects", "", f"{'':16}{'calls per task':>16}{'hit step limit':>18}{'acts with something missing':>30}"]
+        truth = {}
+        for s in ("miss_func", "miss_param"):
+            f = BFCL_DIR / "bfcl_eval" / "data" / "possible_answer" / f"BFCL_v4_multi_turn_{s}.json"
+            truth.update({x["id"]: x["ground_truth"] for x in lines(f)} if f.exists() else {})
+        for name, rows in sorted(bfcl.items(), key=lambda x: x[0] != base):
+            calls = sum(len(x.get("calls", [])) for r in rows for t in r["turns"] for x in t)
+            acted = [any("calls" in x for x in t) for r in rows if r["id"] in truth
+                     for t, want in zip(r["turns"], truth[r["id"]]) if not want]
+            text.append(f"{name:16}{calls / len(rows):>16.1f}"
+                        f"{pct(any(len(t) > MAX_STEPS for t in r['turns']) for r in rows):>18}{pct(acted):>30}")
         text.append("")
         for name, rows in bfcl.items():
             text.append(f"{name}: why tasks failed: "
@@ -392,6 +415,9 @@ def report(out, base):
             if name != base and base in bfcl:
                 text.append(f"{name} against {base}: "
                             + versus({r["id"]: r["ok"] for r in bfcl[base]}, {r["id"]: r["ok"] for r in rows}))
+            if name.startswith("fix") and f"{base}-rule" in bfcl:
+                text.append(f"{name} against {base} with the prompt rule: " + versus(
+                    {r["id"]: r["ok"] for r in bfcl[f"{base}-rule"]}, {r["id"]: r["ok"] for r in rows}))
     return "\n".join(text)
 
 
@@ -419,12 +445,14 @@ def run_model(spec, args, out, make_model=Model):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["run", "check", "report"])
-    p.add_argument("--only", nargs="+", default=["gemma4-e4b", "fix-d"], help="model names; the first is the original")
+    p.add_argument("--only", nargs="+", default=["gemma4-e4b", "fix-d"], help="model names")
     p.add_argument("--tests", nargs="+", choices=["rrq", "bfcl"], default=["rrq", "bfcl"])
     p.add_argument("--out", help="results folder (default: benchmarks)")
     p.add_argument("--workers", type=int, default=16)
     p.add_argument("--port", type=int, default=8123)
     p.add_argument("--server", help="use a vLLM server that is already running (needs one --only)")
+    p.add_argument("--rule", action="store_true", help="bfcl only: add our one-line prompt rule (saved as NAME-rule)")
+    p.add_argument("--base", default="gemma4-e4b", help="the model the others are compared with")
     p.add_argument("--limit", type=int, help="quick trial: this many tasks from each BFCL set, 8 from rrq")
     args = p.parse_args()
     out = Path(args.out or ("benchmarks_trial" if args.limit else "benchmarks"))
@@ -450,7 +478,7 @@ def main():
                 print(f"  stopped: {e!r}", flush=True)
     if not out.exists():
         sys.exit(f"no results in {out}/ yet")
-    text = report(out, args.only[0])
+    text = report(out, args.base)
     (out / "report.txt").write_text(text + "\n")
     print("\n" + text)
 
