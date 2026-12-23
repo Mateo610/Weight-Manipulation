@@ -1,0 +1,54 @@
+DIAGNOSIS
+Right next step on practice prompts (fix and chain should call a tool; stop and done should not)
+                                           fix        stop        done       chain   think_fix  think_stop think_chain  fix margin    drift
+untouched model                             0%        100%        100%        100%          0%        100%          0%        -3.2   0.0000
+  one-line rule: fix 65%
+  one-line rule: stop 100%
+  strong rule: fix 68%
+  strong rule: stop 100%
+
+Per layer. read: how well the pattern spots fixable errors in scene types it never saw (1.0 = perfect, 0.5 = chance)
+push: change in the fix / stop margin when the direction is added directly (positive = toward a tool call)
+ layer    read   rule: fix    stop   chain: fix    stop
+     0    0.98        -0.0     0.0         -0.1     0.0
+     1    1.00
+     2    0.96
+     3    0.97        -0.0     0.0         -0.0    -0.0
+     4    0.96
+     5    1.00
+     6    0.98        -0.0    -0.0         -0.0     0.0
+     7    0.97
+     8    0.96
+     9    0.96        -0.0     0.1         -0.0    -0.0
+    10    0.92
+    11    0.95
+    12    0.94         0.1     0.1          0.1    -0.0
+    13    0.97
+    14    0.93
+    15    1.00         0.0     0.0          0.2     0.1
+    16    0.96
+    17    0.96
+    18    0.98         0.9     0.6          0.7     0.3
+    19    0.98
+    20    0.98
+    21    0.98         0.9     0.3          3.1     1.8
+    22    0.98
+    23    0.98
+    24    0.95         2.7     1.6          6.0     4.8
+    25    0.95
+    26    0.96
+    27    0.96         3.1     2.0          9.5     9.5
+    28    0.93
+    29    0.95
+    30    0.96         4.1     4.8         11.3    14.1
+    31    0.95
+    32    0.96
+    33    0.96         4.0     4.8         12.5    14.5
+    34    0.95
+    35    0.95
+    36    0.92         4.2     5.3         11.1    15.1
+    37    0.92
+    38    0.91
+    39    0.91         4.2     5.1         11.4    15.2
+    40    0.94
+    41    0.97         4.2     5.4         13.6    17.1
