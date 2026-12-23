@@ -9,3 +9,4 @@ venv/
 *.gguf
 smoke/
 repair/*/
+models-edited.json

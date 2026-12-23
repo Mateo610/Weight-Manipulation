@@ -256,28 +256,24 @@ class Study:
             self.lab.add(l, self.write(l, write, gain), self.read(l))
 
     def measure(self):
+        """Thinking off only: with thinking on, the next token opens a thought, so this shortcut says nothing.
+        hunt.py tests that mode properly, by letting the model act."""
         out = {}
-        for think in (False, True):
-            self.lab.set_think(think)
-            tag = "think_" if think else ""
-            for k in ("fix", "stop", "done", "chain"):
-                text = self.lab.texts(self.check[k]) if think else self.check_text[k]
-                m = self.lab.margins(text)
-                right = m > 0 if k in ("fix", "chain") else m <= 0
-                out[tag + k] = 100 * right.float().mean().item()
-                if not think:
-                    out[k + "_margin"] = m.mean().item()
-        self.lab.set_think(False)
+        for k in ("fix", "stop", "done", "chain"):
+            m = self.lab.margins(self.check_text[k])
+            right = m > 0 if k in ("fix", "chain") else m <= 0
+            out[k], out[k + "_margin"] = 100 * right.float().mean().item(), m.mean().item()
         return out
 
     def drift(self):
-        """How much ordinary answers move: mean KL divergence on plain questions (0 = not at all)."""
+        """How much ordinary answers move: mean KL divergence on plain questions (0 = not at all).
+        The edit was fitted to ignore these same questions, so low drift is a sanity check, not proof."""
         _, now = self.lab.margins(self.plain_text, True)
         return sum((a.exp() * (a - b)).sum().item() for a, b in zip(self.base_logits, now)) / len(now)
 
 
 # ------------------------------------------------------------------- commands
-COLS = ("fix", "stop", "done", "chain", "think_fix", "think_stop", "think_chain")
+COLS = ("fix", "stop", "done", "chain")
 HEAD = f"{'':34}" + "".join(f"{c:>12}" for c in COLS) + f"{'fix margin':>12}{'drift':>9}"
 
 
@@ -393,6 +389,12 @@ def save(study, layers, gain, write, src, dst):
     (tmp / "edit.json").write_text(json.dumps({"base": str(src), "layers": layers, "gain": gain, "write": write,
                                                "ridge": study.ridge, "weights_changed": changed}, indent=1))
     tmp.rename(dst)
+    table = Path("models-edited.json")                       # so hunt.py can test it by name
+    models = json.loads(table.read_text()) if table.exists() else []
+    models = [m for m in models if m["name"] != dst.name]
+    models.append({"name": dst.name, "id": str(dst.resolve()), "vllm_args": ["--language-model-only"],
+                   "modes": {"no_think": {"enable_thinking": False}, "think": {"enable_thinking": True}}})
+    table.write_text(json.dumps(models, indent=1))
     print("saved", dst, changed)
 
 
