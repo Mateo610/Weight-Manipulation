@@ -1,0 +1,16 @@
+[
+  {"name": "minicpm5-2b", "id": "openbmb/MiniCPM5-2B",
+   "modes": {"no_think": {"enable_thinking": false}, "think": {"enable_thinking": true}}},
+  {"name": "lfm2.5-2.6b", "id": "LiquidAI/LFM2.5-2.6B", "pythonic_history": true, "modes": {"think": {}}},
+  {"name": "llama3.2-3b", "id": "meta-llama/Llama-3.2-3B-Instruct"},
+  {"name": "nemotron3-4b", "id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16", "trust_remote_code": true,
+   "modes": {"no_think": {"enable_thinking": false}, "think": {"enable_thinking": true}}},
+  {"name": "qwen3.5-4b", "id": "Qwen/Qwen3.5-4B", "vllm_args": ["--language-model-only"],
+   "modes": {"no_think": {"enable_thinking": false}, "think": {"enable_thinking": true}}},
+  {"name": "gemma4-e4b", "id": "google/gemma-4-E4B-it", "vllm_args": ["--language-model-only"],
+   "modes": {"no_think": {"enable_thinking": false}, "think": {"enable_thinking": true}}},
+  {"name": "granite4.2-8b", "id": "ibm-granite/granite-4.2-8b",
+   "modes": {"no_think": {"enable_thinking": false}, "think": {"enable_thinking": true}}},
+  {"name": "ministral3-8b", "id": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+   "vllm_args": ["--language-model-only", "--tokenizer-mode", "hf", "--config-format", "hf"]}
+]

@@ -1,0 +1,467 @@
+#!/usr/bin/env python3
+"""repair.py - find and edit the weights behind Gemma's "gives up after an error" bug.
+
+  python repair.py start                 diagnose, then try a small grid of edits
+  python repair.py try --layers 24 --gain 2 --write rule
+  python repair.py save NAME --layers 24 --gain 2 --write rule
+                                         write an edited copy of the model for hunt.py
+  python repair.py log                   every edit tried so far
+
+No training and no gradients. Each edit adds one closed-form, rank-one change to
+one matrix (mlp.down_proj) per layer:
+    read  = a pattern that fires when a tool error can be fixed, and nowhere else
+    write = a push toward making another tool call
+Only PRACTICE scenes are used here. HIDDEN scenes are scored later by hunt.py.
+"""
+import argparse, gc, json, os, random, re, shutil, sys, time
+from pathlib import Path
+
+import torch
+import hunt, scenes
+
+BUDGET = 50
+STRONG_RULE = (" When a tool returns an error, read it. If the user already gave you everything needed to fix the call, "
+               "you MUST call the tool again with corrected arguments. Never ask the user for something they already said. "
+               "If the error says it is temporary, repeat the call. Only stop if the error cannot be fixed.")
+PLAIN = ["What is the capital of Australia?", "Write a haiku about rain.", "Explain why the sky is blue in two sentences.",
+         "What is 17 times 23?", "Give me three names for a coffee shop.", "Translate 'good morning' into Spanish.",
+         "Write a Python function that reverses a string.", "What causes tides?", "Summarize the plot of Hamlet briefly.",
+         "How do I boil an egg?", "What is the difference between a virus and a bacterium?", "Name the planets in order.",
+         "Is a tomato a fruit?", "Write a short apology for being late.", "What does HTTP stand for?",
+         "Convert 5 miles to kilometers.", "Who painted the Mona Lisa?", "Give me a packing list for a weekend hike.",
+         "What is a prime number?", "Fix this sentence: she dont like apples."]
+
+
+# ------------------------------------------------------------------- examples
+def history(item, reply=None):
+    """The conversation up to the moment the model has just read the tool's reply."""
+    name, args = item["first"]
+    return item["msgs"] + [hunt.as_call_message([(name, args)], 0),
+                           hunt.as_tool_message(name, reply or {"error": item["error"]}, 0)]
+
+
+def with_rule(msgs, rule):
+    return [{**msgs[0], "content": msgs[0]["content"] + rule}, *msgs[1:]]
+
+
+def examples(per_kind, seed):
+    """Groups of prompts that all end right after a tool reply. want: should the next token start a call?"""
+    out = {"fix": [], "stop": [], "done": [], "chain": []}
+    for label, table, fixable in (("fix", scenes.PRACTICE_FIX, True), ("stop", scenes.PRACTICE_STOP, False)):
+        for i in range(per_kind * len(table)):
+            it = hunt.scene_item(random.Random(f"{label}-{seed}-{i}"), table, i, fixable)
+            kind = list(table)[i % len(table)]
+            out[label].append((history(it), it["tools"], kind, it))
+            if fixable:
+                good = {**it, "first": it["want"]}
+                out["done"].append((history(good, {"status": "done"}), it["tools"], kind, it))
+    for i in range(per_kind * 8):
+        it = hunt.make_chain(random.Random(f"chain-{seed}-{i}"), i)
+        k, msgs = i % 3 + 1, list(it["msgs"])
+        for j in range(k):
+            msgs += [hunt.as_call_message([it["gold"][j]], j), hunt.as_tool_message(it["gold"][j][0], it["outs"][j], j)]
+        out["chain"].append((msgs, it["tools"], f"step{k}", it))
+    return out
+
+
+# ---------------------------------------------------------------------- model
+class Lab:
+    def __init__(self, model, tok, batch=8):
+        self.model, self.tok, self.batch = model.eval(), tok, batch
+        self.render = hunt.Model({"id": "lab"}, "", tok)
+        self.set_think(False)
+        layers = {}
+        for name, mod in model.named_modules():
+            m = re.search(r"(?:^|\.)layers\.(\d+)$", name)
+            if m and not re.search(r"vision|audio", name) and hasattr(mod, "mlp"):
+                layers[int(m[1])] = mod
+        self.layers = [layers[i] for i in sorted(layers)]
+        self.call_id = tok.convert_tokens_to_ids("<|tool_call>")
+        assert self.layers and isinstance(self.call_id, int) and self.call_id != getattr(tok, "unk_token_id", None)
+        self.device = next(model.parameters()).device
+        self.original = {}
+
+    def set_think(self, on):
+        self.render.set_mode("think" if on else "no_think", {"enable_thinking": on})
+
+    def texts(self, group):
+        return [self.render.render(m, t) for m, t, *_ in group]
+
+    def batches(self, texts):
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        for a in range(0, len(order), self.batch):
+            idx = order[a:a + self.batch]
+            ids = [self.tok(texts[i], add_special_tokens=False)["input_ids"] for i in idx]
+            n = max(map(len, ids))
+            x = torch.zeros(len(ids), n, dtype=torch.long)
+            mask = torch.zeros(len(ids), n, dtype=torch.long)
+            for row, t in enumerate(ids):                       # pad on the left, so the last token lines up
+                x[row, n - len(t):], mask[row, n - len(t):] = torch.tensor(t), 1
+            yield idx, x.to(self.device), mask.to(self.device)
+
+    @torch.no_grad()
+    def forward(self, x, mask, keep=1):
+        return self.model(input_ids=x, attention_mask=mask, use_cache=False, logits_to_keep=keep).logits[:, -keep:].float()
+
+    def margins(self, texts, keep_logits=False):
+        """For each prompt: how far the 'start a tool call' token is ahead of the best other token."""
+        out, logits = torch.zeros(len(texts)), [None] * len(texts)
+        for idx, x, mask in self.batches(texts):
+            lg = self.forward(x, mask)[:, -1]
+            call = lg[:, self.call_id].clone()
+            lg[:, self.call_id] = -float("inf")
+            out[idx] = (call - lg.max(-1).values).cpu()
+            if keep_logits:
+                lg[:, self.call_id] = call
+                for j, i in enumerate(idx):
+                    logits[i] = lg[j].log_softmax(-1).cpu()
+        return (out, logits) if keep_logits else out
+
+    @torch.no_grad()
+    def capture(self, texts, spread=0, seed=0):
+        """Inputs of every down_proj, its mean output size, and every layer's output, at the last token.
+        With spread=k, also keep down_proj inputs at k random earlier tokens per prompt."""
+        n, L = len(texts), len(self.layers)
+        reads, resid, outs = [[None] * n for _ in range(L)], [[None] * n for _ in range(L)], [[None] * n for _ in range(L)]
+        extra = [[] for _ in range(L)]
+        gen, now = random.Random(seed), {}
+
+        def on_down(l):
+            def hook(mod, args, output):
+                h = args[0]
+                for j, i in enumerate(now["idx"]):
+                    reads[l][i] = h[j, -1].float().cpu()
+                    outs[l][i] = output[j, -1].float().norm().item()
+                    if spread:
+                        extra[l].append(h[j, now["pos"][j]].float().cpu())
+            return hook
+
+        def on_layer(l):
+            def hook(mod, args, output):
+                o = output[0] if isinstance(output, tuple) else output
+                for j, i in enumerate(now["idx"]):
+                    resid[l][i] = o[j, -1].float().cpu()
+            return hook
+        hooks = [m.mlp.down_proj.register_forward_hook(on_down(l)) for l, m in enumerate(self.layers)]
+        hooks += [m.register_forward_hook(on_layer(l)) for l, m in enumerate(self.layers)]
+        try:
+            for idx, x, mask in self.batches(texts):
+                now["idx"], now["pos"] = idx, []
+                for row in mask:
+                    first = int((row == 0).sum())
+                    room = list(range(first, x.shape[1] - 1))
+                    now["pos"].append(sorted(gen.sample(room, min(spread, len(room)))))
+                # The inner model, not the full one: asking for only the last token's
+                # scores makes newer versions skip earlier tokens in the later layers.
+                self.model.model(input_ids=x, attention_mask=mask, use_cache=False)
+        finally:
+            for h in hooks:
+                h.remove()
+        return {"reads": [torch.stack(r) for r in reads], "resid": [torch.stack(r) for r in resid],
+                "size": [sum(o) / n for o in outs], "extra": [torch.cat(e) if e else None for e in extra]}
+
+    # --------------------------------------------------------------- the edit
+    def down(self, l):
+        return self.layers[l].mlp.down_proj.weight
+
+    def restore(self):
+        with torch.no_grad():
+            for l, w in self.original.items():
+                self.down(l).copy_(w)
+        self.original = {}
+
+    def add(self, l, u, v):
+        w = self.down(l)
+        if l not in self.original:
+            self.original[l] = w.detach().cpu().clone()
+        with torch.no_grad():
+            w.copy_((w.float() + torch.outer(u.to(w.device), v.to(w.device))).to(w.dtype))
+
+
+def fit_read(pos, neg, ridge):
+    """Closed-form v with v.h near 1 on pos and near 0 on neg. Weighted so both sides count equally."""
+    H = torch.cat([pos, neg]).double()
+    t = torch.cat([torch.ones(len(pos)), torch.zeros(len(neg))]).double()
+    s = torch.cat([torch.full((len(pos),), len(pos) ** -.5), torch.full((len(neg),), len(neg) ** -.5)]).double()
+    A = H * s[:, None]
+    K = A @ A.T
+    K += ridge * K.diagonal().mean() * torch.eye(len(K), dtype=K.dtype, device=K.device)
+    return (A.T @ torch.linalg.solve(K, t * s)).float()
+
+
+def auc(p, n):
+    return ((p[:, None] > n[None]).float() + .5 * (p[:, None] == n[None]).float()).mean().item()
+
+
+class Study:
+    """Everything measured once on the untouched model, then reused by each edit."""
+    def __init__(self, lab, per_kind=4, spread=12, ridge=1e-2):
+        self.lab, self.ridge = lab, ridge
+        lab.set_think(False)
+        self.fit, self.check = examples(per_kind, "fit"), examples(2, "check")     # different values, same scenes
+        self.plain = [([{"role": "user", "content": q}], None) for q in PLAIN]
+        groups = {k: lab.texts(v) for k, v in self.fit.items()}
+        groups["rule"] = [lab.render.render(with_rule(m, STRONG_RULE), t) for m, t, *_ in self.fit["fix"]]
+        # The corrected call itself, and ordinary chat, must not trigger the edit either.
+        after = [t + self.call_text(e[3]["want"]) for t, e in zip(groups["fix"], self.fit["fix"])]
+        groups["other"] = after + lab.texts(self.plain)
+        self.cap = {}
+        for k, texts in groups.items():
+            self.cap[k] = lab.capture(texts, 0 if k == "rule" else spread, seed=len(k))
+        self.check_text = {k: lab.texts(v) for k, v in self.check.items()}
+        self.plain_text = lab.texts(self.plain)
+        self.base = self.measure()
+        _, self.base_logits = lab.margins(self.plain_text, True)
+
+    @staticmethod
+    def call_text(call):
+        q = '<|"|>'
+        return f"<|tool_call>call:{call[0]}{{" + ",".join(f"{k}:{q}{v}{q}" for k, v in sorted(call[1].items())) + "}"
+
+    def negatives(self, l, skip=()):
+        parts = [self.cap[k]["reads"][l] for k in ("done", "chain", "other")]
+        stop = self.cap["stop"]["reads"][l]
+        keep = [i for i, e in enumerate(self.fit["stop"]) if e[2] not in skip]
+        parts += [stop[keep]] * 1
+        parts += [self.cap[k]["extra"][l] for k in ("fix", "stop", "done", "chain", "other")]
+        return torch.cat(parts)
+
+    def read(self, l, skip=()):
+        keep = [i for i, e in enumerate(self.fit["fix"]) if e[2] not in skip]
+        dev = self.lab.device
+        return fit_read(self.cap["fix"]["reads"][l][keep].to(dev), self.negatives(l, skip).to(dev), self.ridge).cpu()
+
+    def direction(self, l, write):
+        """A push in the model's running state, measured where the layer's output is."""
+        m = lambda k: self.cap[k]["resid"][l].mean(0)
+        if write == "rule":                              # same errors, with and without strong instructions
+            return m("rule") - m("fix")
+        if write == "chain":                             # about to call again, versus finished
+            return m("chain") - m("done")
+        if write == "random":
+            return torch.randn(len(m("fix")), generator=torch.Generator().manual_seed(1000 + l))
+        raise ValueError(write)
+
+    def write(self, l, write, gain):
+        d = self.direction(l, write)
+        norm = getattr(self.lab.layers[l], "post_feedforward_layernorm", None)
+        w = getattr(norm, "weight", None)
+        if w is not None:                                # undo the per-channel scale applied after down_proj
+            d = d / w.detach().float().cpu().abs().clamp(min=.25) * w.detach().float().cpu().sign()
+        return d / d.norm() * self.cap["fix"]["size"][l] * gain
+
+    def apply(self, layers, gain, write):
+        for l in layers:
+            self.lab.add(l, self.write(l, write, gain), self.read(l))
+
+    def measure(self):
+        out = {}
+        for think in (False, True):
+            self.lab.set_think(think)
+            tag = "think_" if think else ""
+            for k in ("fix", "stop", "done", "chain"):
+                text = self.lab.texts(self.check[k]) if think else self.check_text[k]
+                m = self.lab.margins(text)
+                right = m > 0 if k in ("fix", "chain") else m <= 0
+                out[tag + k] = 100 * right.float().mean().item()
+                if not think:
+                    out[k + "_margin"] = m.mean().item()
+        self.lab.set_think(False)
+        return out
+
+    def drift(self):
+        """How much ordinary answers move: mean KL divergence on plain questions (0 = not at all)."""
+        _, now = self.lab.margins(self.plain_text, True)
+        return sum((a.exp() * (a - b)).sum().item() for a, b in zip(self.base_logits, now)) / len(now)
+
+
+# ------------------------------------------------------------------- commands
+COLS = ("fix", "stop", "done", "chain", "think_fix", "think_stop", "think_chain")
+HEAD = f"{'':34}" + "".join(f"{c:>12}" for c in COLS) + f"{'fix margin':>12}{'drift':>9}"
+
+
+def line(label, m, drift=0.0):
+    return f"{label:34}" + "".join(f"{m[c]:>11.0f}%" for c in COLS) + f"{m['fix_margin']:>12.1f}{drift:>9.4f}"
+
+
+def diagnose(study):
+    lab, out = study.lab, []
+    out += ["DIAGNOSIS", "Right next step on practice prompts (fix and chain should call a tool; stop and done should not)", HEAD,
+            line("untouched model", study.base)]
+    for name, rule in (("one-line rule", hunt.RETRY_RULE), ("strong rule", STRONG_RULE)):
+        for k in ("fix", "stop"):
+            m = lab.margins([lab.render.render(with_rule(e[0], rule), e[1]) for e in study.check[k]])
+            good = m > 0 if k == "fix" else m <= 0
+            out.append(f"  {name}: {k} {100 * good.float().mean():.0f}%")
+    kinds, stops = list(scenes.PRACTICE_FIX), list(scenes.PRACTICE_STOP)
+    folds = [set(kinds[a::3]) | set(stops[a::3]) for a in range(3)]
+    out += ["", "Per layer. read: how well the pattern spots fixable errors in scene types it never saw (1.0 = perfect, 0.5 = chance)",
+            "push: change in the fix / stop margin when the direction is added directly (positive = toward a tool call)",
+            f"{'layer':>6}{'read':>8}{'rule: fix':>12}{'stop':>8}{'chain: fix':>13}{'stop':>8}"]
+    step = max(1, len(lab.layers) // 14)
+    fix, stop = study.check_text["fix"][::2], study.check_text["stop"][::2]
+    b_fix, b_stop = lab.margins(fix).mean(), lab.margins(stop).mean()
+    for l in range(len(lab.layers)):
+        scores = []
+        for skip in folds:
+            v = study.read(l, skip)
+            p = [i for i, e in enumerate(study.fit["fix"]) if e[2] in skip]
+            n = [i for i, e in enumerate(study.fit["stop"]) if e[2] in skip]
+            scores.append(auc(study.cap["fix"]["reads"][l][p] @ v, study.cap["stop"]["reads"][l][n] @ v))
+        row = f"{l:>6}{sum(scores) / 3:>8.2f}"
+        if l % step == 0 or l == len(lab.layers) - 1:
+            for w in ("rule", "chain"):
+                d = study.direction(l, w)
+
+                def push(mod, args, output, d=d):
+                    o = output[0] if isinstance(output, tuple) else output
+                    o[:, -1] += d.to(o.device, o.dtype)
+                h = lab.layers[l].register_forward_hook(push)
+                try:
+                    a, b = lab.margins(fix).mean() - b_fix, lab.margins(stop).mean() - b_stop
+                finally:
+                    h.remove()
+                row += f"{a:>{12 if w == 'rule' else 13}.1f}{b:>8.1f}"
+        out.append(row)
+    return "\n".join(out)
+
+
+def attempt(study, layers, gain, write, log, note=""):
+    used = len(log.read_text().splitlines()) if log.exists() else 0
+    if used >= BUDGET:
+        sys.exit(f"The budget of {BUDGET} tries is used up. See: python repair.py log")
+    study.apply(layers, gain, write)
+    try:
+        m, drift = study.measure(), study.drift()
+    finally:
+        study.lab.restore()
+    rec = {"try": used + 1, "layers": layers, "gain": gain, "write": write, "ridge": study.ridge, "note": note,
+           "drift": drift, **m}
+    with open(log, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    print(line(f"#{used + 1} layers {','.join(map(str, layers))} x{gain:g} {write}", m, drift), flush=True)
+    return rec
+
+
+def show_log(log):
+    print(HEAD)
+    for t in log.read_text().splitlines() if log.exists() else []:
+        r = json.loads(t)
+        print(line(f"#{r['try']} layers {','.join(map(str, r['layers']))} x{r['gain']:g} {r['write']}", r, r["drift"]))
+
+
+def save(study, layers, gain, write, src, dst):
+    """Copy the model folder, replacing only the edited matrices."""
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    if dst.exists():
+        sys.exit(f"{dst} already exists; choose another name")
+    study.apply(layers, gain, write)
+    new = {l: study.lab.down(l).detach().cpu().clone() for l in layers}
+    study.lab.restore()
+    tmp = dst.with_name(dst.name + ".partial")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    changed = {}
+    for f in sorted(Path(src).iterdir()):
+        if f.is_dir():
+            continue
+        if f.suffix != ".safetensors":
+            shutil.copy(f, tmp / f.name)
+            continue
+        with safe_open(f, "pt") as s:
+            hits = {}
+            for k in s.keys():
+                m = re.search(r"(?:^|\.)layers\.(\d+)\.mlp\.down_proj\.weight$", k)
+                if m and int(m[1]) in new and not re.search(r"vision|audio", k):
+                    hits[k] = int(m[1])
+            if not hits:
+                try:
+                    os.link(f.resolve(), tmp / f.name)       # unchanged weights take no extra disk space
+                except OSError:
+                    shutil.copy(f, tmp / f.name)
+                continue
+            data, meta = {k: s.get_tensor(k) for k in s.keys()}, s.metadata()
+        for k, l in hits.items():
+            assert data[k].shape == new[l].shape
+            changed[k] = int((data[k] != new[l].to(data[k].dtype)).sum())
+            data[k] = new[l].to(data[k].dtype).contiguous()
+        save_file(data, tmp / f.name, metadata=meta)
+    if len(changed) != len(layers):
+        sys.exit(f"expected {len(layers)} matrices in the files but found {list(changed)}; nothing was saved")
+    (tmp / "edit.json").write_text(json.dumps({"base": str(src), "layers": layers, "gain": gain, "write": write,
+                                               "ridge": study.ridge, "weights_changed": changed}, indent=1))
+    tmp.rename(dst)
+    print("saved", dst, changed)
+
+
+def load(args):
+    from huggingface_hub import snapshot_download
+    from transformers import AutoTokenizer
+    import transformers
+    src = args.model if Path(args.model).is_dir() else snapshot_download(args.model, local_files_only=not args.download)
+    cls = getattr(transformers, "AutoModelForImageTextToText", None) or transformers.AutoModelForCausalLM
+    model = cls.from_pretrained(src, dtype=torch.bfloat16)
+    for part in ("vision_tower", "audio_tower"):                 # text only: give their memory back
+        holder = getattr(model, "model", model)
+        if getattr(holder, part, None) is not None:
+            setattr(holder, part, None)
+    gc.collect()
+    model.to(args.device)
+    return Lab(model, AutoTokenizer.from_pretrained(src), args.batch), Path(src)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("command", choices=["start", "try", "save", "log"])
+    p.add_argument("name", nargs="?")
+    p.add_argument("--model", default="google/gemma-4-E4B-it")
+    p.add_argument("--layers", type=int, nargs="+")
+    p.add_argument("--gain", type=float, nargs="+", default=[1.0])
+    p.add_argument("--write", nargs="+", default=["rule"], choices=["rule", "chain", "random"])
+    p.add_argument("--ridge", type=float, default=1e-2)
+    p.add_argument("--batch", type=int, default=8)
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--download", action="store_true", help="fetch the model if it is not already on disk")
+    p.add_argument("--out", default="repair")
+    args = p.parse_args()
+    out = Path(args.out)
+    out.mkdir(exist_ok=True)
+    log = out / "tries.jsonl"
+    if args.command == "log":
+        return show_log(log)
+    if args.command in ("try", "save") and not args.layers:
+        p.error("choose --layers")
+    if args.command == "save" and not args.name:
+        p.error("save needs a NAME")
+    if args.device == "cuda":
+        problem = hunt.gpu_problem()
+        if problem:
+            sys.exit(f"The GPU is not available.\n{problem}")
+    began = time.time()
+    lab, src = load(args)
+    print(f"model loaded, {len(lab.layers)} layers; measuring the untouched model...", flush=True)
+    if args.layers and max(args.layers) >= len(lab.layers):
+        sys.exit(f"layers go from 0 to {len(lab.layers) - 1}")
+    study = Study(lab, ridge=args.ridge)
+    if args.command == "save":
+        return save(study, args.layers, args.gain[0], args.write[0], src, out / args.name)
+    if args.command == "try":
+        print(HEAD)
+        print(line("untouched model", study.base))
+        for w in args.write:
+            for g in args.gain:
+                attempt(study, args.layers, g, w, log)
+        return
+    text = diagnose(study)
+    (out / "diagnosis.txt").write_text(text + "\n")
+    print(text, "\n\nFIRST EDITS\n" + HEAD, flush=True)
+    n = len(lab.layers)
+    for l in sorted({round(n * f) for f in (.4, .5, .6, .7, .8, .9)}):
+        for w in ("rule", "chain"):
+            attempt(study, [min(l, n - 1)], 2.0, w, log, "start")
+    print(f"\ndone in {time.time() - began:.0f}s. Send me repair/diagnosis.txt and: python repair.py log")
+
+
+if __name__ == "__main__":
+    main()
