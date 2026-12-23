@@ -23,3 +23,12 @@ native: fix-d against gemma4-e4b: +22.9 points (95% range +13.5 to +32.3); solve
 fix-d without the prompt rule against gemma4-e4b with it: +21.9 points (95% range +13.5 to +31.2); solved 23 new, lost 2; p = 1.9e-05
 rule: fix-d against gemma4-e4b: +14.6 points (95% range +3.1 to +26.0); solved 24 new, lost 10; p = 0.024
 
+BERKELEY (BFCL v4) MULTI-TURN: tasks solved
+
+                            all           base      miss_func     miss_param   long_context    acts after error
+gemma4-e4b        16% (128/800)   26% (53/200)     0% (0/200)   25% (50/200)   12% (25/200)       37% (222/603)
+fix-d             30% (236/800)   42% (85/200)   11% (22/200)   38% (76/200)   26% (53/200)     97% (2286/2359)
+
+fix-d: why tasks failed: empty_turn_model_response 186, instance_state_mismatch 164, too_many_steps 137, execution_response_mismatch 41, too_long 36
+fix-d against gemma4-e4b: +13.5 points (95% range +11.0 to +16.2); solved 116 new, lost 8; p = 1.1e-25
+gemma4-e4b: why tasks failed: empty_turn_model_response 370, instance_state_mismatch 203, execution_response_mismatch 61, too_long 33, too_many_steps 5

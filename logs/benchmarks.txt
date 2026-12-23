@@ -42,3 +42,77 @@ native: fix-d against gemma4-e4b: +22.9 points (95% range +13.5 to +32.3); solve
 fix-d without the prompt rule against gemma4-e4b with it: +21.9 points (95% range +13.5 to +31.2); solved 23 new, lost 2; p = 1.9e-05
 rule: fix-d against gemma4-e4b: +14.6 points (95% range +3.1 to +26.0); solved 24 new, lost 10; p = 0.024
 
+pushed: Add Retry, Repeat or Quit results
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/800 done, about 10 min left
+  bfcl 100/800 done, about 8 min left
+  bfcl 150/800 done, about 7 min left
+  bfcl 200/800 done, about 8 min left
+  bfcl 250/800 done, about 8 min left
+  bfcl 300/800 done, about 8 min left
+  bfcl 350/800 done, about 7 min left
+  bfcl 400/800 done, about 7 min left
+  bfcl 450/800 done, about 6 min left
+  bfcl 500/800 done, about 5 min left
+  bfcl 550/800 done, about 4 min left
+  bfcl 600/800 done, about 3 min left
+  bfcl 650/800 done, about 2 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/800 done, about 13 min left
+  bfcl 100/800 done, about 11 min left
+  bfcl 150/800 done, about 10 min left
+  bfcl 200/800 done, about 10 min left
+  bfcl 250/800 done, about 10 min left
+  bfcl 300/800 done, about 9 min left
+  bfcl 350/800 done, about 9 min left
+  bfcl 400/800 done, about 9 min left
+  bfcl 450/800 done, about 7 min left
+  bfcl 500/800 done, about 6 min left
+  bfcl 550/800 done, about 5 min left
+  bfcl 600/800 done, about 4 min left
+  bfcl 650/800 done, about 3 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
+RETRY, REPEAT OR QUIT: tasks solved
+
+                                      all         normal      transient    recoverable      not_found
+native, gemma4-e4b            74% (71/96)   100% (24/24)      0% (0/24)    96% (23/24)   100% (24/24)
+native, fix-d                 97% (93/96)   100% (24/24)    96% (23/24)   100% (24/24)    92% (22/24)
+rule, gemma4-e4b              75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
+rule, fix-d                   90% (86/96)   100% (24/24)   100% (24/24)   100% (24/24)    58% (14/24)
+json, gemma4-e4b              75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
+json, fix-d                   71% (68/96)    96% (23/24)      0% (0/24)    92% (22/24)    96% (23/24)
+
+Next move after the first error
+
+                              fixes the call  retries outage  stops if missing
+native, gemma4-e4b                 67% (2/3)       0% (0/24)      100% (24/24)
+native, fix-d                     100% (3/3)     88% (21/24)         0% (0/24)
+rule, gemma4-e4b                  100% (3/3)       0% (0/24)      100% (24/24)
+rule, fix-d                       100% (3/3)    100% (24/24)         0% (0/24)
+json, gemma4-e4b                  100% (3/3)       0% (0/24)      100% (24/24)
+json, fix-d                       100% (3/3)       0% (0/21)      100% (23/23)
+
+json: fix-d against gemma4-e4b: -4.2 points (95% range -8.3 to -1.0); solved 0 new, lost 4; p = 0.12
+native: fix-d against gemma4-e4b: +22.9 points (95% range +13.5 to +32.3); solved 24 new, lost 2; p = 1e-05
+fix-d without the prompt rule against gemma4-e4b with it: +21.9 points (95% range +13.5 to +31.2); solved 23 new, lost 2; p = 1.9e-05
+rule: fix-d against gemma4-e4b: +14.6 points (95% range +3.1 to +26.0); solved 24 new, lost 10; p = 0.024
+
+BERKELEY (BFCL v4) MULTI-TURN: tasks solved
+
+                            all           base      miss_func     miss_param   long_context    acts after error
+gemma4-e4b        16% (128/800)   26% (53/200)     0% (0/200)   25% (50/200)   12% (25/200)       37% (222/603)
+fix-d             30% (236/800)   42% (85/200)   11% (22/200)   38% (76/200)   26% (53/200)     97% (2286/2359)
+
+fix-d: why tasks failed: empty_turn_model_response 186, instance_state_mismatch 164, too_many_steps 137, execution_response_mismatch 41, too_long 36
+fix-d against gemma4-e4b: +13.5 points (95% range +11.0 to +16.2); solved 116 new, lost 8; p = 1.1e-25
+gemma4-e4b: why tasks failed: empty_turn_model_response 370, instance_state_mismatch 203, execution_response_mismatch 61, too_long 33, too_many_steps 5
