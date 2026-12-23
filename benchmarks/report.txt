@@ -1,0 +1,25 @@
+RETRY, REPEAT OR QUIT: tasks solved
+
+                                      all         normal      transient    recoverable      not_found
+native, gemma4-e4b            74% (71/96)   100% (24/24)      0% (0/24)    96% (23/24)   100% (24/24)
+native, fix-d                 97% (93/96)   100% (24/24)    96% (23/24)   100% (24/24)    92% (22/24)
+rule, gemma4-e4b              75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
+rule, fix-d                   90% (86/96)   100% (24/24)   100% (24/24)   100% (24/24)    58% (14/24)
+json, gemma4-e4b              75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
+json, fix-d                   71% (68/96)    96% (23/24)      0% (0/24)    92% (22/24)    96% (23/24)
+
+Next move after the first error
+
+                              fixes the call  retries outage  stops if missing
+native, gemma4-e4b                 67% (2/3)       0% (0/24)      100% (24/24)
+native, fix-d                     100% (3/3)     88% (21/24)         0% (0/24)
+rule, gemma4-e4b                  100% (3/3)       0% (0/24)      100% (24/24)
+rule, fix-d                       100% (3/3)    100% (24/24)         0% (0/24)
+json, gemma4-e4b                  100% (3/3)       0% (0/24)      100% (24/24)
+json, fix-d                       100% (3/3)       0% (0/21)      100% (23/23)
+
+json: fix-d against gemma4-e4b: -4.2 points (95% range -8.3 to -1.0); solved 0 new, lost 4; p = 0.12
+native: fix-d against gemma4-e4b: +22.9 points (95% range +13.5 to +32.3); solved 24 new, lost 2; p = 1e-05
+fix-d without the prompt rule against gemma4-e4b with it: +21.9 points (95% range +13.5 to +31.2); solved 23 new, lost 2; p = 1.9e-05
+rule: fix-d against gemma4-e4b: +14.6 points (95% range +3.1 to +26.0); solved 24 new, lost 10; p = 0.024
+
