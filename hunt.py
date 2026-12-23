@@ -806,9 +806,9 @@ def run_cell(model, task, cond, n, seed, workers):
 
 
 # --------------------------------------------------------------------- running
-def start_vllm(spec, port, log):
+def start_vllm(spec, port, log, extra=()):
     cmd = ["vllm", "serve", spec["id"], "--host", "127.0.0.1", "--port", str(port), "--max-model-len", "16384",
-           "--gpu-memory-utilization", "0.92", *spec.get("vllm_args", [])]
+           "--gpu-memory-utilization", "0.92", *spec.get("vllm_args", []), *extra]
     if spec.get("trust_remote_code"):
         cmd.append("--trust-remote-code")
     print("  starting:", " ".join(cmd), flush=True)
@@ -838,6 +838,27 @@ def gpu_problem():
     if p.returncode:
         return (p.stdout + p.stderr).strip() or "nvidia-smi failed"
     print("GPU:", p.stdout.strip(), "(name, driver, memory used, memory total)")
+
+
+def wait_for_gpu(limit=180, room=2000):
+    """Wait until other programs use under `room` MiB, since vLLM needs nearly the whole card."""
+    query = lambda what: subprocess.run(["nvidia-smi", what, "--format=csv,noheader,nounits"],
+                                        capture_output=True, text=True, timeout=60).stdout.strip()
+    end, told = time.time() + limit, False
+    while True:
+        try:
+            used = int(query("--query-gpu=memory.used").splitlines()[0])
+        except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+            return                                  # cannot tell, so let vLLM try
+        if used <= room:
+            return
+        if time.time() > end:
+            raise RuntimeError(f"other programs are using {used} MiB of the GPU:\n"
+                               + query("--query-compute-apps=pid,process_name,used_memory"))
+        if not told:
+            print(f"  waiting for {used} MiB of GPU memory to be freed...", flush=True)
+            told = True
+        time.sleep(3)
 
 
 def last_error(path):
@@ -886,8 +907,17 @@ def hunt_model(spec, args, out, make_model=Model):
                 raise RuntimeError(f"port {args.port} is already in use; pick another with --port")
             url = f"http://127.0.0.1:{args.port}"
             log = open(out / f"{spec['name']}.vllm.log", "w")
-            proc = start_vllm(spec, args.port, log)
-            wait_ready(url, proc)
+            for extra in ((), ("--max-num-seqs", "16")):     # second try asks for less memory
+                wait_for_gpu()
+                proc = start_vllm(spec, args.port, log, extra)
+                try:
+                    wait_ready(url, proc)
+                    break
+                except RuntimeError:
+                    stop(proc)
+                    if extra:
+                        raise
+                    print("  did not start; trying once more with less memory", flush=True)
         model = make_model(spec, url)
         for mode, kwargs, task, cond, path in todo:
             model.set_mode(mode, kwargs)
@@ -1124,7 +1154,7 @@ def main():
     elif list(out.glob("*__*.json")):
         print("\n" + report(out))
     if failed:
-        print("Models that did not finish:", ", ".join(failed))
+        sys.exit("\n*** NOT TESTED: " + ", ".join(failed) + ". See the reasons above. ***")
 
 
 if __name__ == "__main__":
