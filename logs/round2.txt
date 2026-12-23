@@ -191,3 +191,15 @@ A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypas
 
 
 *** NOT TESTED: rand-1, rand-2. See the reasons above. ***
+To https://github.com/Mateo610/Weight-Manipulation.git
+   2815aaf..500c289  main -> main
+=== finished Wed Dec 23 08:35:00 AM EST 2026
+-- round2_practice, thinking off
+gemma4-e4b | no_think | practice_fix | normal: 0% of 170   [gave_up 140, no_answer_first_time 30]   after an error: 0% of 140
+gemma4-e4b | no_think | practice_stop | normal: 99% of 170   [malformed 1]
+-- round2, thinking off
+fix-d | no_think | fix_error | normal: 100% of 180
+fix-d | no_think | stop_on_error | normal: 100% of 180
+fix-e | no_think | fix_error | normal: 89% of 180   [gave_up 20]
+fix-e | no_think | stop_on_error | normal: 100% of 180
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts

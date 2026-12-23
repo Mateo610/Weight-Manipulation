@@ -1,0 +1,145 @@
+=== started Wed Dec 23 01:56:19 PM EST 2026
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 316 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                  49%  18s
+  no_thinkpractice_fixas_object               44%  14s
+  no_thinkpractice_fixprompt_rule             66%  19s
+  no_thinkpractice_fixnudged                  49%  14s
+  no_thinkpractice_stopnormal                  99%  11s
+  no_thinkpractice_stopprompt_rule             98%  16s
+  think   practice_fixnormal                  44%  80s
+  think   practice_fixas_object               53%  76s
+  think   practice_fixprompt_rule             92%  103s
+  think   practice_fixnudged                  94%  140s
+  think   practice_stopnormal                  98%  54s
+  think   practice_stopprompt_rule             98%  57s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | fix-d | think | practice_fix | 44% | 94% | +50 (+42 to +58) | nudged | gave_up (100%) |
+|  | fix-d | no_think | practice_fix | 49% | 66% | +18 (+12 to +24) | prompt_rule | no_answer (77%) |
+| CHECK FORMAT | fix-d | think | practice_stop | 98% | 99% | +2 (+0 to +4) | thinking_off | malformed (100%) |
+| CHECK FORMAT | fix-d | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 176 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                   0%  17s
+  no_thinkpractice_fixas_object                2%  13s
+  no_thinkpractice_fixprompt_rule             42%  18s
+  no_thinkpractice_fixnudged                  88%  23s
+  no_thinkpractice_stopnormal                  99%  11s
+  no_thinkpractice_stopprompt_rule             98%  12s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | gemma4-e4b | no_think | practice_fix | 0% | 88% | +88 (+82 to +92) | nudged | gave_up (88%) |
+| CANDIDATE | fix-d | think | practice_fix | 44% | 94% | +50 (+42 to +58) | nudged | gave_up (100%) |
+|  | fix-d | no_think | practice_fix | 49% | 66% | +18 (+12 to +24) | prompt_rule | no_answer (77%) |
+| CHECK FORMAT | fix-d | think | practice_stop | 98% | 99% | +2 (+0 to +4) | thinking_off | malformed (100%) |
+| CHECK FORMAT | fix-d | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+| CHECK FORMAT | gemma4-e4b | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 176 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                 100%  26s
+  no_thinkfix_error  as_object               91%  18s
+  no_thinkfix_error  prompt_rule             92%  20s
+  no_thinkfix_error  nudged                 100%  18s
+  no_thinkstop_on_errornormal                 100%  13s
+  no_thinkstop_on_errorprompt_rule            100%  14s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+|  | fix-d | no_think | fix_error | 100% | 100% | +0 (+0 to +0) | nudged | none (0%) |
+|  | fix-d | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 176 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+rand-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  16%  15s
+  no_thinkfix_error  as_object               25%  12s
+  no_thinkfix_error  prompt_rule             78%  20s
+  no_thinkfix_error  nudged                 100%  27s
+  no_thinkstop_on_errornormal                 100%  11s
+  no_thinkstop_on_errorprompt_rule            100%  13s
+
+rand-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                   1%  18s
+  no_thinkfix_error  as_object               13%  15s
+  no_thinkfix_error  prompt_rule             39%  18s
+  no_thinkfix_error  nudged                  94%  48s
+  no_thinkstop_on_errornormal                 100%  12s
+  no_thinkstop_on_errorprompt_rule            100%  12s
+
+rand-3
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-3 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-3 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                   0%  16s
+  no_thinkfix_error  as_object                2%  12s
+  no_thinkfix_error  prompt_rule             22%  17s
+  no_thinkfix_error  nudged                  91%  52s
+  no_thinkstop_on_errornormal                 100%  12s
+  no_thinkstop_on_errorprompt_rule            100%  13s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | rand-2 | no_think | fix_error | 1% | 94% | +93 (+89 to +96) | nudged | gave_up (100%) |
+| CANDIDATE | rand-3 | no_think | fix_error | 0% | 91% | +91 (+86 to +94) | nudged | gave_up (100%) |
+| CANDIDATE | rand-1 | no_think | fix_error | 16% | 100% | +84 (+78 to +89) | nudged | gave_up (100%) |
+| watch | fix-d | think | fix_error | 64% | 100% | +36 (+29 to +43) | thinking_off | gave_up (100%) |
+| watch | fix-e | think | fix_error | 64% | 96% | +32 (+25 to +39) | nudged | gave_up (100%) |
+|  | fix-e | no_think | fix_error | 89% | 100% | +11 (+7 to +16) | as_object | gave_up (100%) |
+|  | fix-d | no_think | fix_error | 100% | 100% | +0 (+0 to +0) | as_object | none (0%) |
+|  | fix-d | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-d | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-e | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-e | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | rand-1 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | rand-2 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | rand-3 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
