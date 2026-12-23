@@ -68,6 +68,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
+| `bench.py` | Runs two public benchmarks on the original and edited models |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
 
@@ -83,6 +84,15 @@ Needs Linux and an NVIDIA GPU with 24 GB.
     python hunt.py run --only gemma4-e4b --tasks fix_error stop_on_error --n 180 --out errors
     python hunt.py detail --out errors
     python repair.py start
+    python bench.py check
+    python bench.py run --only gemma4-e4b fix-d
+
+`bench.py` downloads both benchmarks at a fixed version and uses their own tasks and scoring unchanged:
+
+- [Retry, Repeat or Quit](https://github.com/farhab9738/Retry-Repeat-Quit) (MIT): 96 tasks where a tool may fail. Its paper used Ollama's compressed models; this uses full precision through vLLM, so compare our rows with each other, not with the paper's.
+- [BFCL v4 multi-turn](https://github.com/ShishirPatil/gorilla) (Apache 2.0): 800 long tasks. This mainly checks that the edit does no harm.
+
+`bench.py check` sends BFCL's own answers through this setup and requires all 800 to pass before any model runs.
 
 ## Related work
 

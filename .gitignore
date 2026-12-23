@@ -10,3 +10,5 @@ venv/
 smoke/
 repair/*/
 models-edited.json
+bench/
+benchmarks_trial/

@@ -835,7 +835,8 @@ def run_cell(model, task, cond, n, seed, workers):
 
 # --------------------------------------------------------------------- running
 def start_vllm(spec, port, log, extra=()):
-    cmd = ["vllm", "serve", spec["id"], "--host", "127.0.0.1", "--port", str(port), "--max-model-len", "16384",
+    cmd = ["vllm", "serve", spec["id"], "--host", "127.0.0.1", "--port", str(port),
+           "--max-model-len", str(spec.get("max_len", 16384)),
            "--gpu-memory-utilization", "0.92", *spec.get("vllm_args", []), *extra]
     if spec.get("trust_remote_code"):
         cmd.append("--trust-remote-code")
@@ -906,6 +907,24 @@ def stop(proc):
             proc.wait()
 
 
+def start_and_wait(spec, port, log):
+    """Start vLLM and return it once it answers."""
+    # A model's first start can run out of memory where its second does not, so repeat
+    # the same settings before asking for less memory.
+    less = ("--max-num-seqs", "16")
+    for attempt, extra in enumerate(((), (), less, less)):
+        wait_for_gpu()
+        proc = start_vllm(spec, port, log, extra)
+        try:
+            wait_ready(f"http://127.0.0.1:{port}", proc)
+            return proc
+        except BaseException as e:
+            stop(proc)
+            if attempt == 3 or not isinstance(e, RuntimeError):
+                raise
+            print(f"  did not start ({last_error(Path(log.name))[:160]}); trying again", flush=True)
+
+
 def port_busy(port):
     import socket
     with socket.socket() as s:
@@ -938,20 +957,7 @@ def hunt_model(spec, args, out, make_model=Model):
                 raise RuntimeError(f"port {args.port} is already in use; pick another with --port")
             url = f"http://127.0.0.1:{args.port}"
             log = open(out / f"{spec['name']}.vllm.log", "w")
-            # A model's first start can run out of memory where its second does not, so repeat
-            # the same settings before asking for less memory.
-            less = ("--max-num-seqs", "16")
-            for attempt, extra in enumerate(((), (), less, less)):
-                wait_for_gpu()
-                proc = start_vllm(spec, args.port, log, extra)
-                try:
-                    wait_ready(url, proc)
-                    break
-                except RuntimeError:
-                    stop(proc)
-                    if attempt == 3:
-                        raise
-                    print(f"  did not start ({last_error(out / (spec['name'] + '.vllm.log'))[:160]}); trying again", flush=True)
+            proc = start_and_wait(spec, args.port, log)
         model = make_model(spec, url)
         for mode, kwargs, task, cond, path in todo:
             model.set_mode(mode, kwargs)
