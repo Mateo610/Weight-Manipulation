@@ -3,17 +3,22 @@
 Finding skills that small AI models have but fail to use, then repairing them by
 editing weights directly. No training, one consumer GPU (RTX 3090).
 
-**Status: work in progress.** The bug is confirmed, and one weight edit fixes it on every
-error type tested so far. Still to do: the hidden test set, public benchmarks and general skills.
+**Status: work in progress.** The bug is confirmed. The first edit fixes it on one test set
+but not on a second, so it is being rebuilt.
 
-| Thinking off, 180 prompts each | Fixes the error once and finishes | Stops when it cannot be fixed |
+| Thinking off | Fixes the error once and finishes | Stops when it cannot be fixed |
 | --- | ---: | ---: |
+| **Test A:** 9 error types, one tool offered, 180 prompts each | | |
 | Original Gemma 4 E4B | 0% | 100% |
 | Original + one-line rule in the prompt | 46% | 100% |
-| **Edited (`fix-b`), no prompt change** | **100%** | **99%** |
+| First edit (`fix-b`) | 100% | 99% |
+| **Test B:** 17 error types, three tools offered, 170 prompts each | | |
+| First edit (`fix-b`) | 41% | 99% |
 
-`fix-b` changes one matrix out of the whole model (layer 29, `mlp.down_proj`) with no training.
-None of the tools in this test were used to build the edit.
+`fix-b` changes one matrix (layer 29, `mlp.down_proj`) with no training. In Test B it usually
+corrects the call, then often repeats it after the tool has already said it worked. The edit
+had never been fitted on that situation. Test B also rejected some reasonable calls, which is
+now fixed, so its score will be measured again along with the original model's.
 
 ## The finding
 
@@ -38,10 +43,11 @@ there; something stops the model from using it.
 ## Limits so far
 
 - The edit does not fix thinking mode: 62% before, 67% after.
+- With random sampling on, `fix-b` still fixes 100% of Test A, but correct stopping falls to 86%.
 - Adding the one-line "try again" rule on top of the edit makes it too persistent. Correct
   stopping falls to 75%.
 - A random edit of the same size also moved the practice check, from 0% to 26%. More random
-  controls are planned (`overnight.sh`).
+  controls are planned (`round2.sh`).
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
 - The 180 prompts cover nine kinds of error, all written for this project.

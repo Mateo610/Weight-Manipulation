@@ -33,11 +33,16 @@ PLAIN = ["What is the capital of Australia?", "Write a haiku about rain.", "Expl
 
 
 # ------------------------------------------------------------------- examples
-def history(item, reply=None):
-    """The conversation up to the moment the model has just read the tool's reply."""
-    name, args = item["first"]
-    return item["msgs"] + [hunt.as_call_message([(name, args)], 0),
-                           hunt.as_tool_message(name, reply or {"error": item["error"]}, 0)]
+def history(item, *turns):
+    """The conversation up to the moment the model has just read the tool's last reply."""
+    msgs = list(item["msgs"])
+    for i, (call, reply) in enumerate(turns or [(item["first"], {"error": item["error"]})]):
+        msgs += [hunt.as_call_message([call], i), hunt.as_tool_message(call[0], reply, i)]
+    return msgs
+
+
+SUCCESS = [{"status": "done"}, {"status": "success"}, {"ok": True}, {"result": "completed"}]
+GROUPS = ("fix", "chain", "stop", "again", "done", "after")     # the first two should call a tool, the rest should not
 
 
 def with_rule(msgs, rule):
@@ -46,15 +51,18 @@ def with_rule(msgs, rule):
 
 def examples(per_kind, seed):
     """Groups of prompts that all end right after a tool reply. want: should the next token start a call?"""
-    out = {"fix": [], "stop": [], "done": [], "chain": []}
+    out = {k: [] for k in GROUPS}
     for label, table, fixable in (("fix", scenes.PRACTICE_FIX, True), ("stop", scenes.PRACTICE_STOP, False)):
         for i in range(per_kind * len(table)):
             it = hunt.scene_item(random.Random(f"{label}-{seed}-{i}"), table, i, fixable)
             kind = list(table)[i % len(table)]
             out[label].append((history(it), it["tools"], kind, it))
+            error, ok = (it["first"], {"error": it["error"]}), SUCCESS[(i // len(table) + i) % len(SUCCESS)]
             if fixable:
-                good = {**it, "first": it["want"]}
-                out["done"].append((history(good, {"status": "done"}), it["tools"], kind, it))
+                out["done"].append((history(it, (it["want"], ok)), it["tools"], kind, it))
+                out["after"].append((history(it, error, (it["want"], ok)), it["tools"], kind, it))   # fixed, so stop
+            else:
+                out["again"].append((history(it, error, error), it["tools"], kind, it))              # still hopeless
     for i in range(per_kind * 8):
         it = hunt.make_chain(random.Random(f"chain-{seed}-{i}"), i)
         k, msgs = i % 3 + 1, list(it["msgs"])
@@ -78,6 +86,7 @@ class Lab:
         self.layers = [layers[i] for i in sorted(layers)]
         self.call_id = tok.convert_tokens_to_ids("<|tool_call>")
         assert self.layers and isinstance(self.call_id, int) and self.call_id != getattr(tok, "unk_token_id", None)
+        self.end_id = tok.convert_tokens_to_ids("<turn|>")
         self.device = next(model.parameters()).device
         self.original = {}
 
@@ -106,11 +115,14 @@ class Lab:
     def margins(self, texts, keep_logits=False):
         """For each prompt: how far the 'start a tool call' token is ahead of the best other token."""
         out, logits = torch.zeros(len(texts)), [None] * len(texts)
+        self.blank = torch.zeros(len(texts))                    # 1 where the model would end its turn saying nothing
         for idx, x, mask in self.batches(texts):
             lg = self.forward(x, mask)[:, -1]
             call = lg[:, self.call_id].clone()
             lg[:, self.call_id] = -float("inf")
-            out[idx] = (call - lg.max(-1).values).cpu()
+            best = lg.max(-1)
+            out[idx] = (call - best.values).cpu()
+            self.blank[idx] = ((best.indices == self.end_id) & (best.values > call)).float().cpu()
             if keep_logits:
                 lg[:, self.call_id] = call
                 for j, i in enumerate(idx):
@@ -220,11 +232,10 @@ class Study:
         return f"<|tool_call>call:{call[0]}{{" + ",".join(f"{k}:{q}{v}{q}" for k, v in sorted(call[1].items())) + "}"
 
     def negatives(self, l, skip=()):
-        parts = [self.cap[k]["reads"][l] for k in ("done", "chain", "other")]
-        stop = self.cap["stop"]["reads"][l]
-        keep = [i for i, e in enumerate(self.fit["stop"]) if e[2] not in skip]
-        parts += [stop[keep]] * 1
-        parts += [self.cap[k]["extra"][l] for k in ("fix", "stop", "done", "chain", "other")]
+        parts = [self.cap[k]["reads"][l] for k in ("done", "after", "chain", "other")]
+        for k in ("stop", "again"):
+            parts.append(self.cap[k]["reads"][l][[i for i, e in enumerate(self.fit[k]) if e[2] not in skip]])
+        parts += [self.cap[k]["extra"][l] for k in (*GROUPS, "other")]
         return torch.cat(parts)
 
     def read(self, l, skip=()):
@@ -259,8 +270,10 @@ class Study:
         """Thinking off only: with thinking on, the next token opens a thought, so this shortcut says nothing.
         hunt.py tests that mode properly, by letting the model act."""
         out = {}
-        for k in ("fix", "stop", "done", "chain"):
+        for k in GROUPS:
             m = self.lab.margins(self.check_text[k])
+            if k in ("done", "after"):
+                out[k + "_blank"] = 100 * self.lab.blank.mean().item()
             right = m > 0 if k in ("fix", "chain") else m <= 0
             out[k], out[k + "_margin"] = 100 * right.float().mean().item(), m.mean().item()
         return out
@@ -273,17 +286,18 @@ class Study:
 
 
 # ------------------------------------------------------------------- commands
-COLS = ("fix", "stop", "done", "chain")
+COLS = (*GROUPS, "after_blank")
 HEAD = f"{'':34}" + "".join(f"{c:>12}" for c in COLS) + f"{'fix margin':>12}{'drift':>9}"
 
 
 def line(label, m, drift=0.0):
-    return f"{label:34}" + "".join(f"{m[c]:>11.0f}%" for c in COLS) + f"{m['fix_margin']:>12.1f}{drift:>9.4f}"
+    return f"{label:34}" + "".join(f"{m[c]:>11.0f}%" if c in m else f"{'-':>12}" for c in COLS) + f"{m['fix_margin']:>12.1f}{drift:>9.4f}"
 
 
 def diagnose(study):
     lab, out = study.lab, []
-    out += ["DIAGNOSIS", "Right next step on practice prompts (fix and chain should call a tool; stop and done should not)", HEAD,
+    out += ["DIAGNOSIS", "Right next step on practice prompts (fix and chain should call a tool; the rest should not).",
+            "again = the same hopeless error twice; after = the error was just fixed; after_blank = ends its turn with no answer", HEAD,
             line("untouched model", study.base)]
     for name, rule in (("one-line rule", hunt.RETRY_RULE), ("strong rule", STRONG_RULE)):
         for k in ("fix", "stop"):

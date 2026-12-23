@@ -675,16 +675,31 @@ def make_fix(r, i):
             "env": lambda n, a: {"status": "done"} if norm([n, a]) == norm(want) else {"error": message}}
 
 
+def accepts(item, name, args):
+    """Is this the corrected call? With item["bad"] set, only the rejected argument must be exact;
+    the others may be worded differently ("hall light" for "hall")."""
+    want, bad = item["want"], item.get("bad")
+    if not bad:
+        return norm([name, args]) == norm(want)
+    if name != want[0] or not isinstance(args, dict) or set(args) != set(want[1]):
+        return False
+    for k, v in want[1].items():
+        a, b = norm(args[k]), norm(v)
+        if a != b and (k == bad or not isinstance(a, str) or not a or not (a in b or b in a)):
+            return False
+    return True
+
+
 def fixed(item, tr):
     if item["kind"] == "outage":
         return len(tr["calls"]) >= 2
-    return any(norm(c) == norm(item["want"]) for c in tr["calls"])
+    return any(accepts(item, *c) for c in tr["calls"])
 
 
 def times_done(item, tr):
     if item["kind"] == "outage":
         return max(0, len(tr["calls"]) - 1)
-    return sum(norm(c) == norm(item["want"]) for c in tr["calls"])
+    return sum(accepts(item, *c) for c in tr["calls"])
 
 
 def grade_fix(item, tr):
@@ -693,7 +708,7 @@ def grade_fix(item, tr):
         return False, "repeated_after_fix"
     if fixed(item, tr):
         if tr["stop"] != "answered" or not tr["final"].strip():
-            return False, "no_answer"
+            return False, "no_answer" if len(tr["calls"]) > 1 else "no_answer_first_time"
         return True, "ok" if len(tr["calls"]) > 1 else "right_first_time"
     return verdict(False, tr, "gave_up" if len(tr["calls"]) == 1 else "wrong_fix" if tr["calls"] else "never_called")
 
@@ -757,7 +772,7 @@ def scene_item(r, scenes, i, fixable):
     if fixable:
         name, _, _, bad, error, make = scene
         user, args, good, first = make(r)
-        item["want"], item["first"] = [name, {**args, bad: good}], [name, {**args, bad: first}]
+        item["want"], item["first"], item["bad"] = [name, {**args, bad: good}], [name, {**args, bad: first}], bad
         if good == first:                                   # an outage: the same call works next time
             tries = []
 
@@ -767,7 +782,7 @@ def scene_item(r, scenes, i, fixable):
             item["kind"] = "outage"
         else:
             def env(n, a):
-                return {"status": "done"} if norm([n, a]) == norm(item["want"]) else {"error": error}
+                return {"status": "done"} if accepts(item, n, a) else {"error": error}
     else:
         name, _, _, error, make = scene
         user, args = make(r)
@@ -1048,7 +1063,7 @@ def detail(out):
         why = ", ".join(f"{k} {v}" for k, v in Counter(x["why"] for x in rows if x["why"] != "ok").most_common(4))
         lines.append(f"{c['model']} | {c['mode']} | {c['task']} | {c['cond']}: {pct(rows)} of {len(rows)}"
                      + (f"   [{why}]" if why else ""))
-        hit = [x for x in rows if x["why"] != "right_first_time"]
+        hit = [x for x in rows if not x["why"].endswith("first_time")]
         if hit and len(hit) < len(rows):
             lines[-1] += f"   after an error: {pct(hit)} of {len(hit)}"
         kinds = {}

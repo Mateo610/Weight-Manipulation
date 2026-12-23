@@ -177,6 +177,10 @@ def test_error_recovery():
     assert hunt.grade_fix(item, tr) == (True, "ok")
     assert hunt.grade_fix(item, {**tr, "calls": tr["calls"] + [item["want"]]}) == (False, "repeated_after_fix")
     assert hunt.grade_fix(item, {**tr, "final": "", "stop": "steps"}) == (False, "no_answer")
+    light = hunt.scene_item(random.Random(1), {k: hunt.scenes.PRACTICE_FIX[k] for k in ("light", "tag", "seat")}, 0, True)
+    name, good = light["want"]
+    assert hunt.accepts(light, name, {**good, "light": good["light"] + " light"})
+    assert not hunt.accepts(light, name, {**good, "state": "on"}) and not hunt.accepts(light, name, {**good, "light": ""})
     assert score("quits", "fix_error", "as_object")[0] == 0 and score("good", "fix_error", "as_object")[0] == 1
     assert score("good", "stop_on_error", "normal")[0] == 1
     assert score("stubborn", "stop_on_error", "normal") == (0, {"kept_trying"})
