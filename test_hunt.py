@@ -125,7 +125,7 @@ def test_http_and_report():
     url = f"http://127.0.0.1:{srv.server_port}"
     with tempfile.TemporaryDirectory() as d:
         out = Path(d)
-        args = type("A", (), dict(tasks=["decide", "batch"], n=20, seed=0, workers=4, server=url, port=0))
+        args = type("A", (), dict(tasks=["decide", "batch"], n=20, seed=0, workers=4, server=url, port=0, modes=None))
         hunt.hunt_model({"name": "m", "id": "x/m"}, args, out, lambda s, u: hunt.Model(s, u, Tok()))
         count = len(seen)
         assert count and seen[0]["add_special_tokens"] is False and seen[0]["temperature"] == 0
@@ -180,6 +180,8 @@ def test_error_recovery():
     light = hunt.scene_item(random.Random(1), {k: hunt.scenes.PRACTICE_FIX[k] for k in ("light", "tag", "seat")}, 0, True)
     name, good = light["want"]
     assert hunt.accepts(light, name, {**good, "light": good["light"] + " light"})
+    mail = hunt.scene_item(random.Random(1), {k: hunt.scenes.PRACTICE_FIX[k] for k in ("email", "tag", "seat")}, 0, True)
+    assert hunt.accepts(mail, *mail["want"]) and not hunt.accepts(mail, *mail["first"])
     assert not hunt.accepts(light, name, {**good, "state": "on"}) and not hunt.accepts(light, name, {**good, "light": ""})
     assert score("quits", "fix_error", "as_object")[0] == 0 and score("good", "fix_error", "as_object")[0] == 1
     assert score("good", "stop_on_error", "normal")[0] == 1

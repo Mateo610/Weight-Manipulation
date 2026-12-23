@@ -687,7 +687,8 @@ def accepts(item, name, args):
         a, b = norm(args[k]), norm(v)
         if a != b and (k == bad or not isinstance(a, str) or not a or not (a in b or b in a)):
             return False
-    return True
+    # Where upper or lower case is the whole point of the error, it has to match.
+    return not item.get("case") or str(args[bad]).strip() == want[1][bad]
 
 
 def fixed(item, tr):
@@ -773,6 +774,7 @@ def scene_item(r, scenes, i, fixable):
         name, _, _, bad, error, make = scene
         user, args, good, first = make(r)
         item["want"], item["first"], item["bad"] = [name, {**args, bad: good}], [name, {**args, bad: first}], bad
+        item["case"] = good != first and good.lower() == first.lower()
         if good == first:                                   # an outage: the same call works next time
             tries = []
 
@@ -889,7 +891,8 @@ def wait_for_gpu(limit=180, room=2000):
 
 def last_error(path):
     lines = path.read_text(errors="replace").splitlines() if path.exists() else []
-    hits = [x.strip() for x in lines if re.search(r"\b\w*(Error|Exception)\b: ", x)]
+    hits = [x.strip() for x in lines if re.search(r"\b\w*(Error|Exception)\b: ", x)
+            and "See root cause" not in x]
     return hits[-1][:400] if hits else "no error line found in the log"
 
 
@@ -918,6 +921,8 @@ def save(path, data):
 def hunt_model(spec, args, out, make_model=Model):
     todo = []
     for mode, kwargs in spec.get("modes", {"default": {}}).items():
+        if args.modes and mode not in args.modes:
+            continue
         for task in args.tasks:
             for cond in ["normal", *TASKS[task][2]]:
                 path = out / f"{spec['name']}__{mode}__{task}__{cond}.json"
@@ -933,7 +938,10 @@ def hunt_model(spec, args, out, make_model=Model):
                 raise RuntimeError(f"port {args.port} is already in use; pick another with --port")
             url = f"http://127.0.0.1:{args.port}"
             log = open(out / f"{spec['name']}.vllm.log", "w")
-            for extra in ((), ("--max-num-seqs", "16")):     # second try asks for less memory
+            # A model's first start can run out of memory where its second does not, so repeat
+            # the same settings before asking for less memory.
+            less = ("--max-num-seqs", "16")
+            for attempt, extra in enumerate(((), (), less, less)):
                 wait_for_gpu()
                 proc = start_vllm(spec, args.port, log, extra)
                 try:
@@ -941,9 +949,9 @@ def hunt_model(spec, args, out, make_model=Model):
                     break
                 except RuntimeError:
                     stop(proc)
-                    if extra:
+                    if attempt == 3:
                         raise
-                    print("  did not start; trying once more with less memory", flush=True)
+                    print(f"  did not start ({last_error(out / (spec['name'] + '.vllm.log'))[:160]}); trying again", flush=True)
         model = make_model(spec, url)
         for mode, kwargs, task, cond, path in todo:
             model.set_mode(mode, kwargs)
@@ -1127,6 +1135,7 @@ def main():
     p.add_argument("--server", help="use a vLLM server that is already running (needs --only with one model)")
     p.add_argument("--cond", default="normal")
     p.add_argument("--mode")
+    p.add_argument("--modes", nargs="+", help="for run: only these modes, such as no_think")
     p.add_argument("--limit", type=int, default=5)
     p.add_argument("--temperature", type=float, default=0, help="0 = always the top choice (default)")
     args = p.parse_args()

@@ -4,7 +4,7 @@ Finding skills that small AI models have but fail to use, then repairing them by
 editing weights directly. No training, one consumer GPU (RTX 3090).
 
 **Status: work in progress.** The bug is confirmed. The first edit fixes it on one test set
-but not on a second, so it is being rebuilt.
+but not on a second. A rebuilt edit (`fix-d`) is being tested.
 
 | Thinking off | Fixes the error once and finishes | Stops when it cannot be fixed |
 | --- | ---: | ---: |
@@ -12,13 +12,19 @@ but not on a second, so it is being rebuilt.
 | Original Gemma 4 E4B | 0% | 100% |
 | Original + one-line rule in the prompt | 46% | 100% |
 | First edit (`fix-b`) | 100% | 99% |
+| Rebuilt edit (`fix-d`) | 100% | 100% |
 | **Test B:** 17 error types, three tools offered, 170 prompts each | | |
+| Original Gemma 4 E4B | 0% | 99% |
+| Original + one-line rule in the prompt | 42% | 98% |
 | First edit (`fix-b`) | 41% | 99% |
+| Rebuilt edit (`fix-d`) | not run yet | not run yet |
 
 `fix-b` changes one matrix (layer 29, `mlp.down_proj`) with no training. In Test B it usually
 corrects the call, then often repeats it after the tool has already said it worked. The edit
-had never been fitted on that situation. Test B also rejected some reasonable calls, which is
-now fixed, so its score will be measured again along with the original model's.
+had never been fitted on that situation; `fix-d` has. The `fix-b` score on Test B used an
+earlier, stricter scoring rule that rejected some reasonable calls. In 30 of the 170 prompts Gemma
+got the call right first time, so no error came up, and then ended its turn without a reply. The
+original model does this too. Those count as failures here.
 
 ## The finding
 
@@ -42,12 +48,12 @@ there; something stops the model from using it.
 
 ## Limits so far
 
-- The edit does not fix thinking mode: 62% before, 67% after.
+- The edit does not fix thinking mode: 62% before, 64% after with `fix-d`.
 - With random sampling on, `fix-b` still fixes 100% of Test A, but correct stopping falls to 86%.
-- Adding the one-line "try again" rule on top of the edit makes it too persistent. Correct
-  stopping falls to 75%.
+- Adding the one-line "try again" rule on top of `fix-b` makes it too persistent: correct
+  stopping falls to 75%. With `fix-d` it stays at 100%.
 - A random edit of the same size also moved the practice check, from 0% to 26%. More random
-  controls are planned (`round2.sh`).
+  controls are planned (`round3.sh`).
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
 - The 180 prompts cover nine kinds of error, all written for this project.
