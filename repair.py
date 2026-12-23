@@ -181,8 +181,9 @@ class Lab:
 def fit_read(pos, neg, ridge):
     """Closed-form v with v.h near 1 on pos and near 0 on neg. Weighted so both sides count equally."""
     H = torch.cat([pos, neg]).double()
-    t = torch.cat([torch.ones(len(pos)), torch.zeros(len(neg))]).double()
-    s = torch.cat([torch.full((len(pos),), len(pos) ** -.5), torch.full((len(neg),), len(neg) ** -.5)]).double()
+    dev = H.device
+    t = torch.cat([torch.ones(len(pos)), torch.zeros(len(neg))]).double().to(dev)
+    s = torch.cat([torch.full((len(pos),), len(pos) ** -.5), torch.full((len(neg),), len(neg) ** -.5)]).double().to(dev)
     A = H * s[:, None]
     K = A @ A.T
     K += ridge * K.diagonal().mean() * torch.eye(len(K), dtype=K.dtype, device=K.device)
