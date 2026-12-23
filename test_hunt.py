@@ -171,6 +171,12 @@ def test_error_recovery():
     assert score("good", "fix_error", "normal") == (1, {"ok"})
     assert score("quits", "fix_error", "normal") == (0, {"gave_up"})
     assert score("quits", "fix_error", "prompt_rule")[0] == score("quits", "fix_error", "nudged")[0] == 1
+    # Fixing the call but then repeating it must not count as a success.
+    item = hunt.items("fix_error", 1, 0)[0]
+    tr = {"calls": [["schedule_delivery", {}], item["want"]], "final": "Done.", "stop": "answered"}
+    assert hunt.grade_fix(item, tr) == (True, "ok")
+    assert hunt.grade_fix(item, {**tr, "calls": tr["calls"] + [item["want"]]}) == (False, "repeated_after_fix")
+    assert hunt.grade_fix(item, {**tr, "final": "", "stop": "steps"}) == (False, "no_answer")
     assert score("quits", "fix_error", "as_object")[0] == 0 and score("good", "fix_error", "as_object")[0] == 1
     assert score("good", "stop_on_error", "normal")[0] == 1
     assert score("stubborn", "stop_on_error", "normal") == (0, {"kept_trying"})

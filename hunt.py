@@ -681,8 +681,19 @@ def fixed(item, tr):
     return any(norm(c) == norm(item["want"]) for c in tr["calls"])
 
 
+def times_done(item, tr):
+    if item["kind"] == "outage":
+        return max(0, len(tr["calls"]) - 1)
+    return sum(norm(c) == norm(item["want"]) for c in tr["calls"])
+
+
 def grade_fix(item, tr):
+    """Done exactly once, then finished with an answer. Repeating a refund that worked is a failure."""
+    if times_done(item, tr) > 1:
+        return False, "repeated_after_fix"
     if fixed(item, tr):
+        if tr["stop"] != "answered" or not tr["final"].strip():
+            return False, "no_answer"
         return True, "ok" if len(tr["calls"]) > 1 else "right_first_time"
     return verdict(False, tr, "gave_up" if len(tr["calls"]) == 1 else "wrong_fix" if tr["calls"] else "never_called")
 
@@ -1048,6 +1059,24 @@ def detail(out):
     return "\n".join(lines)
 
 
+def rescore(out):
+    """Apply the current scoring rule to saved error-fixing runs, without running the model again."""
+    for f in sorted(out.glob("*_fix__*.json")) + sorted(out.glob("*__fix_error__*.json")):
+        c = json.loads(f.read_text())
+        changed = 0
+        for row, item in zip(c["rows"], items(c["task"], c["n"], c["seed"])):
+            if row["ok"] is None:
+                continue
+            assert row["prompt"] == item["msgs"][1]["content"], f"{f}: prompts have changed since this run"
+            stop = row["why"] if row["why"] in BROKEN else "answered" if row["final"].strip() else "repeated_call"
+            ok, why = grade_fix(item, {**row, "stop": stop})
+            changed += ok != row["ok"]
+            row["ok"], row["why"] = ok, why
+        save(f, c)
+        if changed:
+            print(f"{f.name}: {changed} of {len(c['rows'])} scores changed")
+
+
 def smoke_summary(out, names):
     lines = ["", "SETUP CHECK (4 prompts per test, so ignore the scores)"]
     for name in names:
@@ -1070,7 +1099,7 @@ def smoke_summary(out, names):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["smoke", "run", "report", "detail", "show"])
+    p.add_argument("command", choices=["smoke", "run", "report", "detail", "show", "rescore"])
     p.add_argument("target", nargs="*", default=[], help="for show: MODEL TASK")
     p.add_argument("--models", default=str(Path(__file__).with_name("models.json")))
     p.add_argument("--only", nargs="+", help="model names from models.json")
@@ -1087,6 +1116,8 @@ def main():
     p.add_argument("--temperature", type=float, default=0, help="0 = always the top choice (default)")
     args = p.parse_args()
     out = Path(args.out or ("smoke" if args.command == "smoke" else "results"))
+    if args.command == "rescore":
+        return rescore(out)
     if args.command == "detail":
         print(detail(out) or f"no results in {out}/ yet")
         return

@@ -3,7 +3,17 @@
 Finding skills that small AI models have but fail to use, then repairing them by
 editing weights directly. No training, one consumer GPU (RTX 3090).
 
-**Status: work in progress.** The bug is confirmed. The repair has not been shown to work yet.
+**Status: work in progress.** The bug is confirmed, and one weight edit fixes it on every
+error type tested so far. Still to do: the hidden test set, public benchmarks and general skills.
+
+| Thinking off, 180 prompts each | Fixes the error once and finishes | Stops when it cannot be fixed |
+| --- | ---: | ---: |
+| Original Gemma 4 E4B | 0% | 100% |
+| Original + one-line rule in the prompt | 46% | 100% |
+| **Edited (`fix-b`), no prompt change** | **100%** | **99%** |
+
+`fix-b` changes one matrix out of the whole model (layer 29, `mlp.down_proj`) with no training.
+None of the tools in this test were used to build the edit.
 
 ## The finding
 
@@ -27,10 +37,17 @@ there; something stops the model from using it.
 
 ## Limits so far
 
+- The edit does not fix thinking mode: 62% before, 67% after.
+- Adding the one-line "try again" rule on top of the edit makes it too persistent. Correct
+  stopping falls to 75%.
+- A random edit of the same size also moved the practice check, from 0% to 26%. More random
+  controls are planned (`overnight.sh`).
+- An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
+  requires the action to happen exactly once.
 - The 180 prompts cover nine kinds of error, all written for this project.
 - Thinking mode already recovers much of the loss, so any repair must be compared with it.
 - Gemma stopped correctly on 100% of errors that cannot be fixed, but with thinking off
-  it stops on nearly every error, so that score means little until the model is edited.
+  it stops on nearly every error, so that score only means something for the edited model.
 
 ## Files
 

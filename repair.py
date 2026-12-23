@@ -197,7 +197,7 @@ def auc(p, n):
 class Study:
     """Everything measured once on the untouched model, then reused by each edit."""
     def __init__(self, lab, per_kind=4, spread=12, ridge=1e-2):
-        self.lab, self.ridge = lab, ridge
+        self.lab, self.ridge, self.seed = lab, ridge, 1    # seed only matters for random control edits
         lab.set_think(False)
         self.fit, self.check = examples(per_kind, "fit"), examples(2, "check")     # different values, same scenes
         self.plain = [([{"role": "user", "content": q}], None) for q in PLAIN]
@@ -240,7 +240,7 @@ class Study:
         if write == "chain":                             # about to call again, versus finished
             return m("chain") - m("done")
         if write == "random":
-            return torch.randn(len(m("fix")), generator=torch.Generator().manual_seed(1000 + l))
+            return torch.randn(len(m("fix")), generator=torch.Generator().manual_seed(self.seed * 1000 + l))
         raise ValueError(write)
 
     def write(self, l, write, gain):
@@ -387,7 +387,7 @@ def save(study, layers, gain, write, src, dst):
     if len(changed) != len(layers):
         sys.exit(f"expected {len(layers)} matrices in the files but found {list(changed)}; nothing was saved")
     (tmp / "edit.json").write_text(json.dumps({"base": str(src), "layers": layers, "gain": gain, "write": write,
-                                               "ridge": study.ridge, "weights_changed": changed}, indent=1))
+                                               "seed": study.seed, "ridge": study.ridge, "weights_changed": changed}, indent=1))
     tmp.rename(dst)
     table = Path("models-edited.json")                       # so hunt.py can test it by name
     models = json.loads(table.read_text()) if table.exists() else []
@@ -423,6 +423,7 @@ def main():
     p.add_argument("--gain", type=float, nargs="+", default=[1.0])
     p.add_argument("--write", nargs="+", default=["rule"], choices=["rule", "chain", "random"])
     p.add_argument("--ridge", type=float, default=1e-2)
+    p.add_argument("--seed", type=int, default=1, help="which random control edit to use")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--device", default="cuda")
     p.add_argument("--download", action="store_true", help="fetch the model if it is not already on disk")
@@ -447,6 +448,7 @@ def main():
     if args.layers and max(args.layers) >= len(lab.layers):
         sys.exit(f"layers go from 0 to {len(lab.layers) - 1}")
     study = Study(lab, ridge=args.ridge)
+    study.seed = args.seed
     if args.command == "save":
         return save(study, args.layers, args.gain[0], args.write[0], src, out / args.name)
     if args.command == "try":

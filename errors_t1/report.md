@@ -4,7 +4,7 @@ A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypas
 
 | Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| CANDIDATE | gemma4-e4b | no_think | fix_error | 6% | 92% | +87 (+81 to +91) | nudged | gave_up (100%) |
+| CANDIDATE | gemma4-e4b | no_think | fix_error | 6% | 92% | +87 (+81 to +91) | nudged | gave_up (97%) |
 | watch | gemma4-e4b | think | fix_error | 63% | 94% | +31 (+24 to +38) | nudged | gave_up (100%) |
 |  | gemma4-e4b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
 |  | gemma4-e4b | think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
