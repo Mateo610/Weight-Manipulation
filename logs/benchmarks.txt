@@ -116,3 +116,6 @@ fix-d             30% (236/800)   42% (85/200)   11% (22/200)   38% (76/200)   2
 fix-d: why tasks failed: empty_turn_model_response 186, instance_state_mismatch 164, too_many_steps 137, execution_response_mismatch 41, too_long 36
 fix-d against gemma4-e4b: +13.5 points (95% range +11.0 to +16.2); solved 116 new, lost 8; p = 1.1e-25
 gemma4-e4b: why tasks failed: empty_turn_model_response 370, instance_state_mismatch 203, execution_response_mismatch 61, too_long 33, too_many_steps 5
+pushed: Add BFCL multi-turn results
+=== finished Wed Dec 23 03:00:38 PM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
