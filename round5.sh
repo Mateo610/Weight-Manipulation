@@ -11,7 +11,7 @@ exec > >(tee -a logs/round5.txt) 2>&1
 echo "=== started $(date)"
 systemctl --user stop pablo-swap pablo-tts 2>/dev/null
 share() { git add -A && git commit -qm "$1"; git pull -q --rebase origin main && git push -q && echo "pushed: $1"; }
-if python repair.py search; then
+if python repair.py search --round 5; then
   share "Fit versions that know when to quit"
   python hunt.py run --only gemma4-e4b fix-d fix-f fix-g --modes no_think --tasks practice_fix practice_stop practice_quit --n 170 --out round5
   python hunt.py detail --out round5

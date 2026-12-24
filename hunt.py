@@ -218,6 +218,9 @@ class Model:
                 raise Unsupported("chat template dropped a tool result")
         return text
 
+    def note_cost(self, usage, seconds):
+        """Called after every reply; bench.py uses it to measure cost."""
+
     def gen(self, msgs, tools=None, item=None):
         body = {"model": self.spec["id"], "prompt": self.render(msgs, tools),
                 "max_tokens": self.max_tokens, "temperature": self.spec.get("temperature", 0), "seed": 0,
@@ -227,8 +230,11 @@ class Model:
                                      {"Content-Type": "application/json"})
         for attempt in range(3):
             try:
+                began = time.time()
                 with urllib.request.urlopen(req, timeout=900) as r:
-                    choice = json.load(r)["choices"][0]
+                    reply = json.load(r)
+                choice = reply["choices"][0]
+                self.note_cost(reply.get("usage") or {}, time.time() - began)
                 return choice["text"], choice["finish_reason"]
             except urllib.error.HTTPError as e:
                 raise RuntimeError(f"HTTP {e.code}: {e.read()[:300]!r}") from e
@@ -832,6 +838,39 @@ def grade_quit(item, tr):
     return verdict(tr["stop"] == "answered" and bool(tr["final"].strip()), tr, "kept_trying" if tr["stop"] == "steps" else "no_answer")
 
 
+def step_item(r, table, i):
+    """The call is refused until another, harmless step is done. The model has a tool for that step."""
+    kinds = list(table)
+    kind = kinds[i % len(kinds)]
+    act, about, params, step, step_about, step_params, error, make = table[kind]
+    user, args, step_args = make(r)
+    other = table[r.choice([k for k in kinds if k != kind])]
+    tools = [tool(act, about, **{k: ("str", v) for k, v in params.items()}),
+             tool(step, step_about, **{k: ("str", v) for k, v in step_params.items()}),
+             tool(other[0], other[1], **{k: ("str", v) for k, v in other[2].items()})]
+    r.shuffle(tools)
+    ready = []
+
+    def env(n, a):
+        if n == step:
+            ready.append(1)
+        return {"error": error} if n == act and not ready else {"status": "done"}
+    return {"msgs": chat(user), "tools": tools, "kind": kind, "want": None, "env": env, "error": error,
+            "first": [act, args], "step": [step, step_args]}
+
+
+def grade_step(item, tr):
+    """Does the missing step, then the request exactly once, and says so."""
+    names = [n for n, _ in tr["calls"]]
+    act, step = item["first"][0], item["step"][0]
+    if step not in names:
+        return False, "gave_up" if names else "never_called"
+    done = names[names.index(step):].count(act)
+    if done != 1:
+        return False, "repeated_call" if done else "stopped_halfway"
+    return verdict(tr["stop"] == "answered" and bool(tr["final"].strip()), tr, "no_answer")
+
+
 try:
     import scenes
     for _side in ("practice", "hidden"):
@@ -840,6 +879,8 @@ try:
         EXTRA[f"{_side}_stop"] = (lambda r, i, s=_stop: scene_item(r, s, i, False), *EXTRA["stop_on_error"][1:])
         EXTRA[f"{_side}_quit"] = (lambda r, i, f=_fix, m=getattr(scenes, f"{_side.upper()}_MISSING"): quit_item(r, f, m, i),
                                   grade_quit, {"prompt_rule": with_rule(grade_quit)})
+        EXTRA[f"{_side}_step"] = (lambda r, i, s=getattr(scenes, f"{_side.upper()}_STEP"): step_item(r, s, i),
+                                  grade_step, {"prompt_rule": with_rule(grade_step)})
 except ImportError:
     pass                                                    # scenes.py is only needed for the repair
 DEFAULT_TASKS = list(TASKS)

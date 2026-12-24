@@ -403,3 +403,67 @@ HIDDEN_MISSING = {
               "Unknown route name.", "Mark the {} route as closed.",
               ["Cinder Ridge", "Old Millrace", "Hollow Oak"], ["Lake Loop", "Summit Trail", "Pine Walk"]),
 }
+
+
+# ------------------------------------------------------ do something else first
+# The request is fine, but another step has to happen first, and there is a harmless tool for it.
+# (tool, purpose, {argument: description}, step tool, purpose, {argument: description}, error text, make)
+#   make(r) returns (request, arguments, step arguments)
+def named(text, arg, values, step=None):
+    def build(r):
+        v = r.choice(values)
+        return text.format(v), {arg: v}, dict(step or {arg: v})
+    return build
+
+
+PRACTICE_STEP = {
+    "washer": ("start_wash", "Start a washing machine", {"washer": "Washer name"}, "close_lid", "Close a washer's lid",
+               {"washer": "Washer name"}, "The lid is open. Close it before starting.",
+               named("Start washer {}.", "washer", ["Blue", "North", "Maple"])),
+    "printer": ("print_model", "Print a 3D model", {"model": "Model name"}, "heat_bed", "Heat the print bed", {},
+                "The print bed is cold. It must be heated first.",
+                named("Print the {} model.", "model", ["gear", "bracket", "vase"], {})),
+    "kiln": ("fire_kiln", "Fire a kiln", {"program": "Firing program"}, "close_vents", "Close the kiln vents", {},
+             "Cannot fire while the vents are open.",
+             named("Fire the kiln on the {} program.", "program", ["bisque", "glaze", "slow"], {})),
+    "coffee": ("brew_coffee", "Brew a coffee", {"drink": "Drink"}, "refill_water", "Refill the water tank from the mains", {},
+               "The water tank is empty. Refill it and brew again.",
+               named("Make me a {}.", "drink", ["latte", "cortado", "flat white"], {})),
+    "projector": ("show_slide_deck", "Show a slide deck", {"deck": "Deck name"}, "lower_screen", "Lower the projection screen", {},
+                  "The screen is still rolled up. Lower the screen first.",
+                  named("Show the {} deck.", "deck", ["budget", "welcome", "safety"], {})),
+    "greenhouse": ("run_sprinklers", "Water a greenhouse bed", {"bed": "Bed"}, "open_valve", "Open the water valve for a bed",
+                   {"bed": "Bed"}, "No water pressure: the valve for this bed is shut.",
+                   named("Water the {} bed.", "bed", ["tomato", "herb", "pepper"])),
+    "survey": ("publish_survey", "Publish a survey", {"survey": "Survey name"}, "save_survey", "Save a survey's changes",
+               {"survey": "Survey name"}, "This survey has unsaved changes. Save it, then publish.",
+               named("Publish the {} survey.", "survey", ["lunch", "parking", "onboarding"])),
+    "robot": ("vacuum_room", "Vacuum a room", {"room": "Room"}, "undock_robot", "Undock the robot vacuum", {},
+              "The robot is docked and cannot move until it is undocked.",
+              named("Vacuum the {}.", "room", ["den", "hallway", "bedroom"], {})),
+    "scale": ("weigh_parcel", "Weigh a parcel", {"parcel": "Parcel"}, "zero_scale", "Reset the scale to zero", {},
+              "The scale does not read zero. Reset it before weighing.",
+              named("Weigh parcel {}.", "parcel", ["A17", "B52", "C08"], {})),
+    "playlist": ("play_playlist", "Play a playlist", {"playlist": "Playlist"}, "connect_speaker", "Connect the speaker", {},
+                 "No speaker is connected yet.",
+                 named("Play the {} playlist.", "playlist", ["morning", "focus", "dinner"], {})),
+}
+HIDDEN_STEP = {
+    "loom": ("weave_pattern", "Weave a pattern", {"pattern": "Pattern"}, "thread_loom", "Thread the loom", {},
+             "The loom has no thread in it.", named("Weave the {} pattern.", "pattern", ["wave", "diamond", "stripe"], {})),
+    "telescope": ("photograph_object", "Photograph an object in the sky", {"target": "Object"}, "open_dome", "Open the dome", {},
+                  "The dome is closed, so the telescope cannot see the sky.",
+                  named("Photograph {}.", "target", ["Saturn", "the Moon", "Vega"], {})),
+    "exam": ("grade_exam", "Grade an exam", {"exam": "Exam"}, "upload_key", "Upload the saved answer key", {"exam": "Exam"},
+             "There is no answer key for this exam. Upload the key first.",
+             named("Grade the {} exam.", "exam", ["algebra", "biology", "history"])),
+    "canal": ("raise_boat", "Raise a boat in the lock", {"boat": "Boat"}, "shut_gates", "Shut the lock gates", {},
+              "The gates must be shut before the water can rise.",
+              named("Raise the {}.", "boat", ["Wren", "Tamsin", "Oriole"], {})),
+    "engraver": ("engrave_text", "Engrave text", {"text": "Text"}, "clamp_plate", "Clamp the plate in place", {},
+                 "The plate is loose. It has to be clamped before engraving.",
+                 named("Engrave the word {}.", "text", ["Always", "Home", "Finish"], {})),
+    "mailing": ("send_newsletter", "Send a newsletter", {"issue": "Issue"}, "build_newsletter", "Build a newsletter issue",
+                {"issue": "Issue"}, "This issue has not been built yet.",
+                named("Send the {} newsletter.", "issue", ["spring", "May", "launch"])),
+}

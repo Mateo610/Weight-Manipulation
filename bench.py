@@ -56,6 +56,12 @@ def fetch_bfcl():
 class Model(hunt.Model):
     """hunt.Model, but its slow template checks run only until one prompt with past calls has passed."""
     checked = False
+    cost = threading.local()                        # each task runs in one thread, so this adds up one task's replies
+
+    def note_cost(self, usage, seconds):
+        c = self.cost.__dict__
+        c["replies"], c["tokens"] = c.get("replies", 0) + 1, c.get("tokens", 0) + usage.get("completion_tokens", 0)
+        c["seconds"] = c.get("seconds", 0) + seconds
 
     def render(self, msgs, tools):
         if self.checked:
@@ -276,7 +282,7 @@ def run_bfcl(model, out, args):
     have = {r["id"] for r in lines(path)} if path.exists() else set()
     entries = bfcl_entries()
     if args.limit:
-        entries = [e for s in BFCL_SETS for e in [x for x in entries if x["set"] == s][:args.limit]]
+        entries = [e for s in BFCL_SETS for e in [x for x in entries if x["set"] == s][::200 // args.limit][:args.limit]]
     todo = [e for e in entries if e["id"] not in have and in_half(e["id"], args.half)]
     if not todo:
         return
@@ -284,6 +290,7 @@ def run_bfcl(model, out, args):
 
     def one(entry):
         turns = []
+        model.cost.__dict__.clear()
         try:
             turns = play_bfcl(model, entry)
             ok, why = score_bfcl(model.spec["name"], entry, turns)
@@ -291,7 +298,8 @@ def run_bfcl(model, out, args):
             if "HTTP 400" not in str(e) or "context" not in str(e) and "maximum" not in str(e):
                 raise
             ok, why = False, "too_long"             # the conversation no longer fits
-        row = {"id": entry["id"], "set": entry["set"], "ok": ok, "why": why, "turns": turns}
+        row = {"id": entry["id"], "set": entry["set"], "ok": ok, "why": why, "turns": turns,
+               "cost": {k: round(v, 2) for k, v in model.cost.__dict__.items()}}
         with lock, path.open("a") as f:
             f.write(json.dumps(row) + "\n")
 
@@ -432,6 +440,14 @@ def report(out, base, half=None):
                      for t, want in zip(r["turns"], truth[r["id"]]) if not want]
             text.append(f"{name:20}{calls / len(rows):>16.1f}"
                         f"{pct(any(len(t) > MAX_STEPS for t in r['turns']) for r in rows):>18}{pct(acted):>30}")
+        paid = {n: rows for n, rows in bfcl.items() if rows and all(r.get("cost") for r in rows)}
+        if paid:
+            text += ["", "Cost per task (seconds only mean something for runs with --workers 1)", "",
+                     f"{'':20}{'replies':>10}{'tokens written':>17}{'seconds':>10}{'typical seconds':>18}"]
+            for name, rows in sorted(paid.items(), key=lambda x: x[0] != base):
+                mean = lambda k: sum(r["cost"].get(k, 0) for r in rows) / len(rows)
+                middle = sorted(r["cost"].get("seconds", 0) for r in rows)[len(rows) // 2]
+                text.append(f"{name:20}{mean('replies'):>10.1f}{mean('tokens'):>17.0f}{mean('seconds'):>10.1f}{middle:>18.1f}")
         text.append("")
         for name, rows in bfcl.items():
             text.append(f"{name}: why tasks failed: "
@@ -443,6 +459,22 @@ def report(out, base, half=None):
                 text.append(f"{name} against {base} with the prompt rule: " + versus(
                     {r["id"]: r["ok"] for r in bfcl[f"{base}-rule"]}, {r["id"]: r["ok"] for r in rows}))
     return "\n".join(text)
+
+
+def pick(out, names, fallback, need, most_stuck):
+    """The rule for replacing fix-d, on BFCL's even-numbered tasks: at least `need` solved, at most `most_stuck` percent
+    of tasks at the step limit. Of those that qualify, the one that solves most."""
+    best = (0, fallback)
+    for n in names:
+        path = out / f"bfcl__{n}.jsonl"
+        rows = list({r["id"]: r for r in lines(path) if in_half(r["id"], "choose")}.values()) if path.exists() else []
+        solved = sum(r["ok"] for r in rows)
+        stuck = 100 * sum(any(len(t) > MAX_STEPS for t in r["turns"]) for r in rows) / max(1, len(rows))
+        good = len(rows) == 400 and solved >= need and stuck <= most_stuck
+        print(f"{n}: {len(rows)} tasks, {solved} solved, {stuck:.1f}% at the step limit: {'qualifies' if good else 'does not qualify'}")
+        if good:
+            best = max(best, (solved, n))
+    print(best[1])
 
 
 # --------------------------------------------------------------------- running
@@ -470,7 +502,7 @@ def run_model(spec, args, out, make_model=Model):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["run", "check", "report"])
+    p.add_argument("command", choices=["run", "check", "report", "pick"])
     p.add_argument("--only", nargs="+", default=["gemma4-e4b", "fix-d"], help="model names")
     p.add_argument("--tests", nargs="+", choices=["rrq", "bfcl"], default=["rrq", "bfcl"])
     p.add_argument("--out", help="results folder (default: benchmarks)")
@@ -484,6 +516,8 @@ def main():
     p.add_argument("--limit", type=int, help="quick trial: this many tasks from each BFCL set, 8 from rrq")
     args = p.parse_args()
     out = Path(args.out or ("benchmarks_trial" if args.limit else "benchmarks"))
+    if args.command == "pick":
+        return pick(out, args.only, "fix-d", need=106, most_stuck=10)
     if args.command in ("run", "check"):
         known = {s["name"]: s for f in ("models.json", "models-edited.json") if (HERE / f).exists()
                  for s in json.loads((HERE / f).read_text())}

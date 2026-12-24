@@ -100,6 +100,20 @@ engine will not start until the brake is pressed) and from carrying on after a u
 "stop" scenes taught the edit to stay quiet there too. BFCL's odd-numbered tasks and the hidden scenes
 have not been used for either version.
 
+## Last round
+
+`round6.sh` tries two final versions. `fix-h` is `fix-d` minus a second pattern that fires only on true
+loops, so it is still one matrix and `fix-d`'s behavior elsewhere should stay. `fix-i` is a fresh fit
+that also learns "do something else first". Set before running:
+
+- One replaces `fix-d` only if it solves at least 106 of BFCL's 400 even-numbered tasks (three quarters
+  of `fix-d`'s gain) with at most 10% at the step limit. That limit is looser than round 5's 5%.
+- If both qualify, the one that solves more wins. If neither does, `fix-d` is final.
+- No more versions after this. The hidden scenes, including new "do something else first" ones, are
+  run once, on the final version.
+
+It also measures cost per task and runs `fix-d` with thinking on.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -144,7 +158,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
