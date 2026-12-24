@@ -13,3 +13,5 @@ repair-qwen/*/
 models-edited.json
 bench/
 benchmarks_trial/
+4bit/
+*.lock

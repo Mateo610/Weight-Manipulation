@@ -221,7 +221,33 @@ class Model:
     def note_cost(self, usage, seconds):
         """Called after every reply; bench.py uses it to measure cost."""
 
+    def gen_gguf(self, prompt):
+        """The same for llama.cpp, which runs the small files people download. It gets the exact tokens vLLM would."""
+        ids = self.tok(prompt, add_special_tokens=False)["input_ids"]
+        if len(ids) + self.max_tokens > self.spec.get("max_len", 16384):
+            raise RuntimeError("HTTP 400: longer than the maximum context length")      # as vLLM would say
+        body = {"prompt": ids, "n_predict": self.max_tokens, "temperature": self.spec.get("temperature", 0),
+                "seed": self.spec.get("seed", 0), "return_tokens": True, "cache_prompt": True}
+        req = urllib.request.Request(self.url + "/completion", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        for attempt in range(3):
+            try:
+                began = time.time()
+                with urllib.request.urlopen(req, timeout=1800) as r:
+                    reply = json.load(r)
+                self.note_cost({"completion_tokens": reply["tokens_predicted"]}, time.time() - began)
+                ended = reply["stop_type"] == "eos"         # the end marker comes back too; vLLM leaves it out
+                text = self.tok.decode(reply["tokens"][:-1] if ended else reply["tokens"], skip_special_tokens=False)
+                return text, "stop" if ended else "length"
+            except urllib.error.HTTPError as e:
+                raise RuntimeError(f"HTTP {e.code}: {e.read()[:300]!r}") from e
+            except (urllib.error.URLError, OSError):
+                if attempt == 2:
+                    raise
+                time.sleep(3)
+
     def gen(self, msgs, tools=None, item=None):
+        if self.spec.get("gguf"):
+            return self.gen_gguf(self.render(msgs, tools))
         body = {"model": self.spec["id"], "prompt": self.render(msgs, tools),
                 "max_tokens": self.max_tokens, "temperature": self.spec.get("temperature", 0), "seed": self.spec.get("seed", 0),
                 "skip_special_tokens": False,      # some call markers are special tokens
@@ -915,6 +941,12 @@ def run_cell(model, task, cond, n, seed, workers):
 
 # --------------------------------------------------------------------- running
 def start_vllm(spec, port, log, extra=()):
+    if spec.get("gguf"):
+        # Six conversations at once, each with room for the full length. --swa-full keeps earlier tokens reusable.
+        cmd = [spec["server"], "-m", spec["gguf"], "--host", "127.0.0.1", "--port", str(port), "-ngl", "999", "-np", "6",
+               "-c", str(6 * spec.get("max_len", 16384)), "--swa-full", "--no-context-shift", *spec.get("server_args", [])]
+        print("  starting:", " ".join(cmd), flush=True)
+        return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     cmd = ["vllm", "serve", spec["id"], "--host", "127.0.0.1", "--port", str(port),
            "--max-model-len", str(spec.get("max_len", 16384)),
            "--gpu-memory-utilization", "0.92", *spec.get("vllm_args", []), *extra]
@@ -974,6 +1006,7 @@ def last_error(path):
     lines = path.read_text(errors="replace").splitlines() if path.exists() else []
     hits = [x.strip() for x in lines if re.search(r"\b\w*(Error|Exception)\b: ", x)
             and "See root cause" not in x]
+    hits = hits or [x.strip() for x in lines if re.search(r"\berror\b|failed to", x, re.I)]     # llama.cpp's style
     return hits[-1][:400] if hits else "no error line found in the log"
 
 

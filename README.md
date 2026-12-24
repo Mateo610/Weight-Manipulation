@@ -254,6 +254,30 @@ errors, against 37% for the original Gemma 4 E4B. It gives up in our short tests
 not what holds it back: it keeps acting and gets the wrong result or runs out of steps. Our scan could
 not see that. A better scan would first check that the failure also shows up on the real benchmark.
 
+## Two last checks: 4-bit files and twenty random edits
+
+Rules written before either was run (24 December 2026). Commands: `strong.sh`.
+
+**4-bit.** Most people run small models as 4-bit files in Ollama, LM Studio or llama.cpp. Both the
+original and `fix-d` are converted the same way (GGUF, Q4_K_M, llama.cpp commit `3f463db`) and run on
+the same 800 BFCL tasks.
+
+- The full-size edit gained 108 tasks. The 4-bit edit passes if it gains at least 81 (three quarters)
+  over the original in 4-bit.
+- If it fails, a second file keeps the one edited matrix at 16 bits and shrinks the rest. Same rule.
+- If that fails too, only the full-size model is released.
+- If the 4-bit original scores outside 12% to 20% (full size: 16.0%), the setup is suspect, and nothing
+  is concluded until that is explained.
+- Retry, Repeat or Quit, Tests A and B, maths and instruction following are reported but do not decide.
+
+**Random edits.** Three is too few to rule out luck, so 17 more are added: seeds 4 to 20, same matrix,
+same size, firing at the same moments, random direction, 800 BFCL tasks each at full size.
+
+- `fix-d` passes if it beats all 20. If the direction did not matter, that would happen less than 5% of the time.
+- Every score is reported, including any that beats `fix-d`.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -283,8 +307,7 @@ there; something stops the model from using it.
   benchmarks show it retrying hopeless calls.
 - Adding the one-line "try again" rule on top of `fix-d` makes it loop more.
 - Only one prompt rule was tried on the benchmarks.
-- General skills such as maths and following instructions have not been tested after the edit.
-- One model, one edit. Nothing here shows that the method works on other models.
+- The gain holds on one model. The same method on Qwen3.5-2B did not improve the public benchmarks.
 - At temperature 1.0, `fix-d` still scores 100% / 100% on Test A.
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
@@ -300,10 +323,12 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
+| `fourbit.py` | Makes the 4-bit files and applies the rule above |
+| `randoms.py` | Makes the extra random edits and ranks `fix-d` among them |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
 

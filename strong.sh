@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Two last checks on fix-d: does it survive 4-bit, and does it beat twenty random edits? The rules are in README.md.
+# Safe to stop and start again: finished parts are skipped.
+cd "$(dirname "$0")" || exit 1
+mkdir -p logs
+exec 9> logs/strong.lock
+flock -n 9 || { echo "strong.sh is already running. Watch it with: tail -f logs/strong.txt"; exit 1; }
+exec > >(tee -a logs/strong.txt 9>&-) 2>&1
+echo "=== started $(date)"
+while pgrep -f "bash ./(next|more|qwen).sh" > /dev/null; do echo "waiting for the run before this one to finish"; sleep 60; done
+systemctl --user stop pablo-swap pablo-tts 2>/dev/null
+share() { git add -A && git commit -qm "$1"; git pull -q --rebase origin main && git push -q && echo "pushed: $1"; }
+bench() { python bench.py run "$@" | sed -u '/^RETRY, REPEAT OR QUIT/,$d'; }   # the tables are in benchmarks/report.txt
+finished() { [ "$(cat "benchmarks/bfcl__$1.jsonl" 2>/dev/null | wc -l)" -ge 800 ]; }
+own() { python hunt.py run --only "$@" --modes no_think --tasks fix_error stop_on_error practice_fix practice_stop --n 170 --out fourbit; }
+
+echo "=== part 1: 4-bit"
+FOUR=""
+if python fourbit.py make; then
+  bench --only original-q4 fix-d-q4
+  own original-q4 fix-d-q4
+  python fourbit.py verdict | tee logs/fourbit-verdict.txt
+  FOUR=$(tail -1 logs/fourbit-verdict.txt)
+  share "Add 4-bit results"
+  if [ "$FOUR" = none ] && finished original-q4 && finished fix-d-q4; then
+    echo "4-bit loses too much of the gain, so trying again with the edited matrix left at 16 bits"
+    if python fourbit.py make --whole; then
+      bench --only fix-d-q4w
+      own fix-d-q4w
+      python fourbit.py verdict | tee logs/fourbit-verdict.txt
+      FOUR=$(tail -1 logs/fourbit-verdict.txt)
+      share "Add 4-bit results with the edited matrix left at 16 bits"
+    fi
+  fi
+else
+  echo "The 4-bit files could not be made. Send this to Claude. Carrying on with the random edits."
+fi
+
+echo "=== part 2: random edits 4 to 20"
+if python randoms.py make; then
+  for s in $(seq 4 20); do
+    finished "rand-$s" && continue
+    python randoms.py use "$s" && bench --only "rand-$s" --tests bfcl
+    share "Add random edit $s"
+  done
+  python randoms.py report
+else
+  echo "The random edits were not made. Send this to Claude."
+fi
+
+echo "=== part 3: general skills in 4-bit"
+if [ -n "$FOUR" ] && [ "$FOUR" != none ] && [ "$FOUR" != suspect ]; then
+  python skills.py run --only original-q4 "$FOUR" --base original-q4 --out skills_4bit
+  share "Add 4-bit general skills"
+fi
+echo "=== summary"
+python fourbit.py verdict
+python randoms.py report
+share "Finish the 4-bit and random-edit run"
+echo "=== finished $(date)"
+echo "To bring Pablo back: systemctl --user start pablo-swap pablo-tts"
