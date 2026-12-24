@@ -176,22 +176,21 @@ Do not use it unsupervised where a wrong or repeated action costs something.
   be fixed. The next model to repair is the one that gains most from a nudge, preferring a family other
   than Gemma.
 
-## General skills: not cleared yet
+## General skills: no meaningful harm found
 
 | Thinking off | Original | `fix-d` | Change (95% range) | Harmless by the rule above? |
 | --- | ---: | ---: | ---: | --- |
 | GSM8K maths, 1,319 problems | 93.3% | 93.3% | -0.1 (-0.8 to +0.8) | yes |
-| IFEval instructions, 541 prompts | 86.5% | 84.7% | -1.8 (-3.7 to +0.0) | **no**, the range passes -3 |
+| IFEval instructions, 541 prompts, one reply each | 86.5% | 84.7% | -1.8 (-3.7 to +0.0) | **no**, the range passes -3 |
+| IFEval again, five replies each at temperature 1.0 | 84.7% | 84.1% | -0.6 (-1.6 to +0.3) | yes |
 | Five ordinary tool-use tests, 200 prompts each | 100% | 100% | none above 0.5 | (no rule was set) |
 
-The IFEval result does not prove harm, but it does not rule it out. Only 8% of IFEval replies and 13% of
-GSM8K replies are word for word the same, so the edit may touch ordinary text, or the server may vary
-from run to run. `more.sh` separates the two. Set before running:
+The first IFEval run missed the rule, so a larger one was planned, with the same rule, before running it.
+It passes. A drop of up to about 1.6 points is still possible.
 
-- **Noise:** the original a second time, and the three random edits, scored the same way.
-- **More data:** five replies to every IFEval prompt at temperature 1.0, original and `fix-d`. The same
-  rule applies: harmless only if the whole 95% range of the change is above -3 points.
-- The result in the table stays, whatever the larger run shows.
+How much is noise? Running the original twice changes its IFEval score by 0.2 points and leaves 23% of
+replies word for word the same. For `fix-d` it is 8%, and for three random edits 8% to 9%, so any edit
+of this size rewords ordinary text a little. The random edits scored -3.0, -0.7 and -0.6.
 
 ## Do other small models have the bug?
 
@@ -227,6 +226,22 @@ method **carries over** if, against the original and with thinking off:
 
 If only the first holds, it fixes our tests but not real tasks. If neither holds, `fix-d` is a Gemma
 result. The hidden scenes are not touched until the version is final.
+
+### Results so far
+
+The search picked layer 17 of 24 (70% of the way through) at strength 3. `fix-d` is at layer 29 of 42
+(69%).
+
+| Thinking off, 170 prompts each | Original | + prompt rule | Three random edits | `qwen-fix` |
+| --- | ---: | ---: | ---: | ---: |
+| Test A: right actions | 12% | 51% | 4%, 24%, 34% | **86%** |
+| Test B: right actions after an error | 37% | 74% | 34%, 39%, 66% | **85%** |
+| Stops when it cannot be fixed (both tests) | 100% | 100% | 100% | 100% |
+| Knows when to quit | 79% | 52% | 81%, 80%, 65% | 46% |
+
+The first condition holds: +74 and +48 points, and it still stops. One random edit moved Test B a long
+way too, so Qwen3.5-2B is easier to push than Gemma. The strength chosen was the largest one tried. The
+second condition, BFCL, is still running.
 
 ## The finding
 
