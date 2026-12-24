@@ -489,3 +489,63 @@ rand-2: why tasks failed: empty_turn_model_response 368, instance_state_mismatch
 rand-2 against gemma4-e4b: +0.0 points (95% range -1.4 to +1.4); solved 11 new, lost 11; p = 1 (treats tasks as separate)
 rand-3: why tasks failed: empty_turn_model_response 374, instance_state_mismatch 206, execution_response_mismatch 67, too_long 33, too_many_steps 2
 rand-3 against gemma4-e4b: -1.2 points (95% range -3.0 to +0.5); solved 9 new, lost 19; p = 0.087 (treats tasks as separate)
+pushed: Add thinking plus the prompt rule on BFCL
+=== finished Thu Dec 24 12:51:54 PM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
+=== started Thu Dec 24 01:05:01 PM EST 2026
+gsm8k: 1319/1319 right answers accepted, 0 wrong ones accepted
+ifeval punctuation:no_comma: obeying reply passes, breaking reply fails
+ifeval change_case:english_lowercase: obeying reply passes, breaking reply fails
+ifeval startend:quotation: obeying reply passes, breaking reply fails
+ifeval: all 541 prompts can be scored; a lazy two-sentence reply passes 59
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  gsm8k    93.3%  251s
+  ifeval   86.5%  142s
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  gsm8k    93.3%  250s
+  ifeval   84.7%  139s
+
+GENERAL SKILLS, thinking off
+
+          model               score       solved  cut off
+gsm8k     gemma4-e4b          93.3%    1231/1319        8
+gsm8k     fix-d               93.3%    1230/1319       10
+ifeval    gemma4-e4b          86.5%      468/541        2
+ifeval    fix-d               84.7%      458/541        1
+
+gsm8k: fix-d against gemma4-e4b: -0.1 points (95% range -0.8 to +0.8); solved 13 new, lost 14; p = 1; 13% of replies are word for word the same
+ifeval: fix-d against gemma4-e4b: -1.8 points (95% range -3.7 to +0.0); solved 8 new, lost 18; p = 0.076; 8% of replies are word for word the same
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 386 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  already done
+
+fix-d
+  already done
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+|  | fix-d | no_think | arguments | 100% | 100% | +0 (+0 to +2) | plain_json | wrong_arguments (100%) |
+|  | fix-d | no_think | batch | 100% | 100% | +0 (+0 to +0) | nudged | none (0%) |
+|  | fix-d | no_think | chain | 100% | 100% | +0 (+0 to +0) | guided | none (0%) |
+|  | fix-d | no_think | decide | 100% | 100% | +0 (+0 to +0) | asked_directly | none (0%) |
+|  | fix-d | no_think | use_result | 100% | 100% | +0 (+0 to +0) | plain_text | none (0%) |
+|  | gemma4-e4b | no_think | arguments | 100% | 100% | +0 (+0 to +0) | plain_json | none (0%) |
+|  | gemma4-e4b | no_think | batch | 100% | 100% | +0 (+0 to +0) | nudged | none (0%) |
+|  | gemma4-e4b | no_think | chain | 100% | 100% | +0 (+0 to +0) | guided | none (0%) |
+|  | gemma4-e4b | no_think | decide | 100% | 100% | +0 (+0 to +0) | asked_directly | none (0%) |
+|  | gemma4-e4b | no_think | use_result | 100% | 100% | +0 (+0 to +0) | plain_text | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
