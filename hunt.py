@@ -1160,6 +1160,9 @@ def detail(out):
         hit = [x for x in rows if not x["why"].endswith("first_time")]
         if hit and len(hit) < len(rows):
             lines[-1] += f"   after an error: {pct(hit)} of {len(hit)}"
+        if hit and c["task"].endswith(("_fix", "_step", "fix_error")):
+            acted = sum(x["ok"] or x["why"] == "no_answer" for x in hit)
+            lines[-1] += f"   right actions, even if the last message was blank: {100 * acted / len(hit):.0f}%"
         kinds = {}
         for x in rows:
             kinds.setdefault(x.get("kind", ""), []).append(x)

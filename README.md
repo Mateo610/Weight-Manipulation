@@ -79,8 +79,8 @@ count as failures here. `fix-b` on Test B used an earlier, stricter scoring rule
 | ...of those, 24 with a temporary outage | 0% | 0% | 96% |
 
 On BFCL thinking is ahead by 3.0 points, which is within the noise (95% range -1.6 to +7.8). It loops
-far less (2% of tasks hit the step limit, against 19%) and writes more text for each reply; that cost
-has not been measured yet. The two solve different tasks: 349 of 800 are solved by at least one.
+far less (2% of tasks hit the step limit, against 19%) but costs about five times as much (see below).
+The two solve different tasks: 349 of 800 are solved by at least one.
 
 ## Tried and failed: teaching it when to quit
 
@@ -100,19 +100,53 @@ engine will not start until the brake is pressed) and from carrying on after a u
 "stop" scenes taught the edit to stay quiet there too. BFCL's odd-numbered tasks and the hidden scenes
 have not been used for either version.
 
-## Last round
+## Last round: also failed, so `fix-d` is final
 
-`round6.sh` tries two final versions. `fix-h` is `fix-d` minus a second pattern that fires only on true
-loops, so it is still one matrix and `fix-d`'s behavior elsewhere should stay. `fix-i` is a fresh fit
-that also learns "do something else first". Set before running:
+`round6.sh` tried two more versions. `fix-h` is `fix-d` minus a second pattern meant to fire only on
+true loops. `fix-i` is a fresh fit that also learns "do something else first". Set before running: one
+replaces `fix-d` only if it solves at least 106 of BFCL's 400 even-numbered tasks with at most 10% at
+the step limit.
 
-- One replaces `fix-d` only if it solves at least 106 of BFCL's 400 even-numbered tasks (three quarters
-  of `fix-d`'s gain) with at most 10% at the step limit. That limit is looser than round 5's 5%.
-- If both qualify, the one that solves more wins. If neither does, `fix-d` is final.
-- No more versions after this. The hidden scenes, including new "do something else first" ones, are
-  run once, on the final version.
+| | Original | `fix-d` | `fix-h` | `fix-i` |
+| --- | ---: | ---: | ---: | ---: |
+| Our quit test, 170 prompts | 100% | 15% | 75% | 51% |
+| Our "do something else first" test, 170 prompts | 20% | 58% | 59% | 66% |
+| BFCL, 400 even-numbered tasks | 65 | **120** | 33 | 84 |
+| ...hit the step limit | 1% | 20% | 0% | 0.5% |
 
-It also measures cost per task and runs `fix-d` with thinking on.
+Neither qualifies. `fix-h` scored 95% or better on every group of our next-step practice checks and
+then fell below the original on BFCL. In 30 of the 34 tasks it lost by talking where the original
+acted, this happened on the first move of a turn: the brake also fired on ordinary new requests.
+Good scores on our own scenes did not predict the public benchmark.
+
+## Cost, and thinking combined with the edit
+
+The same 40 BFCL tasks, one at a time, on an RTX 3090:
+
+| Per task | Original | `fix-d` | Original, thinking on |
+| --- | ---: | ---: | ---: |
+| Tokens written | 486 | 614 | 3,317 |
+| Seconds | 7.6 | 9.6 | 48.8 |
+
+Thinking's lead on BFCL comes from one of the four sets, where a needed tool is missing at first
+(58 of 200 against 22). On the other three together `fix-d` solves 214 of 600 and thinking 202.
+
+The two do not add up. `fix-d` with thinking on solves 31.0% of BFCL and 74% of Retry, Repeat or
+Quit, about the same as thinking alone (32.5% and 75%).
+
+## The hidden test
+
+`final.sh` runs the hidden scenes once, on the original and on `fix-d`, with one random edit and the
+original with thinking on for comparison. Everything it reports was fixed before running:
+
+- **Main score:** the same strict scoring as everywhere above. A fix counts only if the action happens
+  exactly once and the model then says something.
+- **Second score:** right actions, even if the last message was blank. On practice scenes Gemma often
+  ends without a word after a success, edited or not, and this separates the two problems.
+- **Expected from the practice scenes, for `fix-d`:** fix about 50% (near 100% on the second score),
+  stop about 99%, quit about 15%, do something else first about 60%.
+
+Whatever it shows is reported, and nothing is refitted afterwards.
 
 ## The finding
 
@@ -143,6 +177,8 @@ there; something stops the model from using it.
   benchmarks show it retrying hopeless calls.
 - Adding the one-line "try again" rule on top of `fix-d` makes it loop more.
 - Only one prompt rule was tried on the benchmarks.
+- General skills such as maths and following instructions have not been tested after the edit.
+- One model, one edit. Nothing here shows that the method works on other models.
 - At temperature 1.0, `fix-d` still scores 100% / 100% on Test A.
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
@@ -158,7 +194,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |

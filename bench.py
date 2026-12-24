@@ -417,6 +417,7 @@ def report(out, base, half=None):
         text.append("")
     bfcl = {p.stem.split("__")[1]: list({r["id"]: r for r in lines(p) if in_half(r["id"], half)}.values())
             for p in sorted(out.glob("bfcl__*.jsonl"))}
+    bfcl = {name: rows for name, rows in bfcl.items() if rows}
     if half:
         text = []
     if bfcl:
