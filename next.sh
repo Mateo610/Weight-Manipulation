@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# After the hidden test: did the edit hurt general skills, and which other models have the same bug?
+# Safe to stop and start again: finished parts are skipped.
+cd "$(dirname "$0")" || exit 1
+mkdir -p logs
+exec > >(tee -a logs/next.txt) 2>&1
+echo "=== started $(date)"
+while pgrep -f "bash ./final.sh" > /dev/null; do echo "waiting for final.sh to finish"; sleep 60; done
+systemctl --user stop pablo-swap pablo-tts 2>/dev/null
+share() { git add -A && git commit -qm "$1"; git pull -q --rebase origin main && git push -q && echo "pushed: $1"; }
+
+# Set before running: the edit counts as harmless on a test if the 95% range of the change stays above -3 points.
+if python skills.py check; then
+  python skills.py run --only gemma4-e4b fix-d
+else
+  echo "The scoring check failed, so maths and instruction following were not run. Send this to Claude."
+fi
+python hunt.py run --only gemma4-e4b fix-d --modes no_think --tasks decide arguments batch chain use_result --n 200 --out skills_tools
+share "Add general skills results"
+
+models=$(python scan.py list)
+echo "scanning: $models"
+python hunt.py run --models models-scan.json --only $models --tasks fix_error stop_on_error practice_step --n 90 --out scan
+python scan.py report
+share "Add second-model scan"
+echo "=== finished $(date)"
+echo "To bring Pablo back: systemctl --user start pablo-swap pablo-tts"

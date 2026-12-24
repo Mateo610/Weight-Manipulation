@@ -1,0 +1,19 @@
+[
+  {"name": "gemma4-e2b", "id": "google/gemma-4-E2B-it", "family": "gemma", "vllm_args": ["--language-model-only"],
+   "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "granite4.2-3b", "id": "ibm-granite/granite-4.2-3b", "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "granite4.2-8b", "id": "ibm-granite/granite-4.2-8b", "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "qwen3.5-2b", "id": "Qwen/Qwen3.5-2B", "vllm_args": ["--language-model-only"],
+   "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "qwen3.5-4b", "id": "Qwen/Qwen3.5-4B", "vllm_args": ["--language-model-only"],
+   "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "qwen3.5-9b", "id": "Qwen/Qwen3.5-9B", "max_len": 8192, "vllm_args": ["--language-model-only"],
+   "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "nemotron3-4b", "id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16", "trust_remote_code": true,
+   "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "minicpm5-2b", "id": "openbmb/MiniCPM5-2B", "modes": {"no_think": {"enable_thinking": false}}},
+  {"name": "ministral3-3b", "id": "mistralai/Ministral-3-3B-Instruct-2512",
+   "vllm_args": ["--language-model-only", "--tokenizer-mode", "hf", "--config-format", "hf"]},
+  {"name": "lfm2.5-2.6b", "id": "LiquidAI/LFM2.5-2.6B", "pythonic_history": true, "modes": {"default": {}}},
+  {"name": "lfm3-1.7b", "id": "LiquidAI/LFM3-1.7B", "pythonic_history": true, "modes": {"default": {}}}
+]

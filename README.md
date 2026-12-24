@@ -148,6 +148,18 @@ original with thinking on for comparison. Everything it reports was fixed before
 
 Whatever it shows is reported, and nothing is refitted afterwards.
 
+## After the hidden test
+
+`next.sh` asks two questions. The rules were set before running:
+
+- **Did the edit damage anything else?** GSM8K (1,319 maths problems), IFEval (541 prompts with checkable
+  rules) and five ordinary tool-use tests, original against `fix-d`. The edit counts as harmless on
+  GSM8K and IFEval if the 95% range of the change stays above -3 points.
+- **Do other small models have the same bug?** A model has it if it fixes at most 50% of fixable errors
+  on its own, at least 30 points more when nudged, and still stops on at least 90% of errors that cannot
+  be fixed. The next model to repair is the one that gains most from a nudge, preferring a family other
+  than Gemma.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -194,7 +206,9 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `skills.py` | Maths and instruction following, original against edited |
+| `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
