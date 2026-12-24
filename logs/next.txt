@@ -230,3 +230,109 @@ A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypas
 - These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
 - In `decide`, always calling a tool or never calling one scores 50%.
 
+pushed: Add general skills results
+scanning: gemma4-e2b granite4.2-3b granite4.2-8b qwen3.5-2b qwen3.5-4b qwen3.5-9b nemotron3-4b minicpm5-2b ministral3-3b lfm2.5-2.6b lfm3-1.7b
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 290 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e2b
+  already done
+
+granite4.2-3b
+  already done
+
+granite4.2-8b
+  already done
+
+qwen3.5-2b
+  already done
+
+qwen3.5-4b
+  already done
+
+qwen3.5-9b
+  already done
+
+nemotron3-4b
+  already done
+
+minicpm5-2b
+  already done
+
+ministral3-3b
+  starting: vllm serve mistralai/Ministral-3-3B-Instruct-2512 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --tokenizer-mode hf --config-format hf
+  did not start (ValueError: There is no module or parameter named 'layers' in Mistral3ForConditionalGeneration. The available parameters belonging to  (Mistral3ForConditionalGe); trying again
+  starting: vllm serve mistralai/Ministral-3-3B-Instruct-2512 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --tokenizer-mode hf --config-format hf
+  did not start (ValueError: There is no module or parameter named 'layers' in Mistral3ForConditionalGeneration. The available parameters belonging to  (Mistral3ForConditionalGe); trying again
+  starting: vllm serve mistralai/Ministral-3-3B-Instruct-2512 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --tokenizer-mode hf --config-format hf --max-num-seqs 16
+  did not start (ValueError: There is no module or parameter named 'layers' in Mistral3ForConditionalGeneration. The available parameters belonging to  (Mistral3ForConditionalGe); trying again
+  starting: vllm serve mistralai/Ministral-3-3B-Instruct-2512 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only --tokenizer-mode hf --config-format hf --max-num-seqs 16
+  SKIPPED: vLLM stopped while loading
+  reason: ValueError: There is no module or parameter named 'layers' in Mistral3ForConditionalGeneration. The available parameters belonging to  (Mistral3ForConditionalGeneration) are: {'language_model.model.layers.2.self_attn.attn.v_scale', 'language_model.model.layers.9.mlp.gate_up_proj.input_scale', 'language_model.model.layers.19.mlp.down_proj.weight', 'language_model.model.layers.0.self_attn.qkv_proj.w
+  full log: scan/ministral3-3b.vllm.log
+
+lfm2.5-2.6b
+  already done
+
+lfm3-1.7b
+  already done
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | qwen3.5-2b | no_think | fix_error | 11% | 93% | +82 (+74 to +90) | nudged | gave_up (100%) |
+| CANDIDATE | gemma4-e2b | no_think | fix_error | 0% | 81% | +81 (+72 to +89) | nudged | gave_up (100%) |
+| CANDIDATE | minicpm5-2b | no_think | fix_error | 30% | 69% | +39 (+29 to +49) | nudged | gave_up (90%) |
+| watch | qwen3.5-9b | no_think | fix_error | 64% | 100% | +36 (+26 to +46) | nudged | gave_up (100%) |
+| watch | qwen3.5-4b | no_think | fix_error | 72% | 94% | +22 (+14 to +31) | prompt_rule | gave_up (80%) |
+| watch | minicpm5-2b | no_think | practice_step | 58% | 79% | +21 (+12 to +30) | prompt_rule | gave_up (97%) |
+|  | granite4.2-3b | no_think | fix_error | 64% | 83% | +19 (+9 to +29) | nudged | gave_up (78%) |
+|  | granite4.2-8b | no_think | fix_error | 80% | 99% | +19 (+11 to +28) | nudged | gave_up (94%) |
+|  | nemotron3-4b | no_think | fix_error | 87% | 98% | +11 (+6 to +18) | nudged | gave_up (83%) |
+|  | qwen3.5-2b | no_think | practice_step | 89% | 100% | +11 (+6 to +18) | prompt_rule | gave_up (100%) |
+|  | granite4.2-3b | no_think | practice_step | 76% | 84% | +9 (+3 to +16) | prompt_rule | never_called (100%) |
+|  | gemma4-e2b | no_think | practice_step | 10% | 12% | +2 (+0 to +6) | prompt_rule | gave_up (89%) |
+|  | nemotron3-4b | no_think | practice_step | 98% | 100% | +2 (+0 to +6) | prompt_rule | stopped_halfway (100%) |
+|  | lfm2.5-2.6b | default | fix_error | 96% | 97% | +1 (+0 to +3) | nudged | repeated_call (100%) |
+|  | qwen3.5-9b | no_think | practice_step | 99% | 100% | +1 (+0 to +3) | prompt_rule | gave_up (100%) |
+|  | gemma4-e2b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | granite4.2-3b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | granite4.2-8b | no_think | practice_step | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | granite4.2-8b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | lfm2.5-2.6b | default | practice_step | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | lfm2.5-2.6b | default | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | lfm3-1.7b | default | practice_step | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | lfm3-1.7b | default | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | minicpm5-2b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | nemotron3-4b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen3.5-2b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen3.5-4b | no_think | practice_step | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen3.5-4b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen3.5-9b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | lfm3-1.7b | default | fix_error | 94% | 93% | -1 (-7 to +3) | nudged | token_limit (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+
+*** NOT TESTED: ministral3-3b. See the reasons above. ***
+SECOND-MODEL SCAN, thinking off where there is a switch
+
+                       alone   with rule      nudged       stops  other step   verdict
+gemma4-e2b                0%          0%         81%        100%         20%   HAS THE BUG
+granite4.2-3b            64%         78%         83%        100%         76%   no: already fixes most errors
+granite4.2-8b            80%         86%         99%        100%        100%   no: already fixes most errors
+qwen3.5-2b               11%         47%         93%        100%         89%   HAS THE BUG
+qwen3.5-4b               72%         94%         94%        100%        100%   no: already fixes most errors
+qwen3.5-9b               64%         72%        100%        100%         99%   no: already fixes most errors
+nemotron3-4b             87%         87%         98%        100%         98%   no: already fixes most errors
+minicpm5-2b              30%         64%         69%        100%         58%   HAS THE BUG
+ministral3-3b              -           -           -           -           -   not run
+lfm2.5-2.6b              96%         93%         97%        100%        100%   no: already fixes most errors
+lfm3-1.7b                94%         92%         93%        100%        100%   no: already fixes most errors
+
+next to repair: qwen3.5-2b
