@@ -23,5 +23,8 @@ echo "scanning: $models"
 python hunt.py run --models models-scan.json --only $models --tasks fix_error stop_on_error practice_step --n 90 --out scan
 python scan.py report
 share "Add second-model scan"
+# The strongest simple alternative on the hidden scenes: thinking on, plus the one-line prompt rule.
+python bench.py run --only gemma4-e4b --think --rule --tests bfcl
+share "Add thinking plus the prompt rule on BFCL"
 echo "=== finished $(date)"
 echo "To bring Pablo back: systemctl --user start pablo-swap pablo-tts"

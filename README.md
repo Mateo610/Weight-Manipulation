@@ -136,17 +136,30 @@ Quit, about the same as thinking alone (32.5% and 75%).
 
 ## The hidden test
 
-`final.sh` runs the hidden scenes once, on the original and on `fix-d`, with one random edit and the
-original with thinking on for comparison. Everything it reports was fixed before running:
+Run once, by `final.sh`, after `fix-d` was declared final. None of these 170-prompt sets had been used
+before. The scores and the predictions were written down first.
 
-- **Main score:** the same strict scoring as everywhere above. A fix counts only if the action happens
-  exactly once and the model then says something.
-- **Second score:** right actions, even if the last message was blank. On practice scenes Gemma often
-  ends without a word after a success, edited or not, and this separates the two problems.
-- **Expected from the practice scenes, for `fix-d`:** fix about 50% (near 100% on the second score),
-  stop about 99%, quit about 15%, do something else first about 60%.
+| | Original | + prompt rule | Random edit | Thinking on | Thinking + rule | `fix-d` | Predicted for `fix-d` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixes the error once and finishes | 0% | 46% | 18% | 58% | **100%** | 67% | 50% |
+| ...right actions, even if the last message was blank | 0% | 60% | 21% | 55% | **100%** | 94% | near 100% |
+| Does something else first, then the request | 16% | 71% | 24% | 72% | **84%** | 76% | 60% |
+| Stops when the error cannot be fixed | 100% | 100% | 100% | 100% | 100% | 98% | 99% |
+| Knows when to quit | **99%** | 94% | 44% | 97% | 94% | 8% | 15% |
 
-Whatever it shows is reported, and nothing is refitted afterwards.
+The second row counts only prompts where an error came up (158 to 160 of 170). The gain over the
+original holds when whole kinds of error are resampled: +67 points (95% range +45 to +86). `fix-d` and
+thinking alone cannot be told apart on the first row (+9, range -16 to +36).
+
+What went wrong for `fix-d`:
+
+- **It makes things up when it should ask.** Asked to book a visit with no reason given, it tried
+  "checkup", "flu shot", "sore throat" and more instead of asking the user. After a failed lookup it often
+  carried on with an invented ID.
+- **It sometimes repeats a call that already worked:** all 10 flight-status prompts.
+- **It almost never gives up** on a tool that rejects everything.
+
+Do not use it unsupervised where a wrong or repeated action costs something.
 
 ## After the hidden test
 
