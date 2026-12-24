@@ -1,0 +1,3 @@
+fix-h: 400 tasks, 33 solved, 0.0% at the step limit: does not qualify
+fix-i: 400 tasks, 84 solved, 0.5% at the step limit: does not qualify
+fix-d
