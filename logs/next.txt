@@ -1,0 +1,126 @@
+=== started Thu Dec 24 11:03:28 AM EST 2026
+/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/tokenize/punkt.py:1821: RuntimeWarning: NLTK will not read data from '/home/mateo610/Desktop/hunt/bench/skills/nltk': it is writable by, or owned by, another account, so a planted or rewritten file would be loaded as trusted data. Make it private to its owner (chmod go-w).
+  lang_dir = find(f"tokenizers/punkt_tab/{lang}/")
+/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/data.py:1531: RuntimeWarning: NLTK will not read data from '/home/mateo610/Desktop/hunt/bench/skills/nltk': it is writable by, or owned by, another account, so a planted or rewritten file would be loaded as trusted data. Make it private to its owner (chmod go-w).
+  return find(modified_name, paths)
+gsm8k: 1319/1319 right answers accepted, 0 wrong ones accepted
+ifeval punctuation:no_comma: obeying reply passes, breaking reply fails
+ifeval change_case:english_lowercase: obeying reply passes, breaking reply fails
+ifeval startend:quotation: obeying reply passes, breaking reply fails
+Traceback (most recent call last):
+  File "/home/mateo610/Desktop/hunt/skills.py", line 213, in <module>
+    main()
+  File "/home/mateo610/Desktop/hunt/skills.py", line 193, in main
+    sys.exit(0 if check() else 1)
+                  ^^^^^^^
+  File "/home/mateo610/Desktop/hunt/skills.py", line 121, in check
+    every = [grade_ifeval(x, "This is a plain sentence. Here is another one.") for x in ifeval()]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/skills.py", line 99, in grade_ifeval
+    return bool(lib.test_instruction_following_strict(inp, {r["prompt"]: reply}).follow_all_instructions)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/instruction_following_eval/evaluation_lib.py", line 93, in test_instruction_following_strict
+    if response.strip() and instruction.check_following(response):
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/instruction_following_eval/instructions.py", line 1534, in check_following
+    words = instructions_util.nltk.word_tokenize(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/tokenize/__init__.py", line 166, in word_tokenize
+    sentences = [text] if preserve_line else sent_tokenize(text, language)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/tokenize/__init__.py", line 143, in sent_tokenize
+    tokenizer = _get_punkt_tokenizer(language)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/tokenize/__init__.py", line 105, in _get_punkt_tokenizer
+    return PunktTokenizer(language)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/tokenize/punkt.py", line 1812, in __init__
+    self.load_lang(lang)
+  File "/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/tokenize/punkt.py", line 1821, in load_lang
+    lang_dir = find(f"tokenizers/punkt_tab/{lang}/")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/mateo610/Desktop/hunt/bench/skills/deps/nltk/data.py", line 1636, in find
+    raise exc
+LookupError: 
+**********************************************************************
+  Resource 'punkt_tab' not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  >>> import nltk
+  >>> nltk.download('punkt_tab')
+
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load 'tokenizers/punkt_tab/english/'
+
+  Refused, writable by other accounts (a file planted or
+  rewritten there would be loaded as trusted data):
+    - '/home/mateo610/Desktop/hunt/bench/skills/nltk'
+  Make each one private to its owner, e.g.:
+    chmod go-w '/home/mateo610/Desktop/hunt/bench/skills/nltk'
+  then download the packages it holds again (force=True): a
+  file changed while it was writable keeps the change.
+
+  Searched in:
+    - '/home/mateo610/Desktop/hunt/bench/skills/nltk'
+    - '/home/mateo610/nltk_data'
+    - '/home/mateo610/venv/nltk_data'
+    - '/home/mateo610/venv/share/nltk_data'
+    - '/home/mateo610/venv/lib/nltk_data'
+    - '/usr/share/nltk_data'
+    - '/usr/local/share/nltk_data'
+    - '/usr/lib/nltk_data'
+    - '/usr/local/lib/nltk_data'
+**********************************************************************
+
+The scoring check failed, so maths and instruction following were not run. Send this to Claude.
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 501 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkdecide     normal                 100%  11s
+  no_thinkdecide     asked_directly         100%  8s
+  no_thinkarguments  normal                 100%  20s
+  no_thinkarguments  plain_json             100%  23s
+  no_thinkbatch      normal                 100%  46s
+  no_thinkbatch      nudged                 100%  36s
+  no_thinkchain      normal                 100%  29s
+  no_thinkchain      guided                 100%  25s
+  no_thinkuse_result normal                 100%  4s
+  no_thinkuse_result plain_text             100%  6s
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkdecide     normal                 100%  11s
+  no_thinkdecide     asked_directly         100%  7s
+  no_thinkarguments  normal                 100%  20s
+  no_thinkarguments  plain_json             100%  22s
+  no_thinkbatch      normal                 100%  45s
+  no_thinkbatch      nudged                 100%  35s
+  no_thinkchain      normal                 100%  29s
+  no_thinkchain      guided                 100%  26s
+  no_thinkuse_result normal                 100%  4s
+  no_thinkuse_result plain_text             100%  8s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+|  | fix-d | no_think | arguments | 100% | 100% | +0 (+0 to +2) | plain_json | wrong_arguments (100%) |
+|  | fix-d | no_think | batch | 100% | 100% | +0 (+0 to +0) | nudged | none (0%) |
+|  | fix-d | no_think | chain | 100% | 100% | +0 (+0 to +0) | guided | none (0%) |
+|  | fix-d | no_think | decide | 100% | 100% | +0 (+0 to +0) | asked_directly | none (0%) |
+|  | fix-d | no_think | use_result | 100% | 100% | +0 (+0 to +0) | plain_text | none (0%) |
+|  | gemma4-e4b | no_think | arguments | 100% | 100% | +0 (+0 to +0) | plain_json | none (0%) |
+|  | gemma4-e4b | no_think | batch | 100% | 100% | +0 (+0 to +0) | nudged | none (0%) |
+|  | gemma4-e4b | no_think | chain | 100% | 100% | +0 (+0 to +0) | guided | none (0%) |
+|  | gemma4-e4b | no_think | decide | 100% | 100% | +0 (+0 to +0) | asked_directly | none (0%) |
+|  | gemma4-e4b | no_think | use_result | 100% | 100% | +0 (+0 to +0) | plain_text | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
