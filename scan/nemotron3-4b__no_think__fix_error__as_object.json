@@ -1,0 +1,1 @@
+{"model": "nemotron3-4b", "id": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16", "mode": "no_think", "task": "fix_error", "cond": "as_object", "n": 90, "seed": 0, "rows": [], "unsupported": "chat template dropped a tool result"}

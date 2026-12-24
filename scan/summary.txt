@@ -1,0 +1,16 @@
+SECOND-MODEL SCAN, thinking off where there is a switch
+
+                       alone   with rule      nudged       stops  other step   verdict
+gemma4-e2b                0%          0%         81%        100%         20%   HAS THE BUG
+granite4.2-3b            64%         78%         83%        100%         76%   no: already fixes most errors
+granite4.2-8b            80%         86%         99%        100%        100%   no: already fixes most errors
+qwen3.5-2b               11%         47%         93%        100%         89%   HAS THE BUG
+qwen3.5-4b               72%         94%         94%        100%        100%   no: already fixes most errors
+qwen3.5-9b               64%         72%        100%        100%         99%   no: already fixes most errors
+nemotron3-4b             87%         87%         98%        100%         98%   no: already fixes most errors
+minicpm5-2b              30%         64%         69%        100%         58%   HAS THE BUG
+ministral3-3b              -           -           -           -           -   not run
+lfm2.5-2.6b              96%         93%         97%        100%        100%   no: already fixes most errors
+lfm3-1.7b                94%         92%         93%        100%        100%   no: already fixes most errors
+
+next to repair: qwen3.5-2b

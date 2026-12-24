@@ -1,0 +1,1 @@
+{"model": "minicpm5-2b", "id": "openbmb/MiniCPM5-2B", "mode": "no_think", "task": "fix_error", "cond": "as_object", "n": 90, "seed": 0, "rows": [], "unsupported": "chat template dropped a tool result"}

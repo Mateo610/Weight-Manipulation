@@ -1,0 +1,1 @@
+{"model": "lfm3-1.7b", "id": "LiquidAI/LFM3-1.7B", "mode": "default", "task": "fix_error", "cond": "as_object", "n": 90, "seed": 0, "rows": [], "unsupported": "chat template dropped a tool result"}
