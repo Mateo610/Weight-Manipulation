@@ -51,8 +51,10 @@ def fetch():
         if subprocess.run([*pip, "--version"], capture_output=True).returncode:
             pip = ["uv", "pip"]
         subprocess.run([*pip, "install", "-q", "--target", str(deps), *NEEDS], check=True)
-    sys.path += [str(HOME), str(deps)]
+    sys.path[:0] = [str(deps), str(HOME)]           # first, so an older nltk in the environment is not picked up
     import langdetect, nltk
+    if Path(nltk.__file__).resolve().parent != (deps / "nltk").resolve():
+        sys.exit(f"using the wrong copy of nltk: {nltk.__file__}")
     langdetect.DetectorFactory.seed = 0             # it guesses at random otherwise
     nltk.data.path.insert(0, str(HOME / "nltk"))
     words = HOME / "nltk" / "tokenizers"
