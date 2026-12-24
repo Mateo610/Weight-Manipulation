@@ -204,7 +204,7 @@ def main():
         sys.exit(0 if check() else 1)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.command == "run":
-        known = {s["name"]: s for f in ("models.json", "models-edited.json") if (HERE / f).exists()
+        known = {s["name"]: s for f in ("models-scan.json", "models.json", "models-edited.json") if (HERE / f).exists()
                  for s in json.loads((HERE / f).read_text())}
         missing = [n for n in args.only if n not in known]
         if missing:

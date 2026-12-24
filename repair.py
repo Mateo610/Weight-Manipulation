@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""repair.py - find and edit the weights behind Gemma's "gives up after an error" bug.
+"""repair.py - find and edit the weights behind the "gives up after an error" bug in Gemma 4 or Qwen3.5.
 
   python repair.py start                 diagnose, then try a small grid of edits
   python repair.py try --layers 24 --gain 2 --write rule
@@ -123,6 +123,15 @@ def examples(per_kind, seed):
 
 
 # ---------------------------------------------------------------------- model
+# How each model family starts a tool call, ends its turn, and writes a call.
+FAMILIES = {
+    "gemma": ("<|tool_call>", "<turn|>", lambda name, args: f"<|tool_call>call:{name}{{" + ",".join(
+        f'{k}:<|"|>{v}<|"|>' for k, v in sorted(args.items())) + "}"),
+    "qwen": ("<tool_call>", "<|im_end|>", lambda name, args: f"<tool_call>\n<function={name}>\n" + "".join(
+        f"<parameter={k}>\n{v}\n</parameter>\n" for k, v in args.items()) + "</function>"),
+}
+
+
 class Lab:
     def __init__(self, model, tok, batch=8):
         self.model, self.tok, self.batch = model.eval(), tok, batch
@@ -131,12 +140,14 @@ class Lab:
         layers = {}
         for name, mod in model.named_modules():
             m = re.search(r"(?:^|\.)layers\.(\d+)$", name)
-            if m and not re.search(r"vision|audio", name) and hasattr(mod, "mlp"):
+            if m and not re.search(r"vision|visual|audio|mtp", name) and hasattr(mod, "mlp"):
                 layers[int(m[1])] = mod
         self.layers = [layers[i] for i in sorted(layers)]
-        self.call_id = tok.convert_tokens_to_ids("<|tool_call>")
-        assert self.layers and isinstance(self.call_id, int) and self.call_id != getattr(tok, "unk_token_id", None)
-        self.end_id = tok.convert_tokens_to_ids("<turn|>")
+        known = lambda t: isinstance(tok.convert_tokens_to_ids(t), int) and tok.convert_tokens_to_ids(t) != getattr(tok, "unk_token_id", None)
+        family = [f for f, (start, end, _) in FAMILIES.items() if known(start) and known(end)]
+        assert self.layers and len(family) == 1, "this model writes tool calls in a way repair.py does not know"
+        start, end, self.write_call = FAMILIES[family[0]]
+        self.call_id, self.end_id = tok.convert_tokens_to_ids(start), tok.convert_tokens_to_ids(end)
         self.device = next(model.parameters()).device
         self.original = {}
 
@@ -274,7 +285,7 @@ class Study:
         groups = {k: lab.texts(self.fit[k]) for k in need}
         groups["rule"] = [lab.render.render(with_rule(m, STRONG_RULE), t) for m, t, *_ in self.fit["fix"]]
         # The corrected call itself, and ordinary chat, must not trigger the edit either.
-        after = [t + self.call_text(e[3]["want"]) for t, e in zip(groups["fix"], self.fit["fix"])]
+        after = [t + lab.write_call(*e[3]["want"]) for t, e in zip(groups["fix"], self.fit["fix"])]
         groups["other"] = after + lab.texts(self.plain)
         self.cap = {}
         for k, texts in groups.items():
@@ -285,11 +296,6 @@ class Study:
         self.plain_text = lab.texts(self.plain)
         self.base = self.measure()
         _, self.base_logits = lab.margins(self.plain_text, True)
-
-    @staticmethod
-    def call_text(call):
-        q = '<|"|>'
-        return f"<|tool_call>call:{call[0]}{{" + ",".join(f"{k}:{q}{v}{q}" for k, v in sorted(call[1].items())) + "}"
 
     def negatives(self, l, skip=()):
         parts = [self.cap[k]["reads"][l] for k in ("done", "after", "chain", "other")]
@@ -459,7 +465,7 @@ def save(study, layers, gain, write, src, dst):
             hits = {}
             for k in s.keys():
                 m = re.search(r"(?:^|\.)layers\.(\d+)\.mlp\.down_proj\.weight$", k)
-                if m and int(m[1]) in new and not re.search(r"vision|audio", k):
+                if m and int(m[1]) in new and not re.search(r"vision|visual|audio|mtp", k):
                     hits[k] = int(m[1])
             if not hits:
                 try:
@@ -499,6 +505,8 @@ SEARCHES = {
         ("v3ask", "fix-g", [(l, g, 1.0) for l in (27, 29, 31, 34) for g in (2.0, 3.0)])],
     6: [("brake", "fix-h", [(29, 2.0, b) for b in (1.0, 1.5, 2.0)]),        # layer 29, gain 2 is fix-d
         ("v4", "fix-i", [(l, g, 1.0) for l in (27, 29, 31) for g in (2.0, 3.0)])],
+    # The second model: fix-d's recipe unchanged. Layers are given as depth, because the model has fewer of them.
+    7: [("v2", "qwen-fix", [(d, g, 1.0) for d in (.5, .6, .7, .8, .9) for g in (1.0, 2.0, 3.0)])],
 }
 
 
@@ -520,7 +528,12 @@ def search(study, plans, log, src, out):
         study.brake = best.get("brake", 1.0)
         print(f"best {recipe}: layer {best['layers'][0]}, gain {best['gain']:g}, brake {study.brake:g}, "
               f"weakest group {quality(best, recipe)[0]}%", flush=True)
-        save(study, best["layers"], best["gain"], "rule", src, out / name)
+        if name == "qwen-fix":                              # random edits of the same size, in the same place
+            for study.seed in (1, 2, 3):
+                if not (out / f"qwen-rand-{study.seed}").exists():
+                    save(study, best["layers"], best["gain"], "random", src, out / f"qwen-rand-{study.seed}")
+            study.seed = 1
+        save(study, best["layers"], best["gain"], "rule", src, out / name)      # last, so a restart finishes the set
 
 
 def load(args):
@@ -530,7 +543,7 @@ def load(args):
     src = args.model if Path(args.model).is_dir() else snapshot_download(args.model, local_files_only=not args.download)
     cls = getattr(transformers, "AutoModelForImageTextToText", None) or transformers.AutoModelForCausalLM
     model = cls.from_pretrained(src, dtype=torch.bfloat16)
-    for part in ("vision_tower", "audio_tower"):                 # text only: give their memory back
+    for part in ("vision_tower", "audio_tower", "visual"):                 # text only: give their memory back
         holder = getattr(model, "model", model)
         if getattr(holder, part, None) is not None:
             setattr(holder, part, None)
@@ -576,7 +589,8 @@ def main():
     if args.layers and max(args.layers) >= len(lab.layers):
         sys.exit(f"layers go from 0 to {len(lab.layers) - 1}")
     if args.command == "search":
-        plans = SEARCHES[args.round]
+        deep = lambda l: l if isinstance(l, int) else round(l * len(lab.layers))
+        plans = [(r, n, [(deep(l), g, b) for l, g, b in x]) for r, n, x in SEARCHES[args.round]]
         if args.layers:                                     # only for trying this out on a small model
             plans = [(r, n, [(args.layers[0], g, b) for _, g, b in x[:2]]) for r, n, x in plans]
         study = Study(lab, ridge=args.ridge, recipe=[r for r, *_ in plans], use={l for *_, x in plans for l, *_ in x})

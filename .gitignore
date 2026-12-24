@@ -9,6 +9,7 @@ venv/
 *.gguf
 smoke/
 repair/*/
+repair-qwen/*/
 models-edited.json
 bench/
 benchmarks_trial/

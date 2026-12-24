@@ -1254,9 +1254,10 @@ def main():
         print(f"\n{shown} failure(s) shown")
         return
     specs = json.loads(Path(args.models).read_text())
-    edited = Path(args.models).with_name("models-edited.json")      # edited models are only run when named
-    if args.only and edited.exists():
-        specs += [m for m in json.loads(edited.read_text()) if m["name"] in args.only and m["name"] not in {s["name"] for s in specs}]
+    for more in ("models-edited.json", "models-scan.json"):         # these models are only run when named
+        more = Path(args.models).with_name(more)
+        if args.only and more.exists():
+            specs += [m for m in json.loads(more.read_text()) if m["name"] in args.only and m["name"] not in {s["name"] for s in specs}]
     if args.only:
         unknown = set(args.only) - {s["name"] for s in specs}
         if unknown:

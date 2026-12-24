@@ -71,8 +71,34 @@ class Model(hunt.Model):
         return text
 
 
+def typed(value, schema):
+    """Qwen writes every value as plain text, so turn it into the type that the tool asks for."""
+    value, kind = value.strip("\n"), (schema or {}).get("type", "string")
+    if kind == "string":
+        return value
+    if kind == "boolean":
+        return {"true": True, "false": False}.get(value.strip().lower(), value)
+    value = hunt.scalar(value)
+    if kind == "integer" and isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def calls_in(text, tools):
+    """The calls in a reply as [(name, arguments)]."""
+    if "<function=" not in text:
+        return hunt.parse_calls(text)[0]
+    schemas = {t["function"]["name"]: t["function"]["parameters"].get("properties", {}) for t in tools}
+    return [(m[1], {k: typed(v, schemas.get(m[1], {}).get(k)) for k, v in
+                    re.findall(r"<parameter=([\w.-]+)>(.*?)</parameter>", m[2], re.S)})
+            for m in re.finditer(r"<function=([\w.-]+)>(.*?)(?:</function>|</tool_call>|$)", text, re.S)]
+
+
 def thought(text):
-    """The model's private reasoning, which Gemma expects to see again until it finishes its turn."""
+    """The model's private reasoning, which it expects to see again until it finishes its turn."""
+    if "</think>" in text:                          # Qwen: the opening tag is part of the prompt
+        text = text.rsplit("</think>", 1)[0].strip()
+        return {"reasoning_content": text} if text else {}
     found = re.search(r"<\|channel>thought\n(.*?)<channel\|>", text, re.S)
     return {"reasoning": found[1].strip()} if found and found[1].strip() else {}
 
@@ -125,7 +151,7 @@ def rrq_backend(model, arm):
             except Exception as e:
                 return ChatResult(error=repr(e)[:400])
             text, thoughts[messages[1]["content"], len(acts)] = hunt.clean_text(raw), thought(raw)
-            calls = hunt.parse_calls(text)[0] if tools else []
+            calls = calls_in(text, tools) if tools else []
             if calls:
                 return ChatResult(tool_calls=[{"function": {"name": n, "arguments": a}} for n, a in calls])
             return ChatResult(content=text)
@@ -244,7 +270,7 @@ def play_bfcl(model, entry):
         while True:
             raw = model.gen(msgs, tools)[0]
             text = hunt.clean_text(raw)
-            calls = hunt.parse_calls(text)[0]
+            calls = calls_in(text, tools)
             if not calls:
                 turns[-1].append({"text": text})
                 msgs.append({"role": "assistant", "content": text or "..."})
@@ -336,7 +362,8 @@ class Replay(Model):
             args = {self.params[node.func.id][i]: ast.literal_eval(v) for i, v in enumerate(node.args)}
             calls.append((node.func.id, args | {k.arg: ast.literal_eval(k.value) for k in node.keywords}))
         text = self.template([{"role": "user", "content": "x"}, hunt.as_call_message(calls, 0)], None)
-        return text[text.index("<|tool_call>"):], "stop"
+        text = text[text.index("<|tool_call>" if "<|tool_call>" in text else "<tool_call>"):]
+        return text.split("<|im_end|>")[0], "stop"      # without the start of the next turn
 
 
 def check(spec, tokenizer=None):
@@ -456,7 +483,7 @@ def report(out, base, half=None):
             if name != base and base in bfcl:
                 text.append(f"{name} against {base}: "
                             + versus({r["id"]: r["ok"] for r in bfcl[base]}, {r["id"]: r["ok"] for r in rows}))
-            if name.startswith("fix") and f"{base}-rule" in bfcl:
+            if "fix" in name and f"{base}-rule" in bfcl:
                 text.append(f"{name} against {base} with the prompt rule: " + versus(
                     {r["id"]: r["ok"] for r in bfcl[f"{base}-rule"]}, {r["id"]: r["ok"] for r in rows}))
     return "\n".join(text)
@@ -520,7 +547,7 @@ def main():
     if args.command == "pick":
         return pick(out, args.only, "fix-d", need=106, most_stuck=10)
     if args.command in ("run", "check"):
-        known = {s["name"]: s for f in ("models.json", "models-edited.json") if (HERE / f).exists()
+        known = {s["name"]: s for f in ("models-scan.json", "models.json", "models-edited.json") if (HERE / f).exists()
                  for s in json.loads((HERE / f).read_text())}
         missing = [n for n in args.only if n not in known]
         if missing:

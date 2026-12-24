@@ -197,6 +197,20 @@ even if the last message was blank.
 Ministral 3 3B did not load in vLLM and was not tested. By the rule above, the next model to repair is
 Qwen3.5-2B.
 
+## Second model: Qwen3.5-2B
+
+`qwen.sh` uses the recipe that made `fix-d`, unchanged, on Qwen3.5-2B. Only the layer (by depth) and the
+strength are searched, on the same practice prompts, and one version is saved. Set before running, the
+method **carries over** if, against the original and with thinking off:
+
+1. Right actions on our Test A and Test B rise by at least 30 points, and it still stops on at least 90%
+   of errors that cannot be fixed.
+2. It solves more of BFCL, with the 95% range of the gain above zero, and more than each of three random
+   edits of the same size.
+
+If only the first holds, it fixes our tests but not real tasks. If neither holds, `fix-d` is a Gemma
+result. The hidden scenes are not touched until the version is final.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -243,7 +257,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `qwen.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
