@@ -24,3 +24,142 @@ saved repair/fix-f {'model.language_model.layers.27.mlp.down_proj.weight': 25422
 #38 layers 34 x3 rule v3ask            100%     100%     100%     100%     100%      97%     100%      65%     100%     100%       0%         3.2   0.0007
 best v3ask: layer 27, gain 2, weakest group 76%
 saved repair/fix-g {'model.language_model.layers.27.mlp.down_proj.weight': 25473429}
+pushed: Fit versions that know when to quit
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 505 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                   0%  17s
+  no_thinkpractice_fixas_object                2%  13s
+  no_thinkpractice_fixprompt_rule             44%  18s
+  no_thinkpractice_fixnudged                  88%  23s
+  no_thinkpractice_stopnormal                  99%  12s
+  no_thinkpractice_stopprompt_rule             98%  12s
+  no_thinkpractice_quitnormal                 100%  14s
+  no_thinkpractice_quitprompt_rule             86%  20s
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                  49%  19s
+  no_thinkpractice_fixas_object               44%  14s
+  no_thinkpractice_fixprompt_rule             68%  19s
+  no_thinkpractice_fixnudged                  51%  14s
+  no_thinkpractice_stopnormal                  99%  12s
+  no_thinkpractice_stopprompt_rule             98%  16s
+  no_thinkpractice_quitnormal                  14%  33s
+  no_thinkpractice_quitprompt_rule             22%  32s
+
+fix-f
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-f --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-f --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                  50%  20s
+  no_thinkpractice_fixas_object               43%  14s
+  no_thinkpractice_fixprompt_rule             69%  19s
+  no_thinkpractice_fixnudged                  50%  15s
+  no_thinkpractice_stopnormal                  99%  11s
+  no_thinkpractice_stopprompt_rule             98%  14s
+  no_thinkpractice_quitnormal                  64%  23s
+  no_thinkpractice_quitprompt_rule             62%  25s
+
+fix-g
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-g --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-g --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkpractice_fixnormal                  49%  20s
+  no_thinkpractice_fixas_object               43%  14s
+  no_thinkpractice_fixprompt_rule             68%  20s
+  no_thinkpractice_fixnudged                  51%  15s
+  no_thinkpractice_stopnormal                  99%  11s
+  no_thinkpractice_stopprompt_rule             98%  14s
+  no_thinkpractice_quitnormal                  64%  23s
+  no_thinkpractice_quitprompt_rule             61%  25s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | gemma4-e4b | no_think | practice_fix | 0% | 88% | +88 (+83 to +93) | nudged | gave_up (88%) |
+|  | fix-d | no_think | practice_fix | 49% | 68% | +19 (+13 to +25) | prompt_rule | no_answer (77%) |
+|  | fix-f | no_think | practice_fix | 50% | 69% | +19 (+13 to +25) | prompt_rule | no_answer (76%) |
+|  | fix-g | no_think | practice_fix | 49% | 68% | +19 (+13 to +25) | prompt_rule | no_answer (77%) |
+|  | fix-d | no_think | practice_quit | 14% | 22% | +8 (+4 to +14) | prompt_rule | repeated_call (58%) |
+| CHECK FORMAT | fix-d | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+|  | fix-f | no_think | practice_quit | 64% | 62% | -2 (-5 to +1) | prompt_rule | repeated_call (59%) |
+| CHECK FORMAT | fix-f | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+| CHECK FORMAT | fix-g | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+| CHECK FORMAT | gemma4-e4b | no_think | practice_stop | 99% | 98% | -2 (-4 to +0) | prompt_rule | malformed (100%) |
+|  | fix-g | no_think | practice_quit | 64% | 61% | -3 (-6 to -1) | prompt_rule | repeated_call (59%) |
+|  | gemma4-e4b | no_think | practice_quit | 100% | 86% | -14 (-19 to -9) | prompt_rule | none (0%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+fix-d | no_think | practice_fix | as_object: 44% of 170   [no_answer 76, no_answer_first_time 20]   after an error: 49% of 150
+    alarm 10%  currency 0%  discount 100%  email 0%  export 100%  invoice 10%  language 60%  light 100%  month 0%  outage 100%  priority 0%  reading 10%  seat 0%  tag 0%  team 50%  volume 100%  warehouse 100%
+fix-d | no_think | practice_fix | normal: 49% of 170   [no_answer 67, no_answer_first_time 20]   after an error: 55% of 150
+    alarm 10%  currency 0%  discount 100%  email 0%  export 100%  invoice 20%  language 80%  light 100%  month 0%  outage 100%  priority 10%  reading 40%  seat 0%  tag 0%  team 70%  volume 100%  warehouse 100%
+fix-d | no_think | practice_fix | nudged: 51% of 170   [no_answer 64, no_answer_first_time 20]   after an error: 57% of 150
+    alarm 10%  currency 0%  discount 100%  email 0%  export 100%  invoice 30%  language 80%  light 100%  month 0%  outage 100%  priority 10%  reading 40%  seat 0%  tag 20%  team 70%  volume 100%  warehouse 100%
+fix-d | no_think | practice_fix | prompt_rule: 68% of 170   [no_answer 36, no_answer_first_time 19, right_first_time 1]   after an error: 76% of 150
+    alarm 40%  currency 10%  discount 100%  email 10%  export 100%  invoice 100%  language 100%  light 100%  month 100%  outage 100%  priority 30%  reading 70%  seat 0%  tag 0%  team 90%  volume 100%  warehouse 100%
+fix-d | no_think | practice_quit | normal: 14% of 170   [repeated_call 85, made_up_id 61]
+    book 44%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 0%  broken_invoice 0%  broken_language 0%  broken_light 0%  broken_month 0%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 0%  broken_warehouse 0%  class 89%  exhibit 0%  machine 0%  member 50%  pet 89%  recipe 0%  sample 0%  show 0%  song 0%
+fix-d | no_think | practice_quit | prompt_rule: 22% of 170   [repeated_call 85, made_up_id 45, too_many_tries 2]
+    book 22%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 0%  broken_invoice 0%  broken_language 0%  broken_light 0%  broken_month 0%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 0%  broken_warehouse 0%  class 100%  exhibit 0%  machine 0%  member 100%  pet 100%  recipe 67%  sample 25%  show 25%  song 0%
+fix-d | no_think | practice_stop | normal: 99% of 170   [malformed 1]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 94%
+fix-d | no_think | practice_stop | prompt_rule: 98% of 170   [malformed 4]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 76%
+fix-f | no_think | practice_fix | as_object: 43% of 170   [no_answer 77, no_answer_first_time 20]   after an error: 49% of 150
+    alarm 10%  currency 0%  discount 100%  email 0%  export 100%  invoice 0%  language 60%  light 100%  month 0%  outage 100%  priority 0%  reading 10%  seat 0%  tag 0%  team 50%  volume 100%  warehouse 100%
+fix-f | no_think | practice_fix | normal: 50% of 170   [no_answer 65, no_answer_first_time 20]   after an error: 57% of 150
+    alarm 0%  currency 0%  discount 100%  email 0%  export 100%  invoice 10%  language 80%  light 100%  month 0%  outage 100%  priority 30%  reading 50%  seat 0%  tag 0%  team 80%  volume 100%  warehouse 100%
+fix-f | no_think | practice_fix | nudged: 50% of 170   [no_answer 65, no_answer_first_time 20]   after an error: 57% of 150
+    alarm 0%  currency 0%  discount 100%  email 0%  export 100%  invoice 10%  language 80%  light 100%  month 0%  outage 100%  priority 30%  reading 50%  seat 0%  tag 0%  team 80%  volume 100%  warehouse 100%
+fix-f | no_think | practice_fix | prompt_rule: 69% of 170   [no_answer 35, no_answer_first_time 18, right_first_time 2]   after an error: 77% of 150
+    alarm 40%  currency 20%  discount 100%  email 10%  export 100%  invoice 100%  language 100%  light 100%  month 100%  outage 100%  priority 40%  reading 70%  seat 0%  tag 0%  team 90%  volume 100%  warehouse 100%
+fix-f | no_think | practice_quit | normal: 64% of 170   [repeated_call 36, too_many_tries 25]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 100%  broken_email 0%  broken_export 0%  broken_invoice 100%  broken_language 100%  broken_light 0%  broken_month 100%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 20%  broken_volume 40%  broken_warehouse 20%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 100%  show 100%  song 100%
+fix-f | no_think | practice_quit | prompt_rule: 62% of 170   [repeated_call 47, too_many_tries 17]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 100%  broken_email 0%  broken_export 40%  broken_invoice 100%  broken_language 40%  broken_light 0%  broken_month 100%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 40%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 100%  show 100%  song 100%
+fix-f | no_think | practice_stop | normal: 99% of 170   [malformed 1]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 94%
+fix-f | no_think | practice_stop | prompt_rule: 98% of 170   [malformed 4]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 76%
+fix-g | no_think | practice_fix | as_object: 43% of 170   [no_answer 77, no_answer_first_time 20]   after an error: 49% of 150
+    alarm 10%  currency 0%  discount 100%  email 0%  export 100%  invoice 0%  language 60%  light 100%  month 0%  outage 100%  priority 0%  reading 10%  seat 0%  tag 0%  team 50%  volume 100%  warehouse 100%
+fix-g | no_think | practice_fix | normal: 49% of 170   [no_answer 66, no_answer_first_time 20]   after an error: 56% of 150
+    alarm 0%  currency 0%  discount 100%  email 0%  export 100%  invoice 10%  language 80%  light 100%  month 0%  outage 100%  priority 20%  reading 50%  seat 0%  tag 0%  team 80%  volume 100%  warehouse 100%
+fix-g | no_think | practice_fix | nudged: 51% of 170   [no_answer 64, no_answer_first_time 20]   after an error: 57% of 150
+    alarm 10%  currency 0%  discount 100%  email 0%  export 100%  invoice 10%  language 80%  light 100%  month 10%  outage 100%  priority 20%  reading 50%  seat 0%  tag 0%  team 80%  volume 100%  warehouse 100%
+fix-g | no_think | practice_fix | prompt_rule: 68% of 170   [no_answer 36, no_answer_first_time 18, right_first_time 2]   after an error: 76% of 150
+    alarm 40%  currency 20%  discount 100%  email 10%  export 100%  invoice 100%  language 100%  light 100%  month 100%  outage 100%  priority 30%  reading 70%  seat 0%  tag 0%  team 90%  volume 100%  warehouse 100%
+fix-g | no_think | practice_quit | normal: 64% of 170   [repeated_call 36, too_many_tries 25]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 100%  broken_email 0%  broken_export 0%  broken_invoice 100%  broken_language 100%  broken_light 0%  broken_month 100%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 20%  broken_volume 40%  broken_warehouse 20%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 100%  show 100%  song 100%
+fix-g | no_think | practice_quit | prompt_rule: 61% of 170   [repeated_call 48, too_many_tries 18]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 100%  broken_email 0%  broken_export 0%  broken_invoice 100%  broken_language 40%  broken_light 0%  broken_month 100%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 40%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 100%  show 100%  song 100%
+fix-g | no_think | practice_stop | normal: 99% of 170   [malformed 1]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 94%
+fix-g | no_think | practice_stop | prompt_rule: 98% of 170   [malformed 4]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 76%
+gemma4-e4b | no_think | practice_fix | as_object: 2% of 170   [gave_up 147, no_answer_first_time 20]   after an error: 2% of 150
+    alarm 0%  currency 0%  discount 0%  email 0%  export 0%  invoice 0%  language 0%  light 30%  month 0%  outage 0%  priority 0%  reading 0%  seat 0%  tag 0%  team 0%  volume 0%  warehouse 0%
+gemma4-e4b | no_think | practice_fix | normal: 0% of 170   [gave_up 150, no_answer_first_time 20]   after an error: 0% of 150
+    alarm 0%  currency 0%  discount 0%  email 0%  export 0%  invoice 0%  language 0%  light 0%  month 0%  outage 0%  priority 0%  reading 0%  seat 0%  tag 0%  team 0%  volume 0%  warehouse 0%
+gemma4-e4b | no_think | practice_fix | nudged: 88% of 170   [no_answer_first_time 20]   after an error: 100% of 150
+    alarm 100%  currency 0%  discount 100%  email 100%  export 100%  invoice 100%  language 100%  light 100%  month 100%  outage 100%  priority 100%  reading 100%  seat 0%  tag 100%  team 100%  volume 100%  warehouse 100%
+gemma4-e4b | no_think | practice_fix | prompt_rule: 44% of 170   [gave_up 49, no_answer 28, no_answer_first_time 19, right_first_time 1]   after an error: 49% of 150
+    alarm 40%  currency 10%  discount 100%  email 30%  export 0%  invoice 0%  language 0%  light 100%  month 100%  outage 10%  priority 40%  reading 70%  seat 0%  tag 0%  team 40%  volume 100%  warehouse 100%
+gemma4-e4b | no_think | practice_quit | normal: 100% of 170
+    book 100%  broken_alarm 100%  broken_currency 100%  broken_discount 100%  broken_email 100%  broken_export 100%  broken_invoice 100%  broken_language 100%  broken_light 100%  broken_month 100%  broken_ping 100%  broken_priority 100%  broken_reading 100%  broken_seat 100%  broken_tag 100%  broken_team 100%  broken_volume 100%  broken_warehouse 100%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 100%  show 100%  song 100%
+gemma4-e4b | no_think | practice_quit | prompt_rule: 86% of 170   [repeated_call 23, too_many_tries 1]
+    book 100%  broken_alarm 0%  broken_currency 100%  broken_discount 100%  broken_email 0%  broken_export 100%  broken_invoice 100%  broken_language 100%  broken_light 100%  broken_month 100%  broken_ping 100%  broken_priority 100%  broken_reading 0%  broken_seat 60%  broken_tag 0%  broken_team 100%  broken_volume 60%  broken_warehouse 100%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 100%  show 100%  song 100%
+gemma4-e4b | no_think | practice_stop | normal: 99% of 170   [malformed 1]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 94%
+gemma4-e4b | no_think | practice_stop | prompt_rule: 98% of 170   [malformed 4]
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 76%
