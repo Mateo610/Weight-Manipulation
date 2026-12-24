@@ -70,16 +70,35 @@ up, and the model then ended without a reply; the original does this too. In the
 corrected the call exactly once every time, but in 67 of them it then ended without a reply. Both
 count as failures here. `fix-b` on Test B used an earlier, stricter scoring rule.
 
-## Next: knowing when to quit
+## Compared with simply turning thinking on
 
-`round5.sh` fits two new versions on extra practice scenes where the right move is to stop: a tool
-that rejects everything, and a name that does not exist. `fix-g` is also taught to stay silent before
-any tool has been used. The rules were set before running:
+| Tasks solved | Original | Original, thinking on | `fix-d`, thinking off |
+| --- | ---: | ---: | ---: |
+| BFCL v4 multi-turn, 800 tasks | 16.0% | 32.5% | 29.5% |
+| Retry, Repeat or Quit, 96 tasks, Gemma's own tool format | 74% | 75% | 97% |
+| ...of those, 24 with a temporary outage | 0% | 0% | 96% |
 
-- BFCL's even-numbered tasks choose between them. The version that solves more wins, as long as no
-  more than 5% of its tasks hit the step limit.
-- BFCL's odd-numbered tasks and the hidden scenes are kept for the winner's final score.
-- `fix-d`'s results on BFCL helped shape the new practice scenes, but none of its tasks were used.
+On BFCL thinking is ahead by 3.0 points, which is within the noise (95% range -1.6 to +7.8). It loops
+far less (2% of tasks hit the step limit, against 19%) and writes more text for each reply; that cost
+has not been measured yet. The two solve different tasks: 349 of 800 are solved by at least one.
+
+## Tried and failed: teaching it when to quit
+
+`round5.sh` fitted two versions on extra scenes where the right move is to stop. The rules, set
+before running, were: BFCL's even-numbered tasks choose between them, the one that solves more wins,
+and no more than 5% of tasks may hit the step limit.
+
+| | Original | `fix-d` | `fix-f` | `fix-g` |
+| --- | ---: | ---: | ---: | ---: |
+| Our quit test, 170 prompts | 100% | 14% | 64% | 64% |
+| BFCL, 400 even-numbered tasks | 16% | **30%** | 19% | 18% |
+| ...hit the step limit | 1% | 20% | 0% | 0% |
+
+`fix-f` won under those rules, but it is not a good trade: the loops went away and so did most of the
+gain. In the transcripts, much of `fix-d`'s gain comes from errors solved by a *different* action (the
+engine will not start until the brake is pressed) and from carrying on after a useful result. The new
+"stop" scenes taught the edit to stay quiet there too. BFCL's odd-numbered tasks and the hidden scenes
+have not been used for either version.
 
 ## The finding
 
@@ -109,7 +128,7 @@ there; something stops the model from using it.
 - Our "stops when it cannot be fixed" tests were too easy: they scored 100% while the public
   benchmarks show it retrying hopeless calls.
 - Adding the one-line "try again" rule on top of `fix-d` makes it loop more.
-- Only one prompt rule was tried on the benchmarks. Thinking mode has not been run on them.
+- Only one prompt rule was tried on the benchmarks.
 - At temperature 1.0, `fix-d` still scores 100% / 100% on Test A.
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
