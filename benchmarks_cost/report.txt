@@ -1,0 +1,26 @@
+BERKELEY (BFCL v4) MULTI-TURN: tasks solved
+
+                                all           base      miss_func     miss_param   long_context    acts after error
+gemma4-e4b                8% (3/40)     10% (1/10)      0% (0/10)     20% (2/10)      0% (0/10)           0% (0/24)
+fix-d                    20% (8/40)     30% (3/10)     10% (1/10)     30% (3/10)     10% (1/10)       93% (143/154)
+gemma4-e4b-think        30% (12/40)     40% (4/10)     20% (2/10)     40% (4/10)     20% (2/10)         39% (15/38)
+
+Side effects
+
+                      calls per task    hit step limit   acts with something missing
+gemma4-e4b                       2.4         0% (0/40)                     8% (2/24)
+fix-d                           12.0       28% (11/40)                   50% (11/22)
+gemma4-e4b-think                 6.2         0% (0/40)                   46% (11/24)
+
+Cost per task (seconds only mean something for runs with --workers 1)
+
+                       replies   tokens written   seconds   typical seconds
+gemma4-e4b                 6.6              486       7.6               7.2
+fix-d                     15.1              614       9.6               9.1
+gemma4-e4b-think          10.2             3317      48.8              43.1
+
+fix-d: why tasks failed: empty_turn_model_response 12, too_many_steps 11, instance_state_mismatch 8, too_long 1
+fix-d against gemma4-e4b: +12.5 points (95% range +0.0 to +25.0); solved 5 new, lost 0; p = 0.062 (treats tasks as separate)
+gemma4-e4b-think: why tasks failed: instance_state_mismatch 13, empty_turn_model_response 12, too_long 2, execution_response_mismatch 1
+gemma4-e4b-think against gemma4-e4b: +22.5 points (95% range +7.5 to +40.0); solved 9 new, lost 0; p = 0.0039 (treats tasks as separate)
+gemma4-e4b: why tasks failed: empty_turn_model_response 23, instance_state_mismatch 13, too_long 1
