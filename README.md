@@ -240,8 +240,19 @@ The search picked layer 17 of 24 (70% of the way through) at strength 3. `fix-d`
 | Knows when to quit | 79% | 52% | 81%, 80%, 65% | 46% |
 
 The first condition holds: +74 and +48 points, and it still stops. One random edit moved Test B a long
-way too, so Qwen3.5-2B is easier to push than Gemma. The strength chosen was the largest one tried. The
-second condition, BFCL, is still running.
+way too, so Qwen3.5-2B is easier to push than Gemma. The strength chosen was the largest one tried.
+
+**The second condition fails, so by the rules above the method does not carry over to real tasks here.**
+
+| Tasks solved, thinking off | Original | `qwen-fix` | Change (95% range) |
+| --- | ---: | ---: | ---: |
+| BFCL v4 multi-turn, 800 tasks | 13.1% | 13.9% | +0.8 (-1.4 to +2.9) |
+| Retry, Repeat or Quit, 96 tasks, Qwen's own tool format | 67% | 72% | +5.2 (-3.1 to +13.5) |
+
+The likely reason is in the transcripts. On BFCL the original Qwen3.5-2B already acts again after 88% of
+errors, against 37% for the original Gemma 4 E4B. It gives up in our short tests, but on BFCL giving up is
+not what holds it back: it keeps acting and gets the wrong result or runs out of steps. Our scan could
+not see that. A better scan would first check that the failure also shows up on the real benchmark.
 
 ## The finding
 
