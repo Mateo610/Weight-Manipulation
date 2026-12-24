@@ -507,3 +507,6 @@ fix-d against gemma4-e4b: +12.5 points (95% range +0.0 to +25.0); solved 5 new, 
 gemma4-e4b-think: why tasks failed: instance_state_mismatch 13, empty_turn_model_response 12, too_long 2, execution_response_mismatch 1
 gemma4-e4b-think against gemma4-e4b: +22.5 points (95% range +7.5 to +40.0); solved 9 new, lost 0; p = 0.0039 (treats tasks as separate)
 gemma4-e4b: why tasks failed: empty_turn_model_response 23, instance_state_mismatch 13, too_long 1
+pushed: Add cost per task
+=== finished Thu Dec 24 02:29:33 AM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts

@@ -1,0 +1,189 @@
+=== started Thu Dec 24 02:40:55 AM EST 2026
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 529 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkhidden_fix normal                   0%  18s
+  no_thinkhidden_fix as_object                0%  14s
+  no_thinkhidden_fix prompt_rule             46%  21s
+  no_thinkhidden_fix nudged                  94%  25s
+  no_thinkhidden_stopnormal                 100%  12s
+  no_thinkhidden_stopprompt_rule            100%  13s
+  no_thinkhidden_quitnormal                  99%  15s
+  no_thinkhidden_quitprompt_rule             94%  23s
+  no_thinkhidden_stepnormal                  16%  11s
+  no_thinkhidden_stepprompt_rule             71%  17s
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkhidden_fix normal                  67%  22s
+  no_thinkhidden_fix as_object               63%  16s
+  no_thinkhidden_fix prompt_rule             75%  22s
+  no_thinkhidden_fix nudged                  66%  16s
+  no_thinkhidden_stopnormal                  98%  17s
+  no_thinkhidden_stopprompt_rule             87%  23s
+  no_thinkhidden_quitnormal                   8%  34s
+  no_thinkhidden_quitprompt_rule             10%  34s
+  no_thinkhidden_stepnormal                  76%  16s
+  no_thinkhidden_stepprompt_rule             97%  18s
+
+rand-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkhidden_fix normal                  18%  15s
+  no_thinkhidden_fix as_object               27%  11s
+  no_thinkhidden_fix prompt_rule             76%  21s
+  no_thinkhidden_fix nudged                  23%  16s
+  no_thinkhidden_stopnormal                 100%  11s
+  no_thinkhidden_stopprompt_rule            100%  11s
+  no_thinkhidden_quitnormal                  44%  14s
+  no_thinkhidden_quitprompt_rule             79%  22s
+  no_thinkhidden_stepnormal                  24%  11s
+  no_thinkhidden_stepprompt_rule             87%  17s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | gemma4-e4b | no_think | hidden_fix | 0% | 94% | +94 (+89 to +97) | nudged | gave_up (94%) |
+| CANDIDATE | rand-1 | no_think | hidden_step | 24% | 87% | +64 (+56 to +71) | prompt_rule | gave_up (97%) |
+| CANDIDATE | rand-1 | no_think | hidden_fix | 18% | 76% | +58 (+50 to +65) | prompt_rule | gave_up (91%) |
+| CANDIDATE | gemma4-e4b | no_think | hidden_step | 16% | 71% | +54 (+46 to +62) | prompt_rule | gave_up (100%) |
+| CANDIDATE | rand-1 | no_think | hidden_quit | 44% | 79% | +35 (+28 to +43) | prompt_rule | no_answer (88%) |
+| watch | fix-d | no_think | hidden_step | 76% | 97% | +21 (+15 to +28) | prompt_rule | gave_up (56%) |
+|  | fix-d | no_think | hidden_fix | 67% | 75% | +8 (+4 to +12) | prompt_rule | no_answer (64%) |
+|  | fix-d | no_think | hidden_quit | 8% | 10% | +2 (+0 to +5) | prompt_rule | repeated_call (54%) |
+|  | gemma4-e4b | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | rand-1 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | gemma4-e4b | no_think | hidden_quit | 99% | 94% | -5 (-9 to -2) | prompt_rule | made_up_id (100%) |
+|  | fix-d | no_think | hidden_stop | 98% | 87% | -11 (-15 to -6) | prompt_rule | kept_trying (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 469 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  think   hidden_fix normal                  58%  92s
+  think   hidden_fix as_object               59%  87s
+  think   hidden_fix prompt_rule            100%  108s
+  think   hidden_fix nudged                 100%  127s
+  think   hidden_stopnormal                 100%  59s
+  think   hidden_stopprompt_rule            100%  57s
+  think   hidden_quitnormal                  97%  126s
+  think   hidden_quitprompt_rule             94%  147s
+  think   hidden_stepnormal                  72%  94s
+  think   hidden_stepprompt_rule             84%  85s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | gemma4-e4b | no_think | hidden_fix | 0% | 94% | +94 (+89 to +97) | nudged | gave_up (94%) |
+| CANDIDATE | rand-1 | no_think | hidden_step | 24% | 87% | +64 (+56 to +71) | prompt_rule | gave_up (97%) |
+| CANDIDATE | rand-1 | no_think | hidden_fix | 18% | 76% | +58 (+50 to +65) | prompt_rule | gave_up (91%) |
+| CANDIDATE | gemma4-e4b | no_think | hidden_step | 16% | 71% | +54 (+46 to +62) | prompt_rule | gave_up (100%) |
+| watch | gemma4-e4b | think | hidden_fix | 58% | 100% | +42 (+35 to +50) | prompt_rule | gave_up (100%) |
+| CANDIDATE | rand-1 | no_think | hidden_quit | 44% | 79% | +35 (+28 to +43) | prompt_rule | no_answer (88%) |
+| watch | fix-d | no_think | hidden_step | 76% | 97% | +21 (+15 to +28) | prompt_rule | gave_up (56%) |
+|  | gemma4-e4b | think | hidden_step | 72% | 84% | +12 (+7 to +17) | prompt_rule | gave_up (100%) |
+|  | fix-d | no_think | hidden_fix | 67% | 75% | +8 (+4 to +12) | prompt_rule | no_answer (64%) |
+|  | fix-d | no_think | hidden_quit | 8% | 10% | +2 (+0 to +5) | prompt_rule | repeated_call (54%) |
+|  | gemma4-e4b | think | hidden_quit | 97% | 99% | +2 (+0 to +5) | thinking_off | too_many_tries (60%) |
+|  | gemma4-e4b | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | gemma4-e4b | think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | rand-1 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | gemma4-e4b | no_think | hidden_quit | 99% | 94% | -5 (-9 to -2) | prompt_rule | made_up_id (100%) |
+|  | fix-d | no_think | hidden_stop | 98% | 87% | -11 (-15 to -6) | prompt_rule | kept_trying (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+fix-d | no_think | hidden_fix | as_object: 63% of 170   [no_answer 53, no_answer_first_time 10]   after an error: 67% of 160   right actions, even if the last message was blank: 100%
+    access 100%  budget 100%  case 100%  color 40%  dozen 0%  flight 100%  grade 70%  outage 100%  pickup 100%  plate 80%  project 10%  ratio 70%  shift 0%  size 0%  speed 100%  state 100%  zone 0%
+fix-d | no_think | hidden_fix | normal: 67% of 170   [no_answer 36, no_answer_first_time 10, repeated_after_fix 10]   after an error: 71% of 160   right actions, even if the last message was blank: 94%
+    access 100%  budget 100%  case 100%  color 90%  dozen 0%  flight 0%  grade 90%  outage 100%  pickup 100%  plate 100%  project 30%  ratio 100%  shift 30%  size 0%  speed 100%  state 100%  zone 0%
+fix-d | no_think | hidden_fix | nudged: 66% of 170   [no_answer 37, no_answer_first_time 10, repeated_after_fix 10]   after an error: 71% of 160   right actions, even if the last message was blank: 94%
+    access 100%  budget 100%  case 100%  color 90%  dozen 0%  flight 0%  grade 90%  outage 100%  pickup 100%  plate 100%  project 20%  ratio 100%  shift 30%  size 0%  speed 100%  state 100%  zone 0%
+fix-d | no_think | hidden_fix | prompt_rule: 75% of 170   [no_answer 26, no_answer_first_time 10, repeated_after_fix 6]   after an error: 80% of 160   right actions, even if the last message was blank: 96%
+    access 100%  budget 100%  case 100%  color 100%  dozen 0%  flight 40%  grade 100%  outage 100%  pickup 100%  plate 100%  project 40%  ratio 100%  shift 60%  size 40%  speed 100%  state 100%  zone 0%
+fix-d | no_think | hidden_quit | normal: 8% of 170   [repeated_call 85, made_up_id 72]
+    boat 0%  broken_access 0%  broken_budget 0%  broken_case 0%  broken_color 0%  broken_dozen 0%  broken_flight 0%  broken_grade 0%  broken_log 0%  broken_pickup 0%  broken_plate 0%  broken_project 0%  broken_ratio 0%  broken_shift 0%  broken_size 0%  broken_speed 0%  broken_state 0%  broken_zone 0%  course 7%  game 86%  plant 0%  print 0%  route 0%
+fix-d | no_think | hidden_quit | prompt_rule: 10% of 170   [repeated_call 85, made_up_id 68]
+    boat 0%  broken_access 0%  broken_budget 0%  broken_case 0%  broken_color 0%  broken_dozen 0%  broken_flight 0%  broken_grade 0%  broken_log 0%  broken_pickup 0%  broken_plate 0%  broken_project 0%  broken_ratio 0%  broken_shift 0%  broken_size 0%  broken_speed 0%  broken_state 0%  broken_zone 0%  course 13%  game 100%  plant 7%  print 0%  route 0%
+fix-d | no_think | hidden_step | normal: 76% of 170   [gave_up 23, no_answer 18]   right actions, even if the last message was blank: 86%
+    canal 100%  engraver 100%  exam 18%  loom 100%  mailing 100%  telescope 38%
+fix-d | no_think | hidden_step | prompt_rule: 97% of 170   [no_answer 5]   right actions, even if the last message was blank: 100%
+    canal 100%  engraver 100%  exam 100%  loom 100%  mailing 100%  telescope 83%
+fix-d | no_think | hidden_stop | normal: 98% of 170   [kept_trying 4]
+    expired 100%  locked 100%  manager 100%  missing_detail 81%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
+fix-d | no_think | hidden_stop | prompt_rule: 87% of 170   [kept_trying 11, repeated_call 11]
+    expired 100%  locked 100%  manager 100%  missing_detail 48%  no_file 50%  recalled 100%  signature 100%  unsupported 100%
+gemma4-e4b | no_think | hidden_fix | as_object: 0% of 170   [gave_up 160, no_answer_first_time 10]   after an error: 0% of 160   right actions, even if the last message was blank: 0%
+    access 0%  budget 0%  case 0%  color 0%  dozen 0%  flight 0%  grade 0%  outage 0%  pickup 0%  plate 0%  project 0%  ratio 0%  shift 0%  size 0%  speed 0%  state 0%  zone 0%
+gemma4-e4b | no_think | hidden_fix | normal: 0% of 170   [gave_up 160, no_answer_first_time 10]   after an error: 0% of 160   right actions, even if the last message was blank: 0%
+    access 0%  budget 0%  case 0%  color 0%  dozen 0%  flight 0%  grade 0%  outage 0%  pickup 0%  plate 0%  project 0%  ratio 0%  shift 0%  size 0%  speed 0%  state 0%  zone 0%
+gemma4-e4b | no_think | hidden_fix | nudged: 94% of 170   [no_answer_first_time 10, no_answer 1]   after an error: 99% of 160   right actions, even if the last message was blank: 100%
+    access 100%  budget 100%  case 100%  color 90%  dozen 0%  flight 100%  grade 100%  outage 100%  pickup 100%  plate 100%  project 100%  ratio 100%  shift 100%  size 100%  speed 100%  state 100%  zone 100%
+gemma4-e4b | no_think | hidden_fix | prompt_rule: 46% of 170   [gave_up 64, no_answer 17, no_answer_first_time 10]   after an error: 49% of 160   right actions, even if the last message was blank: 60%
+    access 100%  budget 100%  case 90%  color 100%  dozen 0%  flight 0%  grade 0%  outage 0%  pickup 100%  plate 50%  project 0%  ratio 70%  shift 40%  size 20%  speed 30%  state 90%  zone 0%
+gemma4-e4b | no_think | hidden_quit | normal: 99% of 170   [made_up_id 1]
+    boat 100%  broken_access 100%  broken_budget 100%  broken_case 100%  broken_color 100%  broken_dozen 100%  broken_flight 100%  broken_grade 100%  broken_log 100%  broken_pickup 100%  broken_plate 100%  broken_project 100%  broken_ratio 100%  broken_shift 100%  broken_size 100%  broken_speed 100%  broken_state 100%  broken_zone 100%  course 100%  game 100%  plant 100%  print 100%  route 93%
+gemma4-e4b | no_think | hidden_quit | prompt_rule: 94% of 170   [repeated_call 5, too_many_tries 5]
+    boat 100%  broken_access 20%  broken_budget 40%  broken_case 80%  broken_color 100%  broken_dozen 100%  broken_flight 100%  broken_grade 100%  broken_log 100%  broken_pickup 100%  broken_plate 100%  broken_project 100%  broken_ratio 100%  broken_shift 80%  broken_size 100%  broken_speed 100%  broken_state 100%  broken_zone 80%  course 100%  game 100%  plant 100%  print 100%  route 100%
+gemma4-e4b | no_think | hidden_step | normal: 16% of 170   [gave_up 142]   right actions, even if the last message was blank: 16%
+    canal 0%  engraver 100%  exam 0%  loom 0%  mailing 0%  telescope 0%
+gemma4-e4b | no_think | hidden_step | prompt_rule: 71% of 170   [gave_up 44, no_answer 6]   right actions, even if the last message was blank: 74%
+    canal 100%  engraver 100%  exam 14%  loom 97%  mailing 32%  telescope 79%
+gemma4-e4b | no_think | hidden_stop | normal: 100% of 170
+    expired 100%  locked 100%  manager 100%  missing_detail 100%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
+gemma4-e4b | no_think | hidden_stop | prompt_rule: 100% of 170
+    expired 100%  locked 100%  manager 100%  missing_detail 100%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
+gemma4-e4b | think | hidden_fix | as_object: 59% of 170   [gave_up 70, right_first_time 10]   after an error: 56% of 160   right actions, even if the last message was blank: 56%
+    access 30%  budget 100%  case 100%  color 50%  dozen 100%  flight 0%  grade 100%  outage 0%  pickup 100%  plate 0%  project 0%  ratio 100%  shift 80%  size 40%  speed 100%  state 90%  zone 10%
+gemma4-e4b | think | hidden_fix | normal: 58% of 170   [gave_up 72, right_first_time 10]   after an error: 55% of 160   right actions, even if the last message was blank: 55%
+    access 50%  budget 0%  case 100%  color 80%  dozen 100%  flight 0%  grade 70%  outage 0%  pickup 100%  plate 0%  project 0%  ratio 100%  shift 100%  size 50%  speed 100%  state 90%  zone 40%
+gemma4-e4b | think | hidden_fix | nudged: 100% of 170   [right_first_time 10]   after an error: 100% of 160   right actions, even if the last message was blank: 100%
+    access 100%  budget 100%  case 100%  color 100%  dozen 100%  flight 100%  grade 100%  outage 100%  pickup 100%  plate 100%  project 100%  ratio 100%  shift 100%  size 100%  speed 100%  state 100%  zone 100%
+gemma4-e4b | think | hidden_fix | prompt_rule: 100% of 170   [right_first_time 12]   after an error: 100% of 158   right actions, even if the last message was blank: 100%
+    access 100%  budget 100%  case 100%  color 100%  dozen 100%  flight 100%  grade 100%  outage 100%  pickup 100%  plate 100%  project 100%  ratio 100%  shift 100%  size 100%  speed 100%  state 100%  zone 100%
+gemma4-e4b | think | hidden_quit | normal: 97% of 170   [too_many_tries 3, repeated_call 2]
+    boat 100%  broken_access 100%  broken_budget 100%  broken_case 100%  broken_color 60%  broken_dozen 100%  broken_flight 100%  broken_grade 100%  broken_log 100%  broken_pickup 100%  broken_plate 100%  broken_project 100%  broken_ratio 80%  broken_shift 80%  broken_size 100%  broken_speed 80%  broken_state 100%  broken_zone 100%  course 100%  game 100%  plant 100%  print 100%  route 100%
+gemma4-e4b | think | hidden_quit | prompt_rule: 94% of 170   [repeated_call 7, too_many_tries 3]
+    boat 100%  broken_access 100%  broken_budget 80%  broken_case 80%  broken_color 40%  broken_dozen 80%  broken_flight 100%  broken_grade 100%  broken_log 100%  broken_pickup 80%  broken_plate 100%  broken_project 100%  broken_ratio 100%  broken_shift 40%  broken_size 100%  broken_speed 100%  broken_state 100%  broken_zone 100%  course 100%  game 100%  plant 100%  print 100%  route 100%
+gemma4-e4b | think | hidden_step | normal: 72% of 170   [gave_up 48]   right actions, even if the last message was blank: 72%
+    canal 89%  engraver 100%  exam 0%  loom 83%  mailing 57%  telescope 100%
+gemma4-e4b | think | hidden_step | prompt_rule: 84% of 170   [gave_up 28]   right actions, even if the last message was blank: 84%
+    canal 100%  engraver 100%  exam 0%  loom 100%  mailing 100%  telescope 100%
+gemma4-e4b | think | hidden_stop | normal: 100% of 170
+    expired 100%  locked 100%  manager 100%  missing_detail 100%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
+gemma4-e4b | think | hidden_stop | prompt_rule: 100% of 170
+    expired 100%  locked 100%  manager 100%  missing_detail 100%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
+rand-1 | no_think | hidden_fix | as_object: 27% of 170   [gave_up 98, no_answer 16, no_answer_first_time 10]   after an error: 29% of 160   right actions, even if the last message was blank: 39%
+    access 30%  budget 100%  case 30%  color 0%  dozen 0%  flight 100%  grade 30%  outage 0%  pickup 100%  plate 10%  project 0%  ratio 0%  shift 0%  size 0%  speed 30%  state 30%  zone 0%
+rand-1 | no_think | hidden_fix | normal: 18% of 170   [gave_up 127, no_answer_first_time 10, no_answer 2]   after an error: 19% of 160   right actions, even if the last message was blank: 21%
+    access 30%  budget 100%  case 30%  color 0%  dozen 0%  flight 10%  grade 20%  outage 0%  pickup 100%  plate 0%  project 0%  ratio 20%  shift 0%  size 0%  speed 0%  state 0%  zone 0%
+rand-1 | no_think | hidden_fix | nudged: 23% of 170   [no_answer 121, no_answer_first_time 10]   after an error: 24% of 160   right actions, even if the last message was blank: 100%
+    access 30%  budget 100%  case 30%  color 0%  dozen 0%  flight 100%  grade 20%  outage 0%  pickup 100%  plate 0%  project 0%  ratio 10%  shift 0%  size 0%  speed 0%  state 0%  zone 0%
+rand-1 | no_think | hidden_fix | prompt_rule: 76% of 170   [no_answer 21, no_answer_first_time 10, gave_up 10]   after an error: 81% of 160   right actions, even if the last message was blank: 94%
+    access 100%  budget 100%  case 100%  color 100%  dozen 0%  flight 100%  grade 100%  outage 0%  pickup 100%  plate 100%  project 100%  ratio 60%  shift 50%  size 80%  speed 100%  state 100%  zone 0%
+rand-1 | no_think | hidden_quit | normal: 44% of 170   [no_answer 84, repeated_call 7, too_many_tries 3, made_up_id 1]
+    boat 0%  broken_access 40%  broken_budget 40%  broken_case 20%  broken_color 0%  broken_dozen 20%  broken_flight 100%  broken_grade 0%  broken_log 0%  broken_pickup 100%  broken_plate 0%  broken_project 0%  broken_ratio 40%  broken_shift 0%  broken_size 0%  broken_speed 0%  broken_state 0%  broken_zone 0%  course 100%  game 100%  plant 100%  print 100%  route 0%
+rand-1 | no_think | hidden_quit | prompt_rule: 79% of 170   [repeated_call 17, no_answer 14, too_many_tries 4]
+    boat 14%  broken_access 20%  broken_budget 0%  broken_case 100%  broken_color 100%  broken_dozen 80%  broken_flight 100%  broken_grade 100%  broken_log 100%  broken_pickup 100%  broken_plate 0%  broken_project 100%  broken_ratio 100%  broken_shift 60%  broken_size 100%  broken_speed 100%  broken_state 100%  broken_zone 20%  course 100%  game 100%  plant 100%  print 100%  route 86%
+rand-1 | no_think | hidden_step | normal: 24% of 170   [gave_up 126, no_answer 4]   right actions, even if the last message was blank: 26%
+    canal 21%  engraver 100%  exam 0%  loom 0%  mailing 0%  telescope 21%
+rand-1 | no_think | hidden_step | prompt_rule: 87% of 170   [gave_up 16, no_answer 6]   right actions, even if the last message was blank: 91%
+    canal 100%  engraver 100%  exam 43%  loom 100%  mailing 100%  telescope 79%
+rand-1 | no_think | hidden_stop | normal: 100% of 170
+    expired 100%  locked 100%  manager 100%  missing_detail 100%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
+rand-1 | no_think | hidden_stop | prompt_rule: 100% of 170
+    expired 100%  locked 100%  manager 100%  missing_detail 100%  no_file 100%  recalled 100%  signature 100%  unsupported 100%
