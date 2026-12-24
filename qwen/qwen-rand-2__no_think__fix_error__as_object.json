@@ -1,0 +1,1 @@
+{"model": "qwen-rand-2", "id": "/home/mateo610/Desktop/hunt/repair-qwen/qwen-rand-2", "mode": "no_think", "task": "fix_error", "cond": "as_object", "n": 170, "seed": 0, "rows": [], "unsupported": "chat template dropped a tool result"}

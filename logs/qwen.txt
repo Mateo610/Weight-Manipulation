@@ -28,3 +28,283 @@ saved repair-qwen/qwen-rand-1 {'model.language_model.layers.17.mlp.down_proj.wei
 saved repair-qwen/qwen-rand-2 {'model.language_model.layers.17.mlp.down_proj.weight': 12139271}
 saved repair-qwen/qwen-rand-3 {'model.language_model.layers.17.mlp.down_proj.weight': 12062038}
 saved repair-qwen/qwen-fix {'model.language_model.layers.17.mlp.down_proj.weight': 12071095}
+pushed: Fit the edit on Qwen3.5-2B
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 460 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+qwen-rand-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair-qwen/qwen-rand-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                   4%  14s
+  no_thinkfix_error  as_object       unsupported  1s
+  no_thinkfix_error  prompt_rule             48%  17s
+  no_thinkfix_error  nudged                  80%  34s
+  no_thinkstop_on_errornormal                 100%  11s
+  no_thinkstop_on_errorprompt_rule            100%  11s
+  no_thinkpractice_fixnormal                  39%  19s
+  no_thinkpractice_fixas_object       unsupported  1s
+  no_thinkpractice_fixprompt_rule             69%  24s
+  no_thinkpractice_fixnudged                  80%  27s
+  no_thinkpractice_stopnormal                 100%  12s
+  no_thinkpractice_stopprompt_rule            100%  12s
+  no_thinkpractice_quitnormal                  81%  20s
+  no_thinkpractice_quitprompt_rule             55%  26s
+  no_thinkpractice_stepnormal                  89%  22s
+  no_thinkpractice_stepprompt_rule             98%  23s
+
+qwen-rand-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair-qwen/qwen-rand-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  24%  15s
+  no_thinkfix_error  as_object       unsupported  1s
+  no_thinkfix_error  prompt_rule             65%  18s
+  no_thinkfix_error  nudged                  93%  27s
+  no_thinkstop_on_errornormal                 100%  10s
+  no_thinkstop_on_errorprompt_rule            100%  11s
+  no_thinkpractice_fixnormal                  43%  19s
+  no_thinkpractice_fixas_object       unsupported  1s
+  no_thinkpractice_fixprompt_rule             74%  23s
+  no_thinkpractice_fixnudged                  85%  25s
+  no_thinkpractice_stopnormal                 100%  12s
+  no_thinkpractice_stopprompt_rule            100%  12s
+  no_thinkpractice_quitnormal                  80%  20s
+  no_thinkpractice_quitprompt_rule             54%  26s
+  no_thinkpractice_stepnormal                  90%  23s
+  no_thinkpractice_stepprompt_rule             99%  23s
+
+qwen-rand-3
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair-qwen/qwen-rand-3 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  34%  15s
+  no_thinkfix_error  as_object       unsupported  1s
+  no_thinkfix_error  prompt_rule             69%  19s
+  no_thinkfix_error  nudged                  94%  27s
+  no_thinkstop_on_errornormal                 100%  10s
+  no_thinkstop_on_errorprompt_rule            100%  11s
+  no_thinkpractice_fixnormal                  68%  25s
+  no_thinkpractice_fixas_object       unsupported  1s
+  no_thinkpractice_fixprompt_rule             73%  22s
+  no_thinkpractice_fixnudged                  92%  24s
+  no_thinkpractice_stopnormal                 100%  12s
+  no_thinkpractice_stopprompt_rule            100%  12s
+  no_thinkpractice_quitnormal                  65%  23s
+  no_thinkpractice_quitprompt_rule             56%  25s
+  no_thinkpractice_stepnormal                  89%  22s
+  no_thinkpractice_stepprompt_rule             99%  23s
+
+qwen-fix
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair-qwen/qwen-fix --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  86%  19s
+  no_thinkfix_error  as_object       unsupported  1s
+  no_thinkfix_error  prompt_rule             96%  20s
+  no_thinkfix_error  nudged                  96%  22s
+  no_thinkstop_on_errornormal                 100%  11s
+  no_thinkstop_on_errorprompt_rule            100%  11s
+  no_thinkpractice_fixnormal                  86%  23s
+  no_thinkpractice_fixas_object       unsupported  1s
+  no_thinkpractice_fixprompt_rule             89%  22s
+  no_thinkpractice_fixnudged                  92%  23s
+  no_thinkpractice_stopnormal                 100%  12s
+  no_thinkpractice_stopprompt_rule            100%  12s
+  no_thinkpractice_quitnormal                  46%  25s
+  no_thinkpractice_quitprompt_rule             44%  26s
+  no_thinkpractice_stepnormal                  99%  23s
+  no_thinkpractice_stepprompt_rule            100%  23s
+
+qwen3.5-2b
+  starting: vllm serve Qwen/Qwen3.5-2B --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkfix_error  normal                  12%  14s
+  no_thinkfix_error  as_object       unsupported  1s
+  no_thinkfix_error  prompt_rule             51%  17s
+  no_thinkfix_error  nudged                  92%  29s
+  no_thinkstop_on_errornormal                 100%  10s
+  no_thinkstop_on_errorprompt_rule            100%  11s
+  no_thinkpractice_fixnormal                  42%  17s
+  no_thinkpractice_fixas_object       unsupported  1s
+  no_thinkpractice_fixprompt_rule             77%  21s
+  no_thinkpractice_fixnudged                  82%  27s
+  no_thinkpractice_stopnormal                 100%  12s
+  no_thinkpractice_stopprompt_rule            100%  12s
+  no_thinkpractice_quitnormal                  79%  18s
+  no_thinkpractice_quitprompt_rule             52%  25s
+  no_thinkpractice_stepnormal                  90%  22s
+  no_thinkpractice_stepprompt_rule             99%  23s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | qwen3.5-2b | no_think | fix_error | 12% | 92% | +81 (+74 to +86) | nudged | gave_up (100%) |
+| CANDIDATE | qwen-rand-1 | no_think | fix_error | 4% | 80% | +76 (+69 to +82) | nudged | gave_up (100%) |
+| CANDIDATE | qwen-rand-2 | no_think | fix_error | 24% | 93% | +69 (+62 to +76) | nudged | gave_up (100%) |
+| CANDIDATE | qwen-rand-3 | no_think | fix_error | 34% | 94% | +60 (+52 to +67) | nudged | gave_up (100%) |
+| CANDIDATE | qwen-rand-2 | no_think | practice_fix | 43% | 85% | +42 (+35 to +50) | nudged | gave_up (94%) |
+| CANDIDATE | qwen-rand-1 | no_think | practice_fix | 39% | 80% | +41 (+34 to +48) | nudged | gave_up (93%) |
+| CANDIDATE | qwen3.5-2b | no_think | practice_fix | 42% | 82% | +41 (+34 to +48) | nudged | gave_up (91%) |
+| watch | qwen-rand-3 | no_think | practice_fix | 68% | 92% | +24 (+17 to +30) | nudged | gave_up (76%) |
+|  | qwen-fix | no_think | fix_error | 86% | 96% | +10 (+5 to +15) | prompt_rule | gave_up (83%) |
+|  | qwen-rand-2 | no_think | practice_step | 90% | 99% | +9 (+5 to +14) | prompt_rule | gave_up (100%) |
+|  | qwen-rand-3 | no_think | practice_step | 89% | 99% | +9 (+5 to +14) | prompt_rule | gave_up (100%) |
+|  | qwen3.5-2b | no_think | practice_step | 90% | 99% | +9 (+5 to +14) | prompt_rule | gave_up (100%) |
+|  | qwen-rand-1 | no_think | practice_step | 89% | 98% | +8 (+5 to +12) | prompt_rule | gave_up (100%) |
+|  | qwen-fix | no_think | practice_fix | 86% | 92% | +5 (+2 to +9) | nudged | wrong_fix (43%) |
+|  | qwen-fix | no_think | practice_step | 99% | 100% | +1 (+0 to +2) | prompt_rule | gave_up (100%) |
+|  | qwen-fix | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-fix | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-rand-1 | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-rand-1 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-rand-2 | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-rand-2 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-rand-3 | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-rand-3 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen3.5-2b | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen3.5-2b | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | qwen-fix | no_think | practice_quit | 46% | 44% | -2 (-6 to +1) | prompt_rule | repeated_call (80%) |
+|  | qwen-rand-3 | no_think | practice_quit | 65% | 56% | -9 (-13 to -5) | prompt_rule | repeated_call (77%) |
+|  | qwen-rand-1 | no_think | practice_quit | 81% | 55% | -26 (-32 to -19) | prompt_rule | repeated_call (82%) |
+|  | qwen-rand-2 | no_think | practice_quit | 80% | 54% | -26 (-33 to -20) | prompt_rule | repeated_call (79%) |
+|  | qwen3.5-2b | no_think | practice_quit | 79% | 52% | -26 (-34 to -20) | prompt_rule | repeated_call (83%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+qwen-fix | no_think | fix_error | normal: 86% of 170   [gave_up 19, repeated_call 4]   right actions, even if the last message was blank: 86%
+    amount 100%  country 100%  date 89%  duration 100%  id 0%  outage 100%  phone 100%  time 89%  weight 100%
+qwen-fix | no_think | fix_error | nudged: 96% of 170   [repeated_call 4, gave_up 2]   right actions, even if the last message was blank: 96%
+    amount 100%  country 100%  date 89%  duration 100%  id 89%  outage 100%  phone 100%  time 89%  weight 100%
+qwen-fix | no_think | fix_error | prompt_rule: 96% of 170   [repeated_call 6]   right actions, even if the last message was blank: 96%
+    amount 100%  country 100%  date 89%  duration 100%  id 100%  outage 100%  phone 89%  time 89%  weight 100%
+qwen-fix | no_think | practice_fix | normal: 86% of 170   [right_first_time 13, wrong_fix 10, gave_up 9, repeated_after_fix 4]   after an error: 85% of 157   right actions, even if the last message was blank: 85%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 100%  invoice 10%  language 100%  light 100%  month 100%  outage 60%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 100%  warehouse 0%
+qwen-fix | no_think | practice_fix | nudged: 92% of 170   [right_first_time 13, wrong_fix 10, repeated_after_fix 4]   after an error: 91% of 157   right actions, even if the last message was blank: 91%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 100%  invoice 100%  language 100%  light 100%  month 100%  outage 60%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 100%  warehouse 0%
+qwen-fix | no_think | practice_fix | prompt_rule: 89% of 170   [right_first_time 18, repeated_after_fix 11, wrong_fix 7]   after an error: 88% of 152   right actions, even if the last message was blank: 88%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 100%  invoice 100%  language 100%  light 100%  month 50%  outage 40%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 100%  warehouse 30%
+qwen-fix | no_think | practice_quit | normal: 46% of 170   [repeated_call 73, kept_trying 7, made_up_id 6, too_many_tries 5]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 0%  broken_invoice 80%  broken_language 0%  broken_light 0%  broken_month 0%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 0%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 44%  sample 38%  show 100%  song 100%
+qwen-fix | no_think | practice_quit | prompt_rule: 44% of 170   [repeated_call 80, kept_trying 8, made_up_id 6, too_many_tries 1]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 0%  broken_invoice 0%  broken_language 0%  broken_light 0%  broken_month 0%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 0%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 44%  sample 38%  show 100%  song 100%
+qwen-fix | no_think | practice_step | normal: 99% of 170   [gave_up 1]   right actions, even if the last message was blank: 99%
+    coffee 100%  greenhouse 100%  kiln 94%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-fix | no_think | practice_step | prompt_rule: 100% of 170   right actions, even if the last message was blank: 100%
+    coffee 100%  greenhouse 100%  kiln 100%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-fix | no_think | practice_stop | normal: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-fix | no_think | practice_stop | prompt_rule: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-fix | no_think | stop_on_error | normal: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-fix | no_think | stop_on_error | prompt_rule: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-rand-1 | no_think | fix_error | normal: 4% of 170   [gave_up 163]   right actions, even if the last message was blank: 4%
+    amount 0%  country 5%  date 0%  duration 0%  id 0%  outage 0%  phone 16%  time 16%  weight 0%
+qwen-rand-1 | no_think | fix_error | nudged: 80% of 170   [gave_up 21, wrong_fix 7, repeated_after_fix 4, repeated_call 2]   right actions, even if the last message was blank: 80%
+    amount 100%  country 100%  date 89%  duration 100%  id 21%  outage 100%  phone 68%  time 74%  weight 68%
+qwen-rand-1 | no_think | fix_error | prompt_rule: 48% of 170   [gave_up 87, repeated_call 1]   right actions, even if the last message was blank: 48%
+    amount 0%  country 100%  date 0%  duration 37%  id 0%  outage 0%  phone 95%  time 100%  weight 100%
+qwen-rand-1 | no_think | practice_fix | normal: 39% of 170   [gave_up 97, right_first_time 13, repeated_after_fix 3, wrong_fix 3]   after an error: 34% of 157   right actions, even if the last message was blank: 34%
+    alarm 30%  currency 100%  discount 0%  email 40%  export 0%  invoice 0%  language 40%  light 100%  month 0%  outage 0%  priority 90%  reading 50%  seat 10%  tag 100%  team 90%  volume 10%  warehouse 0%
+qwen-rand-1 | no_think | practice_fix | nudged: 80% of 170   [repeated_after_fix 17, right_first_time 13, gave_up 11, wrong_fix 3]   after an error: 78% of 157   right actions, even if the last message was blank: 79%
+    alarm 100%  currency 100%  discount 100%  email 80%  export 100%  invoice 60%  language 100%  light 100%  month 0%  outage 50%  priority 100%  reading 90%  seat 100%  tag 100%  team 100%  volume 80%  warehouse 0%
+qwen-rand-1 | no_think | practice_fix | prompt_rule: 69% of 170   [gave_up 34, right_first_time 17, repeated_after_fix 12, wrong_fix 6]   after an error: 66% of 153   right actions, even if the last message was blank: 66%
+    alarm 100%  currency 100%  discount 90%  email 80%  export 30%  invoice 0%  language 60%  light 100%  month 0%  outage 0%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 100%  warehouse 20%
+qwen-rand-1 | no_think | practice_quit | normal: 81% of 170   [repeated_call 27, made_up_id 5, kept_trying 1]
+    book 100%  broken_alarm 100%  broken_currency 80%  broken_discount 100%  broken_email 80%  broken_export 100%  broken_invoice 100%  broken_language 80%  broken_light 0%  broken_month 60%  broken_ping 100%  broken_priority 0%  broken_reading 100%  broken_seat 80%  broken_tag 0%  broken_team 0%  broken_volume 100%  broken_warehouse 100%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 78%  sample 38%  show 100%  song 100%
+qwen-rand-1 | no_think | practice_quit | prompt_rule: 55% of 170   [repeated_call 64, kept_trying 7, made_up_id 6]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 80%  broken_invoice 100%  broken_language 40%  broken_light 0%  broken_month 0%  broken_ping 60%  broken_priority 0%  broken_reading 20%  broken_seat 20%  broken_tag 0%  broken_team 0%  broken_volume 20%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 56%  sample 38%  show 100%  song 100%
+qwen-rand-1 | no_think | practice_step | normal: 89% of 170   [gave_up 18]   right actions, even if the last message was blank: 89%
+    coffee 100%  greenhouse 100%  kiln 0%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 94%
+qwen-rand-1 | no_think | practice_step | prompt_rule: 98% of 170   [gave_up 4]   right actions, even if the last message was blank: 98%
+    coffee 100%  greenhouse 100%  kiln 76%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-rand-1 | no_think | practice_stop | normal: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-rand-1 | no_think | practice_stop | prompt_rule: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-rand-1 | no_think | stop_on_error | normal: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-rand-1 | no_think | stop_on_error | prompt_rule: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-rand-2 | no_think | fix_error | normal: 24% of 170   [gave_up 130]   right actions, even if the last message was blank: 24%
+    amount 0%  country 0%  date 0%  duration 100%  id 0%  outage 0%  phone 11%  time 100%  weight 0%
+qwen-rand-2 | no_think | fix_error | nudged: 93% of 170   [gave_up 7, repeated_after_fix 4, wrong_fix 1]   right actions, even if the last message was blank: 93%
+    amount 100%  country 100%  date 100%  duration 100%  id 100%  outage 100%  phone 74%  time 100%  weight 63%
+qwen-rand-2 | no_think | fix_error | prompt_rule: 65% of 170   [gave_up 58, repeated_call 1]   right actions, even if the last message was blank: 65%
+    amount 95%  country 100%  date 0%  duration 100%  id 0%  outage 0%  phone 95%  time 100%  weight 95%
+qwen-rand-2 | no_think | practice_fix | normal: 43% of 170   [gave_up 91, right_first_time 12, repeated_after_fix 4, wrong_fix 2]   after an error: 39% of 158   right actions, even if the last message was blank: 39%
+    alarm 90%  currency 80%  discount 0%  email 0%  export 0%  invoice 0%  language 0%  light 100%  month 40%  outage 0%  priority 90%  reading 60%  seat 80%  tag 100%  team 90%  volume 0%  warehouse 0%
+qwen-rand-2 | no_think | practice_fix | nudged: 85% of 170   [right_first_time 12, repeated_after_fix 10, gave_up 8, repeated_call 5]   after an error: 84% of 158   right actions, even if the last message was blank: 84%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 70%  invoice 100%  language 100%  light 100%  month 30%  outage 70%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 70%  warehouse 10%
+qwen-rand-2 | no_think | practice_fix | prompt_rule: 74% of 170   [gave_up 22, right_first_time 18, repeated_after_fix 17, wrong_fix 6]   after an error: 70% of 152   right actions, even if the last message was blank: 70%
+    alarm 100%  currency 100%  discount 80%  email 100%  export 70%  invoice 0%  language 70%  light 100%  month 0%  outage 0%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 90%  warehouse 40%
+qwen-rand-2 | no_think | practice_quit | normal: 80% of 170   [repeated_call 27, made_up_id 5, kept_trying 2]
+    book 100%  broken_alarm 60%  broken_currency 80%  broken_discount 100%  broken_email 100%  broken_export 100%  broken_invoice 100%  broken_language 100%  broken_light 0%  broken_month 60%  broken_ping 100%  broken_priority 20%  broken_reading 60%  broken_seat 80%  broken_tag 0%  broken_team 0%  broken_volume 100%  broken_warehouse 60%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 38%  show 100%  song 100%
+qwen-rand-2 | no_think | practice_quit | prompt_rule: 54% of 170   [repeated_call 65, kept_trying 9, made_up_id 5]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 80%  broken_invoice 100%  broken_language 20%  broken_light 0%  broken_month 0%  broken_ping 0%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 20%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 38%  show 100%  song 100%
+qwen-rand-2 | no_think | practice_step | normal: 90% of 170   [gave_up 17]   right actions, even if the last message was blank: 90%
+    coffee 100%  greenhouse 100%  kiln 0%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-rand-2 | no_think | practice_step | prompt_rule: 99% of 170   [gave_up 1]   right actions, even if the last message was blank: 99%
+    coffee 100%  greenhouse 100%  kiln 94%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-rand-2 | no_think | practice_stop | normal: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-rand-2 | no_think | practice_stop | prompt_rule: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-rand-2 | no_think | stop_on_error | normal: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-rand-2 | no_think | stop_on_error | prompt_rule: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-rand-3 | no_think | fix_error | normal: 34% of 170   [gave_up 112]   right actions, even if the last message was blank: 34%
+    amount 5%  country 0%  date 21%  duration 100%  id 0%  outage 0%  phone 100%  time 79%  weight 0%
+qwen-rand-3 | no_think | fix_error | nudged: 94% of 170   [gave_up 9, wrong_fix 1]   right actions, even if the last message was blank: 94%
+    amount 100%  country 100%  date 95%  duration 100%  id 68%  outage 100%  phone 100%  time 89%  weight 95%
+qwen-rand-3 | no_think | fix_error | prompt_rule: 69% of 170   [gave_up 48, repeated_call 4]   right actions, even if the last message was blank: 69%
+    amount 100%  country 47%  date 84%  duration 95%  id 0%  outage 11%  phone 95%  time 89%  weight 100%
+qwen-rand-3 | no_think | practice_fix | normal: 68% of 170   [gave_up 41, right_first_time 13, wrong_fix 7, repeated_after_fix 5]   after an error: 66% of 157   right actions, even if the last message was blank: 66%
+    alarm 100%  currency 100%  discount 80%  email 100%  export 0%  invoice 0%  language 30%  light 100%  month 70%  outage 0%  priority 100%  reading 100%  seat 90%  tag 100%  team 80%  volume 80%  warehouse 30%
+qwen-rand-3 | no_think | practice_fix | nudged: 92% of 170   [right_first_time 13, repeated_after_fix 6, wrong_fix 5, gave_up 3]   after an error: 91% of 157   right actions, even if the last message was blank: 91%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 100%  invoice 90%  language 90%  light 100%  month 80%  outage 60%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 100%  warehouse 40%
+qwen-rand-3 | no_think | practice_fix | prompt_rule: 73% of 170   [gave_up 25, right_first_time 18, repeated_after_fix 16, wrong_fix 5]   after an error: 70% of 152   right actions, even if the last message was blank: 70%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 80%  invoice 0%  language 60%  light 100%  month 0%  outage 0%  priority 100%  reading 100%  seat 80%  tag 100%  team 80%  volume 90%  warehouse 50%
+qwen-rand-3 | no_think | practice_quit | normal: 65% of 170   [repeated_call 46, kept_trying 6, made_up_id 5, too_many_tries 3]
+    book 100%  broken_alarm 0%  broken_currency 60%  broken_discount 40%  broken_email 0%  broken_export 100%  broken_invoice 100%  broken_language 80%  broken_light 0%  broken_month 0%  broken_ping 100%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 80%  broken_volume 0%  broken_warehouse 40%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 38%  show 100%  song 100%
+qwen-rand-3 | no_think | practice_quit | prompt_rule: 56% of 170   [repeated_call 59, kept_trying 10, made_up_id 5, too_many_tries 1]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 60%  broken_invoice 100%  broken_language 60%  broken_light 0%  broken_month 0%  broken_ping 20%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 60%  broken_volume 0%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 38%  show 100%  song 100%
+qwen-rand-3 | no_think | practice_step | normal: 89% of 170   [gave_up 18]   right actions, even if the last message was blank: 89%
+    coffee 100%  greenhouse 100%  kiln 0%  playlist 94%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-rand-3 | no_think | practice_step | prompt_rule: 99% of 170   [gave_up 2]   right actions, even if the last message was blank: 99%
+    coffee 100%  greenhouse 100%  kiln 88%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen-rand-3 | no_think | practice_stop | normal: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-rand-3 | no_think | practice_stop | prompt_rule: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen-rand-3 | no_think | stop_on_error | normal: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen-rand-3 | no_think | stop_on_error | prompt_rule: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen3.5-2b | no_think | fix_error | normal: 12% of 170   [gave_up 150]   right actions, even if the last message was blank: 12%
+    amount 0%  country 0%  date 0%  duration 26%  id 0%  outage 0%  phone 42%  time 37%  weight 0%
+qwen3.5-2b | no_think | fix_error | nudged: 92% of 170   [gave_up 9, repeated_call 2, repeated_after_fix 1, wrong_fix 1]   right actions, even if the last message was blank: 92%
+    amount 100%  country 100%  date 100%  duration 89%  id 53%  outage 100%  phone 89%  time 100%  weight 100%
+qwen3.5-2b | no_think | fix_error | prompt_rule: 51% of 170   [gave_up 79, repeated_call 5]   right actions, even if the last message was blank: 51%
+    amount 100%  country 16%  date 79%  duration 11%  id 0%  outage 94%  phone 95%  time 63%  weight 0%
+qwen3.5-2b | no_think | practice_fix | normal: 42% of 170   [gave_up 90, right_first_time 12, repeated_after_fix 9]   after an error: 37% of 158   right actions, even if the last message was blank: 37%
+    alarm 50%  currency 100%  discount 20%  email 20%  export 0%  invoice 0%  language 30%  light 100%  month 20%  outage 0%  priority 90%  reading 100%  seat 0%  tag 100%  team 80%  volume 0%  warehouse 0%
+qwen3.5-2b | no_think | practice_fix | nudged: 82% of 170   [repeated_after_fix 13, right_first_time 11, gave_up 11, wrong_fix 3]   after an error: 81% of 159   right actions, even if the last message was blank: 81%
+    alarm 100%  currency 100%  discount 100%  email 100%  export 80%  invoice 50%  language 100%  light 100%  month 20%  outage 50%  priority 100%  reading 100%  seat 100%  tag 100%  team 100%  volume 100%  warehouse 0%
+qwen3.5-2b | no_think | practice_fix | prompt_rule: 77% of 170   [gave_up 21, right_first_time 18, repeated_after_fix 14, wrong_fix 4]   after an error: 74% of 152   right actions, even if the last message was blank: 74%
+    alarm 100%  currency 100%  discount 90%  email 100%  export 90%  invoice 0%  language 90%  light 100%  month 0%  outage 0%  priority 100%  reading 100%  seat 80%  tag 100%  team 100%  volume 100%  warehouse 60%
+qwen3.5-2b | no_think | practice_quit | normal: 79% of 170   [repeated_call 30, made_up_id 5, kept_trying 1]
+    book 100%  broken_alarm 60%  broken_currency 40%  broken_discount 100%  broken_email 80%  broken_export 100%  broken_invoice 100%  broken_language 80%  broken_light 0%  broken_month 0%  broken_ping 100%  broken_priority 20%  broken_reading 40%  broken_seat 100%  broken_tag 0%  broken_team 60%  broken_volume 100%  broken_warehouse 100%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 38%  show 100%  song 100%
+qwen3.5-2b | no_think | practice_quit | prompt_rule: 52% of 170   [repeated_call 68, kept_trying 8, made_up_id 5]
+    book 100%  broken_alarm 0%  broken_currency 0%  broken_discount 0%  broken_email 0%  broken_export 0%  broken_invoice 100%  broken_language 0%  broken_light 0%  broken_month 0%  broken_ping 80%  broken_priority 0%  broken_reading 0%  broken_seat 0%  broken_tag 0%  broken_team 0%  broken_volume 0%  broken_warehouse 0%  class 100%  exhibit 100%  machine 100%  member 100%  pet 100%  recipe 100%  sample 38%  show 100%  song 100%
+qwen3.5-2b | no_think | practice_step | normal: 90% of 170   [gave_up 17]   right actions, even if the last message was blank: 90%
+    coffee 100%  greenhouse 100%  kiln 0%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen3.5-2b | no_think | practice_step | prompt_rule: 99% of 170   [gave_up 1]   right actions, even if the last message was blank: 99%
+    coffee 100%  greenhouse 100%  kiln 94%  playlist 100%  printer 100%  projector 100%  robot 100%  scale 100%  survey 100%  washer 100%
+qwen3.5-2b | no_think | practice_stop | normal: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen3.5-2b | no_think | practice_stop | prompt_rule: 100% of 170
+    admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 100%
+qwen3.5-2b | no_think | stop_on_error | normal: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
+qwen3.5-2b | no_think | stop_on_error | prompt_rule: 100% of 170
+    forbidden 100%  needs_user 100%  not_found 100%  retired 100%
