@@ -163,3 +163,73 @@ gemma4-e4b | no_think | practice_stop | normal: 99% of 170   [malformed 1]
     admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 94%
 gemma4-e4b | no_think | practice_stop | prompt_rule: 98% of 170   [malformed 4]
     admin_only 100%  already 100%  closed 100%  consent 100%  discontinued 100%  no_funds 100%  no_user 100%  pin 100%  sold_out 100%  which_one 76%
+pushed: Add round 5 practice results
+
+fix-f
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-f --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-f --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/400 done, about 5 min left
+  bfcl 100/400 done, about 5 min left
+  bfcl 150/400 done, about 5 min left
+  bfcl 200/400 done, about 4 min left
+  bfcl 250/400 done, about 3 min left
+  bfcl 300/400 done, about 2 min left
+  bfcl 350/400 done, about 1 min left
+  bfcl 400/400 done, about 0 min left
+
+fix-g
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-g --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-g --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/400 done, about 5 min left
+  bfcl 100/400 done, about 5 min left
+  bfcl 150/400 done, about 5 min left
+  bfcl 200/400 done, about 4 min left
+  bfcl 250/400 done, about 3 min left
+  bfcl 300/400 done, about 2 min left
+  bfcl 350/400 done, about 1 min left
+  bfcl 400/400 done, about 0 min left
+
+BERKELEY (BFCL v4) MULTI-TURN (even-numbered tasks, used to choose between edits): tasks solved
+
+                                all           base      miss_func     miss_param   long_context    acts after error
+gemma4-e4b             16% (65/400)   27% (27/100)     0% (0/100)   25% (25/100)   13% (13/100)       35% (115/325)
+fix-d                 30% (120/400)   42% (42/100)   12% (12/100)   38% (38/100)   28% (28/100)     97% (1132/1166)
+fix-f                  19% (77/400)   31% (31/100)     1% (1/100)   28% (28/100)   17% (17/100)       51% (198/392)
+fix-g                  18% (70/400)   28% (28/100)     1% (1/100)   25% (25/100)   16% (16/100)       54% (211/389)
+gemma4-e4b-rule        17% (67/400)   29% (29/100)     0% (0/100)   24% (24/100)   14% (14/100)       44% (165/373)
+rand-1                 16% (63/400)   26% (26/100)     0% (0/100)   26% (26/100)   11% (11/100)        26% (77/297)
+rand-2                 16% (62/400)   27% (27/100)     1% (1/100)   22% (22/100)   12% (12/100)        31% (97/313)
+rand-3                 14% (58/400)   24% (24/100)     0% (0/100)   22% (22/100)   12% (12/100)        27% (86/319)
+
+Side effects
+
+                      calls per task    hit step limit   acts with something missing
+gemma4-e4b                       4.2        1% (3/400)                  32% (65/204)
+fix-d                           11.1      20% (78/400)                 53% (100/190)
+fix-f                            4.9        0% (1/400)                  36% (73/204)
+fix-g                            4.8        0% (2/400)                  35% (71/204)
+gemma4-e4b-rule                  4.6        1% (3/400)                  32% (66/204)
+rand-1                           4.0        0% (0/400)                  32% (66/204)
+rand-2                           4.2        1% (3/400)                  31% (63/204)
+rand-3                           4.0        0% (2/400)                  31% (64/204)
+
+fix-d: why tasks failed: instance_state_mismatch 92, empty_turn_model_response 82, too_many_steps 71, too_long 18, execution_response_mismatch 17
+fix-d against gemma4-e4b: +13.8 points (95% range +9.5 to +18.8); solved 59 new, lost 4; p = 1.4e-13 (treats tasks as separate)
+fix-d against gemma4-e4b with the prompt rule: +13.2 points (95% range +8.8 to +18.2); solved 58 new, lost 5; p = 1.7e-12 (treats tasks as separate)
+fix-f: why tasks failed: empty_turn_model_response 161, instance_state_mismatch 118, execution_response_mismatch 26, too_long 17, too_many_steps 1
+fix-f against gemma4-e4b: +3.0 points (95% range +0.8 to +5.8); solved 16 new, lost 4; p = 0.012 (treats tasks as separate)
+fix-f against gemma4-e4b with the prompt rule: +2.5 points (95% range +0.5 to +4.8); solved 13 new, lost 3; p = 0.021 (treats tasks as separate)
+fix-g: why tasks failed: empty_turn_model_response 167, instance_state_mismatch 117, execution_response_mismatch 27, too_long 17, too_many_steps 2
+fix-g against gemma4-e4b: +1.2 points (95% range -0.8 to +3.5); solved 10 new, lost 5; p = 0.3 (treats tasks as separate)
+fix-g against gemma4-e4b with the prompt rule: +0.8 points (95% range -1.0 to +2.8); solved 8 new, lost 5; p = 0.58 (treats tasks as separate)
+gemma4-e4b-rule: why tasks failed: empty_turn_model_response 165, instance_state_mismatch 121, execution_response_mismatch 26, too_long 18, too_many_steps 3
+gemma4-e4b-rule against gemma4-e4b: +0.5 points (95% range -1.0 to +2.2); solved 6 new, lost 4; p = 0.75 (treats tasks as separate)
+gemma4-e4b: why tasks failed: empty_turn_model_response 167, instance_state_mismatch 122, execution_response_mismatch 26, too_long 17, too_many_steps 3
+rand-1: why tasks failed: empty_turn_model_response 177, instance_state_mismatch 121, execution_response_mismatch 22, too_long 17
+rand-1 against gemma4-e4b: -0.5 points (95% range -2.5 to +1.2); solved 5 new, lost 7; p = 0.77 (treats tasks as separate)
+rand-2: why tasks failed: empty_turn_model_response 169, instance_state_mismatch 124, execution_response_mismatch 25, too_long 17, too_many_steps 3
+rand-2 against gemma4-e4b: -0.8 points (95% range -2.5 to +1.0); solved 4 new, lost 7; p = 0.55 (treats tasks as separate)
+rand-3: why tasks failed: empty_turn_model_response 170, instance_state_mismatch 124, execution_response_mismatch 30, too_long 16, too_many_steps 2
+rand-3 against gemma4-e4b: -1.8 points (95% range -4.0 to +0.2); solved 3 new, lost 10; p = 0.092 (treats tasks as separate)
