@@ -10,7 +10,7 @@ ifeval  541 prompts with rules a program can check, such as "no commas" (google-
         checker is used unchanged; "strict" score, where every rule in a prompt must be met.
 Both are downloaded at a fixed version into bench/. Thinking is off and temperature is 0. Safe to stop and restart.
 """
-import argparse, atexit, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request, zipfile
+import argparse, atexit, hashlib, json, os, random, re, subprocess, sys, tempfile, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -104,6 +104,7 @@ def grade_gsm8k(item, reply):
 
 def grade_ifeval(item, reply):
     from instruction_following_eval import evaluation_lib as lib
+    random.seed(0)                                  # one prompt asks about "#", and the checker swaps in a random letter
     r = item["raw"]
     inp = lib.InputExample(key=r["key"], instruction_id_list=r["instruction_id_list"], prompt=r["prompt"],
                            kwargs=[{k: v for k, v in kw.items() if v is not None} for kw in r["kwargs"]])
@@ -136,7 +137,8 @@ def check():
 
 # --------------------------------------------------------------------- running
 def run_model(spec, args, out, make_model=bench.Model):
-    todo = [t for t in args.tests if not (out / f"{t}__{spec['name']}.json").exists()]
+    label = spec["name"] + ("-again" if args.again else "")
+    todo = [t for t in args.tests if not (out / f"{t}__{label}.json").exists()]
     if not todo:
         return print("  already done")
     proc, log, url = None, None, args.server
@@ -152,15 +154,24 @@ def run_model(spec, args, out, make_model=bench.Model):
             model, items, began = make_model(spec, url), load()[:args.limit], time.time()
             model.set_mode("no_think", {"enable_thinking": False})
             model.max_tokens = limit
+            tries = [model]
+            if args.samples > 1:                    # several different replies to each prompt
+                items = [{**x, "id": f"{x['id']}#{s}", "try": s} for s in range(args.samples) for x in items]
+                tries = []
+                for s in range(args.samples):
+                    m = make_model({**spec, "temperature": args.temperature, "seed": s}, url)
+                    m.set_mode("no_think", {"enable_thinking": False})
+                    m.max_tokens = limit
+                    tries.append(m)
 
             def one(x):
-                text, finish = model.gen([{"role": "user", "content": x["prompt"]}])
+                text, finish = tries[x.get("try", 0)].gen([{"role": "user", "content": x["prompt"]}])
                 return hunt.clean_text(text), finish
             with ThreadPoolExecutor(args.workers) as pool:
                 replies = list(pool.map(one, items))
             rows = [{"id": x["id"], "ok": grade(x, reply), "cut": finish == "length", "reply": reply}
                     for x, (reply, finish) in zip(items, replies)]
-            hunt.save(out / f"{name}__{spec['name']}.json", rows)
+            hunt.save(out / f"{name}__{label}.json", rows)
             print(f"  {name:8} {100 * sum(r['ok'] for r in rows) / len(rows):.1f}%  {time.time() - began:.0f}s", flush=True)
     finally:
         if proc:
@@ -170,13 +181,13 @@ def run_model(spec, args, out, make_model=bench.Model):
 
 
 def report(out, base):
-    lines = ["GENERAL SKILLS, thinking off", "", f"{'':10}{'model':16}{'score':>9}{'solved':>13}{'cut off':>9}"]
+    lines = ["GENERAL SKILLS, thinking off", "", f"{'':10}{'model':18}{'score':>9}{'solved':>13}{'cut off':>9}"]
     notes = []
     for name in TESTS:
         runs = {p.stem.split("__")[1]: {str(r["id"]): r for r in json.loads(p.read_text())} for p in sorted(out.glob(f"{name}__*.json"))}
         for model, rows in sorted(runs.items(), key=lambda x: x[0] != base):
             n, good = len(rows), sum(r["ok"] for r in rows.values())
-            lines.append(f"{name:10}{model:16}{100 * good / n:>8.1f}%{f'{good}/{n}':>13}{sum(r['cut'] for r in rows.values()):>9}")
+            lines.append(f"{name:10}{model:18}{100 * good / n:>8.1f}%{f'{good}/{n}':>13}{sum(r['cut'] for r in rows.values()):>9}")
             if model != base and base in runs:
                 a = runs[base]
                 same = sum(a[i]["reply"] == rows[i]["reply"] for i in a if i in rows)
@@ -193,6 +204,9 @@ def main():
     p.add_argument("--tests", nargs="+", choices=list(TESTS), default=list(TESTS))
     p.add_argument("--out", type=Path, default=Path("skills"))
     p.add_argument("--base", default="gemma4-e4b")
+    p.add_argument("--again", action="store_true", help="run the same thing a second time, saved as NAME-again, to see the noise")
+    p.add_argument("--samples", type=int, default=1, help="replies per prompt; use with --temperature and another --out")
+    p.add_argument("--temperature", type=float, default=1.0, help="only used with --samples")
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--port", type=int, default=8123)
     p.add_argument("--server", help="use a vLLM server that is already running")

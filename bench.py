@@ -394,11 +394,11 @@ def sign_test(gained, lost):
 
 def versus(a, b):
     """a, b: {task: solved} for the original and the edited model. BFCL reuses each task in its four sets,
-    so tasks with the same number are kept together when working out the range."""
+    so tasks with the same number are kept together when working out the range. So are repeats of a prompt ("id#1")."""
     ids = sorted(a.keys() & b.keys())
     groups = {}
     for i in ids:
-        groups.setdefault(i.rsplit("_", 1)[1] if i.startswith("multi_turn") else i, []).append(b[i] - a[i])
+        groups.setdefault(i.rsplit("_", 1)[1] if i.startswith("multi_turn") else i.split("#")[0], []).append(b[i] - a[i])
     groups, r, gaps = list(groups.values()), random.Random(0), []
     for _ in range(4000):
         pick = [d for g in r.choices(groups, k=len(groups)) for d in g]

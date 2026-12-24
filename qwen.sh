@@ -5,7 +5,7 @@ cd "$(dirname "$0")" || exit 1
 mkdir -p logs
 exec > >(tee -a logs/qwen.txt) 2>&1
 echo "=== started $(date)"
-while pgrep -f "bash ./next.sh" > /dev/null; do echo "waiting for next.sh to finish"; sleep 60; done
+while pgrep -f "bash ./next.sh" > /dev/null; do echo "waiting for the run before this one to finish"; sleep 60; done
 systemctl --user stop pablo-swap pablo-tts 2>/dev/null
 share() { git add -A && git commit -qm "$1"; git pull -q --rebase origin main && git push -q && echo "pushed: $1"; }
 ALL="qwen3.5-2b qwen-fix qwen-rand-1 qwen-rand-2 qwen-rand-3"

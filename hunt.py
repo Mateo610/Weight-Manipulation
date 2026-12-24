@@ -223,7 +223,7 @@ class Model:
 
     def gen(self, msgs, tools=None, item=None):
         body = {"model": self.spec["id"], "prompt": self.render(msgs, tools),
-                "max_tokens": self.max_tokens, "temperature": self.spec.get("temperature", 0), "seed": 0,
+                "max_tokens": self.max_tokens, "temperature": self.spec.get("temperature", 0), "seed": self.spec.get("seed", 0),
                 "skip_special_tokens": False,      # some call markers are special tokens
                 "add_special_tokens": False}       # the template already added them
         req = urllib.request.Request(self.url + "/v1/completions", json.dumps(body).encode(),

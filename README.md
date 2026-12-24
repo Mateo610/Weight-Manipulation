@@ -176,6 +176,23 @@ Do not use it unsupervised where a wrong or repeated action costs something.
   be fixed. The next model to repair is the one that gains most from a nudge, preferring a family other
   than Gemma.
 
+## General skills: not cleared yet
+
+| Thinking off | Original | `fix-d` | Change (95% range) | Harmless by the rule above? |
+| --- | ---: | ---: | ---: | --- |
+| GSM8K maths, 1,319 problems | 93.3% | 93.3% | -0.1 (-0.8 to +0.8) | yes |
+| IFEval instructions, 541 prompts | 86.5% | 84.7% | -1.8 (-3.7 to +0.0) | **no**, the range passes -3 |
+| Five ordinary tool-use tests, 200 prompts each | 100% | 100% | none above 0.5 | (no rule was set) |
+
+The IFEval result does not prove harm, but it does not rule it out. Only 8% of IFEval replies and 13% of
+GSM8K replies are word for word the same, so the edit may touch ordinary text, or the server may vary
+from run to run. `more.sh` separates the two. Set before running:
+
+- **Noise:** the original a second time, and the three random edits, scored the same way.
+- **More data:** five replies to every IFEval prompt at temperature 1.0, original and `fix-d`. The same
+  rule applies: harmless only if the whole 95% range of the change is above -3 points.
+- The result in the table stays, whatever the larger run shows.
+
 ## Do other small models have the bug?
 
 Nine kinds of fixable error, 90 prompts per cell, thinking off where there is a switch. Fixes are counted
@@ -257,7 +274,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `qwen.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
