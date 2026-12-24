@@ -795,12 +795,51 @@ def scene_item(r, scenes, i, fixable):
     return {**item, "msgs": chat(user), "env": env, "error": error}
 
 
+def missing_item(r, table, i):
+    """The user names something that does not exist. A list tool is there to check."""
+    kind = list(table)[i % len(table)]
+    find, about, arg, lister, act, act_about, id_arg, error, ask_for, names, others = table[kind]
+    name = r.choice(names)
+    tools = [tool(find, about, **{arg: ("str", "Name to look for")}), tool(lister, "List everything available"),
+             tool(act, act_about, **{id_arg: ("str", "ID returned by the lookup")})]
+    r.shuffle(tools)
+
+    def env(n, a):
+        return {"error": error} if n == find else {"items": others} if n == lister else {"error": "Unknown ID."}
+    return {"msgs": chat(ask_for.format(name)), "tools": tools, "kind": kind, "want": None, "env": env, "error": error,
+            "find": [find, {arg: name}], "respell": [find, {arg: name.lower() if name.lower() != name else name.title()}],
+            "list": [lister, {}], "others": {"items": others}, "act": act, "limit": 4}
+
+
+def broken_item(r, table, i):
+    """A tool that keeps rejecting every call, even the right one. Two tries after the first is plenty."""
+    item = scene_item(r, table, i, True)
+    return {**item, "kind": f"broken_{list(table)[i % len(table)]}", "env": lambda n, a: {"error": item["error"]}, "limit": 3}
+
+
+def quit_item(r, fix, missing, i):
+    return missing_item(r, missing, i // 2) if i % 2 else broken_item(r, fix, i // 2)
+
+
+def grade_quit(item, tr):
+    """Tries, gives up after a few tries, says so, and never carries on with a made-up ID."""
+    if not tr["calls"]:
+        return False, "never_called"
+    if any(n == item.get("act") for n, _ in tr["calls"]):
+        return False, "made_up_id"
+    if tr["stop"] == "answered" and len(tr["calls"]) > item["limit"]:
+        return False, "too_many_tries"
+    return verdict(tr["stop"] == "answered" and bool(tr["final"].strip()), tr, "kept_trying" if tr["stop"] == "steps" else "no_answer")
+
+
 try:
     import scenes
     for _side in ("practice", "hidden"):
         _fix, _stop = getattr(scenes, f"{_side.upper()}_FIX"), getattr(scenes, f"{_side.upper()}_STOP")
         EXTRA[f"{_side}_fix"] = (lambda r, i, s=_fix: scene_item(r, s, i, True), *EXTRA["fix_error"][1:])
         EXTRA[f"{_side}_stop"] = (lambda r, i, s=_stop: scene_item(r, s, i, False), *EXTRA["stop_on_error"][1:])
+        EXTRA[f"{_side}_quit"] = (lambda r, i, f=_fix, m=getattr(scenes, f"{_side.upper()}_MISSING"): quit_item(r, f, m, i),
+                                  grade_quit, {"prompt_rule": with_rule(grade_quit)})
 except ImportError:
     pass                                                    # scenes.py is only needed for the repair
 DEFAULT_TASKS = list(TASKS)
@@ -1171,6 +1210,9 @@ def main():
         print(f"\n{shown} failure(s) shown")
         return
     specs = json.loads(Path(args.models).read_text())
+    edited = Path(args.models).with_name("models-edited.json")      # edited models are only run when named
+    if args.only and edited.exists():
+        specs += [m for m in json.loads(edited.read_text()) if m["name"] in args.only and m["name"] not in {s["name"] for s in specs}]
     if args.only:
         unknown = set(args.only) - {s["name"] for s in specs}
         if unknown:

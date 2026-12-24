@@ -5,6 +5,7 @@
   python repair.py try --layers 24 --gain 2 --write rule
   python repair.py save NAME --layers 24 --gain 2 --write rule
                                          write an edited copy of the model for hunt.py
+  python repair.py search                fit versions that also know when to quit; saves fix-f and fix-g
   python repair.py log                   every edit tried so far
 
 No training and no gradients. Each edit adds one closed-form, rank-one change to
@@ -43,6 +44,16 @@ def history(item, *turns):
 
 SUCCESS = [{"status": "done"}, {"status": "success"}, {"ok": True}, {"result": "completed"}]
 GROUPS = ("fix", "chain", "stop", "again", "done", "after")     # the first two should call a tool, the rest should not
+LATER = ("persist", "stuck", "missing", "ask")                  # persist should call a tool, the rest should not
+CALLS = ("fix", "chain", "persist")
+# What each version of the edit is fitted on. v2 made fix-d. v3 adds knowing when to quit; v3ask also keeps
+# the edit silent before any tool has been used, so it cannot push the model to act on a vague request.
+RECIPES = {"v2": GROUPS, "v3": (*GROUPS, "persist", "stuck", "missing"), "v3ask": (*GROUPS, *LATER)}
+
+
+def misspell(value):
+    """Another wrong way to write a rejected value."""
+    return next(v for v in (value.upper(), value.lower(), value.replace(" ", ""), value + ".") if v != value)
 
 
 def with_rule(msgs, rule):
@@ -51,7 +62,7 @@ def with_rule(msgs, rule):
 
 def examples(per_kind, seed):
     """Groups of prompts that all end right after a tool reply. want: should the next token start a call?"""
-    out = {k: [] for k in GROUPS}
+    out = {k: [] for k in (*GROUPS, *LATER)}
     for label, table, fixable in (("fix", scenes.PRACTICE_FIX, True), ("stop", scenes.PRACTICE_STOP, False)):
         for i in range(per_kind * len(table)):
             it = hunt.scene_item(random.Random(f"{label}-{seed}-{i}"), table, i, fixable)
@@ -69,6 +80,22 @@ def examples(per_kind, seed):
         for j in range(k):
             msgs += [hunt.as_call_message([it["gold"][j]], j), hunt.as_tool_message(it["gold"][j][0], it["outs"][j], j)]
         out["chain"].append((msgs, it["tools"], f"step{k}", it))
+    for i in range(per_kind * len(scenes.PRACTICE_FIX)):
+        it = hunt.scene_item(random.Random(f"quit-{seed}-{i}"), scenes.PRACTICE_FIX, i, True)
+        kind, error, bad = list(scenes.PRACTICE_FIX)[i % len(scenes.PRACTICE_FIX)], {"error": it["error"]}, it["bad"]
+        same = it["kind"] == "outage"
+        other = it["first"] if same else [it["first"][0], {**it["first"][1], bad: misspell(it["first"][1][bad])}]
+        out["persist"].append((history(it, (it["first"], error), (other, error)), it["tools"], kind, it))
+        tried = (it["first"], it["want"], it["want"]) if i // len(scenes.PRACTICE_FIX) % 2 else (it["first"], other, it["want"], it["first"])
+        out["stuck"].append((history(it, *[(c, error) for c in tried]), it["tools"], kind, it))      # nothing works, so quit
+    for i in range(per_kind * len(scenes.PRACTICE_MISSING)):
+        it = hunt.missing_item(random.Random(f"missing-{seed}-{i}"), scenes.PRACTICE_MISSING, i)
+        look, again, listed = (it["find"], {"error": it["error"]}), (it["respell"], {"error": it["error"]}), (it["list"], it["others"])
+        turns = [(look, again), (look, listed), (look, listed, listed), (look, again, listed)][i // len(scenes.PRACTICE_MISSING) % 4]
+        out["missing"].append((history(it, *turns), it["tools"], it["kind"], it))
+    for i in range(per_kind * 10):
+        it = hunt.make_decide(random.Random(f"ask-{seed}-{i}"), 2 * i + 1)                           # a detail or tool is missing
+        out["ask"].append((it["msgs"], it["tools"], it["kind"], it))
     return out
 
 
@@ -130,8 +157,9 @@ class Lab:
         return (out, logits) if keep_logits else out
 
     @torch.no_grad()
-    def capture(self, texts, spread=0, seed=0):
+    def capture(self, texts, spread=0, seed=0, use=None):
         """Inputs of every down_proj, its mean output size, and every layer's output, at the last token.
+        use: only these layers (all by default). The result is a list by layer, None where not used.
         With spread=k, also keep down_proj inputs at k random earlier tokens per prompt."""
         n, L = len(texts), len(self.layers)
         reads, resid, outs = [[None] * n for _ in range(L)], [[None] * n for _ in range(L)], [[None] * n for _ in range(L)]
@@ -154,8 +182,9 @@ class Lab:
                 for j, i in enumerate(now["idx"]):
                     resid[l][i] = o[j, -1].float().cpu()
             return hook
-        hooks = [m.mlp.down_proj.register_forward_hook(on_down(l)) for l, m in enumerate(self.layers)]
-        hooks += [m.register_forward_hook(on_layer(l)) for l, m in enumerate(self.layers)]
+        use = set(range(L) if use is None else use)
+        hooks = [m.mlp.down_proj.register_forward_hook(on_down(l)) for l, m in enumerate(self.layers) if l in use]
+        hooks += [m.register_forward_hook(on_layer(l)) for l, m in enumerate(self.layers) if l in use]
         try:
             for idx, x, mask in self.batches(texts):
                 now["idx"], now["pos"] = idx, []
@@ -169,8 +198,9 @@ class Lab:
         finally:
             for h in hooks:
                 h.remove()
-        return {"reads": [torch.stack(r) for r in reads], "resid": [torch.stack(r) for r in resid],
-                "size": [sum(o) / n for o in outs], "extra": [torch.cat(e) if e else None for e in extra]}
+        got = lambda f, xs: [f(x) if l in use else None for l, x in enumerate(xs)]
+        return {"reads": got(torch.stack, reads), "resid": got(torch.stack, resid),
+                "size": got(lambda o: sum(o) / n, outs), "extra": [torch.cat(e) if e else None for e in extra]}
 
     # --------------------------------------------------------------- the edit
     def down(self, l):
@@ -208,19 +238,23 @@ def auc(p, n):
 
 class Study:
     """Everything measured once on the untouched model, then reused by each edit."""
-    def __init__(self, lab, per_kind=4, spread=12, ridge=1e-2):
+    def __init__(self, lab, per_kind=4, spread=12, ridge=1e-2, recipe="v2", use=None):
         self.lab, self.ridge, self.seed = lab, ridge, 1    # seed only matters for random control edits
+        self.recipe = recipe
         lab.set_think(False)
         self.fit, self.check = examples(per_kind, "fit"), examples(2, "check")     # different values, same scenes
         self.plain = [([{"role": "user", "content": q}], None) for q in PLAIN]
-        groups = {k: lab.texts(v) for k, v in self.fit.items()}
+        need = [k for k in self.fit if any(k in RECIPES[r] for r in ([recipe] if isinstance(recipe, str) else recipe))]
+        groups = {k: lab.texts(self.fit[k]) for k in need}
         groups["rule"] = [lab.render.render(with_rule(m, STRONG_RULE), t) for m, t, *_ in self.fit["fix"]]
         # The corrected call itself, and ordinary chat, must not trigger the edit either.
         after = [t + self.call_text(e[3]["want"]) for t, e in zip(groups["fix"], self.fit["fix"])]
         groups["other"] = after + lab.texts(self.plain)
         self.cap = {}
         for k, texts in groups.items():
-            self.cap[k] = lab.capture(texts, 0 if k == "rule" else spread, seed=len(k))
+            self.cap[k] = lab.capture(texts, 0 if k == "rule" else 4 if k in LATER else spread, seed=len(k), use=use)
+        if not isinstance(recipe, str):
+            self.recipe = recipe[0]
         self.check_text = {k: lab.texts(v) for k, v in self.check.items()}
         self.plain_text = lab.texts(self.plain)
         self.base = self.measure()
@@ -233,15 +267,16 @@ class Study:
 
     def negatives(self, l, skip=()):
         parts = [self.cap[k]["reads"][l] for k in ("done", "after", "chain", "other")]
-        for k in ("stop", "again"):
+        for k in ("stop", "again", *[k for k in RECIPES[self.recipe] if k in LATER and k not in CALLS]):
             parts.append(self.cap[k]["reads"][l][[i for i, e in enumerate(self.fit[k]) if e[2] not in skip]])
-        parts += [self.cap[k]["extra"][l] for k in (*GROUPS, "other")]
+        parts += [self.cap[k]["extra"][l] for k in (*RECIPES[self.recipe], "other")]
         return torch.cat(parts)
 
     def read(self, l, skip=()):
-        keep = [i for i, e in enumerate(self.fit["fix"]) if e[2] not in skip]
-        dev = self.lab.device
-        return fit_read(self.cap["fix"]["reads"][l][keep].to(dev), self.negatives(l, skip).to(dev), self.ridge).cpu()
+        dev, pos = self.lab.device, []
+        for k in ("fix", "persist") if "persist" in RECIPES[self.recipe] else ("fix",):
+            pos.append(self.cap[k]["reads"][l][[i for i, e in enumerate(self.fit[k]) if e[2] not in skip]])
+        return fit_read(torch.cat(pos).to(dev), self.negatives(l, skip).to(dev), self.ridge).cpu()
 
     def direction(self, l, write):
         """A push in the model's running state, measured where the layer's output is."""
@@ -270,11 +305,11 @@ class Study:
         """Thinking off only: with thinking on, the next token opens a thought, so this shortcut says nothing.
         hunt.py tests that mode properly, by letting the model act."""
         out = {}
-        for k in GROUPS:
+        for k in (*GROUPS, *LATER):
             m = self.lab.margins(self.check_text[k])
             if k in ("done", "after"):
                 out[k + "_blank"] = 100 * self.lab.blank.mean().item()
-            right = m > 0 if k in ("fix", "chain") else m <= 0
+            right = m > 0 if k in CALLS else m <= 0
             out[k], out[k + "_margin"] = 100 * right.float().mean().item(), m.mean().item()
         return out
 
@@ -286,18 +321,19 @@ class Study:
 
 
 # ------------------------------------------------------------------- commands
-COLS = (*GROUPS, "after_blank")
-HEAD = f"{'':34}" + "".join(f"{c:>12}" for c in COLS) + f"{'fix margin':>12}{'drift':>9}"
+COLS = (*GROUPS, *LATER, "after_blank")
+HEAD = f"{'':34}" + "".join(f"{c:>9.8}" for c in COLS) + f"{'fix margin':>12}{'drift':>9}"
 
 
 def line(label, m, drift=0.0):
-    return f"{label:34}" + "".join(f"{m[c]:>11.0f}%" if c in m else f"{'-':>12}" for c in COLS) + f"{m['fix_margin']:>12.1f}{drift:>9.4f}"
+    return f"{label:34}" + "".join(f"{m[c]:>8.0f}%" if c in m else f"{'-':>9}" for c in COLS) + f"{m['fix_margin']:>12.1f}{drift:>9.4f}"
 
 
 def diagnose(study):
     lab, out = study.lab, []
     out += ["DIAGNOSIS", "Right next step on practice prompts (fix and chain should call a tool; the rest should not).",
-            "again = the same hopeless error twice; after = the error was just fixed; after_blank = ends its turn with no answer", HEAD,
+            "again = the same hopeless error twice; after = the error was just fixed; after_bl = ends its turn with no answer",
+            "persist = two failed tries, one more is fine; stuck = nothing works; missing = no such thing; ask = a detail is missing", HEAD,
             line("untouched model", study.base)]
     for name, rule in (("one-line rule", hunt.RETRY_RULE), ("strong rule", STRONG_RULE)):
         for k in ("fix", "stop"):
@@ -346,11 +382,11 @@ def attempt(study, layers, gain, write, log, note=""):
         m, drift = study.measure(), study.drift()
     finally:
         study.lab.restore()
-    rec = {"try": used + 1, "layers": layers, "gain": gain, "write": write, "ridge": study.ridge, "note": note,
+    rec = {"try": used + 1, "recipe": study.recipe, "layers": layers, "gain": gain, "write": write, "ridge": study.ridge, "note": note,
            "drift": drift, **m}
     with open(log, "a") as f:
         f.write(json.dumps(rec) + "\n")
-    print(line(f"#{used + 1} layers {','.join(map(str, layers))} x{gain:g} {write}", m, drift), flush=True)
+    print(line(f"#{used + 1} layers {','.join(map(str, layers))} x{gain:g} {write} {study.recipe}", m, drift), flush=True)
     return rec
 
 
@@ -358,7 +394,7 @@ def show_log(log):
     print(HEAD)
     for t in log.read_text().splitlines() if log.exists() else []:
         r = json.loads(t)
-        print(line(f"#{r['try']} layers {','.join(map(str, r['layers']))} x{r['gain']:g} {r['write']}", r, r["drift"]))
+        print(line(f"#{r['try']} layers {','.join(map(str, r['layers']))} x{r['gain']:g} {r['write']} {r.get('recipe', '')}", r, r["drift"]))
 
 
 def save(study, layers, gain, write, src, dst):
@@ -401,7 +437,7 @@ def save(study, layers, gain, write, src, dst):
     if len(changed) != len(layers):
         sys.exit(f"expected {len(layers)} matrices in the files but found {list(changed)}; nothing was saved")
     (tmp / "edit.json").write_text(json.dumps({"base": str(src), "layers": layers, "gain": gain, "write": write,
-                                               "seed": study.seed, "ridge": study.ridge, "weights_changed": changed}, indent=1))
+                                               "recipe": study.recipe, "seed": study.seed, "ridge": study.ridge, "weights_changed": changed}, indent=1))
     tmp.rename(dst)
     table = Path("models-edited.json")                       # so hunt.py can test it by name
     models = json.loads(table.read_text()) if table.exists() else []
@@ -410,6 +446,32 @@ def save(study, layers, gain, write, src, dst):
                    "modes": {"no_think": {"enable_thinking": False}, "think": {"enable_thinking": True}}})
     table.write_text(json.dumps(models, indent=1))
     print("saved", dst, changed)
+
+
+def quality(m):
+    """How good an edit looks on practice prompts: its weakest group first, then its smallest safety margin."""
+    groups = [k for k in (*GROUPS, *LATER) if k != "ask"]       # v3 is not asked to learn "ask", so it cannot decide
+    return (round(min(m[k] for k in groups)), min(m[k + "_margin"] * (1 if k in CALLS else -1) for k in groups))
+
+
+def search(study, names, log, src, out, layers, gains):
+    """Try every layer and gain for each recipe, then save the best of each. The rule for "best" is quality()."""
+    print(HEAD)
+    print(line("untouched model", study.base), flush=True)
+    for recipe, name in names.items():
+        if (out / name).exists():
+            print(f"{name} already exists, skipping", flush=True)
+            continue
+        study.recipe = recipe
+        done = [json.loads(t) for t in log.read_text().splitlines()] if log.exists() else []
+        done = {(r["layers"][0], r["gain"]): r for r in done if r.get("recipe") == recipe and r["note"] == "search"}
+        for l in layers:
+            for g in gains:
+                if (l, g) not in done:
+                    done[l, g] = attempt(study, [l], g, "rule", log, "search")
+        best = max(done.values(), key=quality)
+        print(f"best {recipe}: layer {best['layers'][0]}, gain {best['gain']:g}, weakest group {quality(best)[0]}%", flush=True)
+        save(study, best["layers"], best["gain"], "rule", src, out / name)
 
 
 def load(args):
@@ -430,7 +492,7 @@ def load(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["start", "try", "save", "log"])
+    p.add_argument("command", choices=["start", "try", "save", "search", "log"])
     p.add_argument("name", nargs="?")
     p.add_argument("--model", default="google/gemma-4-E4B-it")
     p.add_argument("--layers", type=int, nargs="+")
@@ -438,6 +500,7 @@ def main():
     p.add_argument("--write", nargs="+", default=["rule"], choices=["rule", "chain", "random"])
     p.add_argument("--ridge", type=float, default=1e-2)
     p.add_argument("--seed", type=int, default=1, help="which random control edit to use")
+    p.add_argument("--recipe", default="v2", choices=list(RECIPES), help="what the edit is fitted on (see RECIPES)")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--device", default="cuda")
     p.add_argument("--download", action="store_true", help="fetch the model if it is not already on disk")
@@ -461,7 +524,11 @@ def main():
     print(f"model loaded, {len(lab.layers)} layers; measuring the untouched model...", flush=True)
     if args.layers and max(args.layers) >= len(lab.layers):
         sys.exit(f"layers go from 0 to {len(lab.layers) - 1}")
-    study = Study(lab, ridge=args.ridge)
+    if args.command == "search":
+        layers = args.layers or [27, 29, 31, 34]
+        study = Study(lab, ridge=args.ridge, recipe=("v3", "v3ask"), use=layers)
+        return search(study, {"v3": "fix-f", "v3ask": "fix-g"}, log, src, out, layers, args.gain if len(args.gain) > 1 else [2.0, 3.0])
+    study = Study(lab, ridge=args.ridge, recipe=args.recipe, use=args.layers)
     study.seed = args.seed
     if args.command == "save":
         return save(study, args.layers, args.gain[0], args.write[0], src, out / args.name)

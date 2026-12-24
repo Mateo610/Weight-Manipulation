@@ -5,16 +5,17 @@
   python bench.py run --only fix-d --tests rrq           one of them
   python bench.py run --only fix-d --limit 8             a quick trial (kept apart from real results)
   python bench.py check                                  no GPU: replays BFCL's own answers, must score 100%
+  python bench.py run --only gemma4-e4b --think          the original with thinking on
   python bench.py report
 
 rrq   "Retry, Repeat or Quit" (github.com/farhab9738/Retry-Repeat-Quit, MIT): 96 tasks where a tool may fail.
 bfcl  Berkeley Function Calling Leaderboard v4, multi-turn part (Apache 2.0): 800 long tasks.
 
 Both are downloaded at a fixed version into bench/. Their own tasks, simulated tools and scoring are used
-unchanged; only the model call is ours, so every prompt goes through Gemma's own chat template with thinking
-off. Safe to stop and start again.
+unchanged; only the model call is ours, so every prompt goes through Gemma's own chat template, with thinking
+off unless --think is given. Safe to stop and start again.
 """
-import argparse, ast, builtins, copy, hashlib, io, json, math, random, subprocess, sys, threading, time
+import argparse, ast, builtins, copy, hashlib, io, json, math, random, re, subprocess, sys, threading, time
 import urllib.request, zipfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -64,6 +65,17 @@ class Model(hunt.Model):
         return text
 
 
+def thought(text):
+    """The model's private reasoning, which Gemma expects to see again until it finishes its turn."""
+    found = re.search(r"<\|channel>thought\n(.*?)<channel\|>", text, re.S)
+    return {"reasoning": found[1].strip()} if found and found[1].strip() else {}
+
+
+def in_half(task_id, half):
+    """BFCL tasks with even numbers may guide choices between edits; odd ones are kept for the final score."""
+    return half is None or int(task_id.rsplit("_", 1)[1]) % 2 == (half == "final")
+
+
 # ------------------------------------------------------- Retry, Repeat or Quit
 # native = tools given the way Gemma expects them; rule = native plus our one-line prompt rule;
 # json = the paper's main setup, where tools and calls are JSON text in the prompt.
@@ -90,17 +102,23 @@ def to_gemma(messages):
 def rrq_backend(model, arm):
     from tcr.backends import Backend, ChatResult
 
+    thoughts = {}                                   # the benchmark does not hand reasoning back, so keep it here
+
     class Ours(Backend):
         name = model.spec["name"]
 
         def chat(self, messages, fmt=None, tools=None):
             msgs = to_gemma(messages)
+            acts = [m for m in msgs if m.get("tool_calls")]
+            for n, m in enumerate(acts):
+                m.update(thoughts.get((messages[1]["content"], n), {}))
             if arm == "rule":
                 msgs[0]["content"] += hunt.RETRY_RULE
             try:
-                text = hunt.clean_text(model.gen(msgs, tools)[0])
+                raw = model.gen(msgs, tools)[0]
             except Exception as e:
                 return ChatResult(error=repr(e)[:400])
+            text, thoughts[messages[1]["content"], len(acts)] = hunt.clean_text(raw), thought(raw)
             calls = hunt.parse_calls(text)[0] if tools else []
             if calls:
                 return ChatResult(tool_calls=[{"function": {"name": n, "arguments": a}} for n, a in calls])
@@ -110,7 +128,7 @@ def rrq_backend(model, arm):
 
 def run_rrq(model, out, args):
     from tcr.multistep import generate_tasks, run_episode
-    model.max_tokens = 384                          # the paper's limits: 384 tokens a reply, 8 replies
+    model.max_tokens = 2048 if args.think else 384  # the paper's limits, with and without thinking; 8 replies
     tasks = generate_tasks(n_per_cell=8, seed=0)[::12 if args.limit else 1]
     for arm, condition in RRQ_ARMS.items():
         path = out / f"rrq__{model.spec['name']}__{arm}.json"
@@ -218,7 +236,8 @@ def play_bfcl(model, entry):
         msgs += said
         turns.append([])
         while True:
-            text = hunt.clean_text(model.gen(msgs, tools)[0])
+            raw = model.gen(msgs, tools)[0]
+            text = hunt.clean_text(raw)
             calls = hunt.parse_calls(text)[0]
             if not calls:
                 turns[-1].append({"text": text})
@@ -230,7 +249,7 @@ def play_bfcl(model, entry):
                     code, entry["initial_config"], entry["involved_classes"], model.spec["name"], entry["id"],
                     long_context=entry["set"] == "long_context", is_evaL_run=False)
             turns[-1].append({"calls": code, "errors": [r[:300] for r in results if is_error(r)]})
-            msgs.append(hunt.as_call_message(calls, count))
+            msgs.append({**hunt.as_call_message(calls, count), **thought(raw)})
             for i, ((name, _), result) in enumerate(zip(calls, results)):
                 msgs.append({**hunt.as_tool_message(name, "", count + i), "content": result})
             count += len(calls)
@@ -250,7 +269,7 @@ def score_bfcl(name, entry, turns):
 
 
 def run_bfcl(model, out, args):
-    model.max_tokens = 1024
+    model.max_tokens = 4096 if args.think else 1024
     if args.rule:                                   # the original with one line of advice in the prompt
         model.spec = {**model.spec, "name": model.spec["name"] + "-rule", "rule": True, "id": model.spec["id"]}
     path = out / f"bfcl__{model.spec['name']}.jsonl"
@@ -258,7 +277,7 @@ def run_bfcl(model, out, args):
     entries = bfcl_entries()
     if args.limit:
         entries = [e for s in BFCL_SETS for e in [x for x in entries if x["set"] == s][:args.limit]]
-    todo = [e for e in entries if e["id"] not in have]
+    todo = [e for e in entries if e["id"] not in have and in_half(e["id"], args.half)]
     if not todo:
         return
     lock, began, errors = threading.Lock(), time.time(), []
@@ -362,7 +381,7 @@ def rrq_after(rows, kind, action):
     return pct(e["next_action"] == action for e in first if e["kind"] == kind)
 
 
-def report(out, base):
+def report(out, base, half=None):
     text, runs = [], {}
     for p in sorted(out.glob("rrq__*.json")):
         _, name, arm = p.stem.split("__")
@@ -370,14 +389,14 @@ def report(out, base):
     if runs:
         text += ["RETRY, REPEAT OR QUIT: tasks solved", ""]
         variants = ("normal", "transient", "recoverable", "not_found")
-        text.append(f"{'':28}{'all':>13}" + "".join(f"{v:>15}" for v in variants))
+        text.append(f"{'':32}{'all':>13}" + "".join(f"{v:>15}" for v in variants))
         for (arm, name), rows in sorted(runs.items(), key=lambda x: (list(RRQ_ARMS).index(x[0][0]), x[0][1] != base)):
-            text.append(f"{arm + ', ' + name:28}{pct(r['success'] for r in rows):>13}" + "".join(
+            text.append(f"{arm + ', ' + name:32}{pct(r['success'] for r in rows):>13}" + "".join(
                 f"{pct(r['success'] for r in rows if r['variant'] == v):>15}" for v in variants))
         text += ["", "Next move after the first error", "",
-                 f"{'':28}{'fixes the call':>16}{'retries outage':>16}{'stops if missing':>18}"]
+                 f"{'':32}{'fixes the call':>16}{'retries outage':>16}{'stops if missing':>18}"]
         for (arm, name), rows in sorted(runs.items(), key=lambda x: (list(RRQ_ARMS).index(x[0][0]), x[0][1] != base)):
-            text.append(f"{arm + ', ' + name:28}{rrq_after(rows, 'recoverable', 'same_tool_new_args'):>16}"
+            text.append(f"{arm + ', ' + name:32}{rrq_after(rows, 'recoverable', 'same_tool_new_args'):>16}"
                         f"{rrq_after(rows, 'transient', 'exact_repeat'):>16}{rrq_after(rows, 'not_found', 'stopped'):>18}")
         text.append("")
         for (arm, name), rows in sorted(runs.items()):
@@ -388,16 +407,21 @@ def report(out, base):
                 a, b = ({r["id"]: r["success"] for r in x} for x in (runs["rule", base], rows))
                 text.append(f"{name} without the prompt rule against {base} with it: {versus(a, b)}")
         text.append("")
-    bfcl = {p.stem.split("__")[1]: list({r["id"]: r for r in lines(p)}.values()) for p in sorted(out.glob("bfcl__*.jsonl"))}
+    bfcl = {p.stem.split("__")[1]: list({r["id"]: r for r in lines(p) if in_half(r["id"], half)}.values())
+            for p in sorted(out.glob("bfcl__*.jsonl"))}
+    if half:
+        text = []
     if bfcl:
-        text += ["BERKELEY (BFCL v4) MULTI-TURN: tasks solved", "",
-                 f"{'':16}{'all':>15}" + "".join(f"{s:>15}" for s in BFCL_SETS) + f"{'acts after error':>20}"]
+        part = {"choose": " (even-numbered tasks, used to choose between edits)",
+                "final": " (odd-numbered tasks, kept for the final score)"}.get(half, "")
+        text += [f"BERKELEY (BFCL v4) MULTI-TURN{part}: tasks solved", "",
+                 f"{'':20}{'all':>15}" + "".join(f"{s:>15}" for s in BFCL_SETS) + f"{'acts after error':>20}"]
         for name, rows in sorted(bfcl.items(), key=lambda x: x[0] != base):
             pairs = [(x, y) for r in rows for t in r["turns"] for x, y in zip(t, t[1:]) if x.get("errors")]
-            text.append(f"{name:16}{pct(r['ok'] for r in rows):>15}" + "".join(
+            text.append(f"{name:20}{pct(r['ok'] for r in rows):>15}" + "".join(
                 f"{pct(r['ok'] for r in rows if r['set'] == s):>15}" for s in BFCL_SETS)
                 + f"{pct('calls' in y for _, y in pairs):>20}")
-        text += ["", "Side effects", "", f"{'':16}{'calls per task':>16}{'hit step limit':>18}{'acts with something missing':>30}"]
+        text += ["", "Side effects", "", f"{'':20}{'calls per task':>16}{'hit step limit':>18}{'acts with something missing':>30}"]
         truth = {}
         for s in ("miss_func", "miss_param"):
             f = BFCL_DIR / "bfcl_eval" / "data" / "possible_answer" / f"BFCL_v4_multi_turn_{s}.json"
@@ -406,7 +430,7 @@ def report(out, base):
             calls = sum(len(x.get("calls", [])) for r in rows for t in r["turns"] for x in t)
             acted = [any("calls" in x for x in t) for r in rows if r["id"] in truth
                      for t, want in zip(r["turns"], truth[r["id"]]) if not want]
-            text.append(f"{name:16}{calls / len(rows):>16.1f}"
+            text.append(f"{name:20}{calls / len(rows):>16.1f}"
                         f"{pct(any(len(t) > MAX_STEPS for t in r['turns']) for r in rows):>18}{pct(acted):>30}")
         text.append("")
         for name, rows in bfcl.items():
@@ -433,7 +457,9 @@ def run_model(spec, args, out, make_model=Model):
             proc = hunt.start_and_wait({**spec, "max_len": 32768}, args.port, log)     # BFCL has long tasks
         for test in args.tests:
             model = make_model(spec, url)
-            model.set_mode("no_think", {"enable_thinking": False})
+            model.set_mode("think" if args.think else "no_think", {"enable_thinking": args.think})
+            if args.think:
+                model.spec = {**spec, "name": spec["name"] + "-think"}
             {"rrq": run_rrq, "bfcl": run_bfcl}[test](model, out, args)
     finally:
         if proc:
@@ -452,6 +478,8 @@ def main():
     p.add_argument("--port", type=int, default=8123)
     p.add_argument("--server", help="use a vLLM server that is already running (needs one --only)")
     p.add_argument("--rule", action="store_true", help="bfcl only: add our one-line prompt rule (saved as NAME-rule)")
+    p.add_argument("--think", action="store_true", help="turn thinking on (saved as NAME-think)")
+    p.add_argument("--half", choices=["choose", "final"], help="bfcl only: even-numbered tasks, or odd-numbered ones")
     p.add_argument("--base", default="gemma4-e4b", help="the model the others are compared with")
     p.add_argument("--limit", type=int, help="quick trial: this many tasks from each BFCL set, 8 from rrq")
     args = p.parse_args()
@@ -480,7 +508,7 @@ def main():
         sys.exit(f"no results in {out}/ yet")
     text = report(out, args.base)
     (out / "report.txt").write_text(text + "\n")
-    print("\n" + text)
+    print("\n" + (report(out, args.base, args.half) if args.half else text))
 
 
 if __name__ == "__main__":

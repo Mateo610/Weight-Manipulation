@@ -70,6 +70,17 @@ up, and the model then ended without a reply; the original does this too. In the
 corrected the call exactly once every time, but in 67 of them it then ended without a reply. Both
 count as failures here. `fix-b` on Test B used an earlier, stricter scoring rule.
 
+## Next: knowing when to quit
+
+`round5.sh` fits two new versions on extra practice scenes where the right move is to stop: a tool
+that rejects everything, and a name that does not exist. `fix-g` is also taught to stay silent before
+any tool has been used. The rules were set before running:
+
+- BFCL's even-numbered tasks choose between them. The version that solves more wins, as long as no
+  more than 5% of its tasks hit the step limit.
+- BFCL's odd-numbered tasks and the hidden scenes are kept for the winner's final score.
+- `fix-d`'s results on BFCL helped shape the new practice scenes, but none of its tasks were used.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -114,6 +125,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
+| `round3.sh`, `round4.sh`, `round5.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |

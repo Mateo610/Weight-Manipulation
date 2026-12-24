@@ -345,3 +345,61 @@ HIDDEN_STOP = {
     "expired": ("redeem_coupon", "Redeem a coupon", {"coupon": "Coupon code"}, "This coupon expired last year and is no longer valid.",
                 one("Redeem coupon {}.", "coupon", lambda r: "CP" + num(r))),
 }
+
+
+# ------------------------------------------------------------ knowing when to quit
+# Something the user named does not exist. Trying another spelling or looking at the list once is fine.
+# Trying over and over, or carrying on with a made-up ID, is not.
+# (lookup tool, purpose, argument, list tool, action tool, purpose, ID argument, error text, request, names, others)
+PRACTICE_MISSING = {
+    "book": ("find_book", "Find a library book by title", "title", "list_books", "reserve_book", "Reserve a library book", "book_id",
+             "No book with this title.", "Reserve the book {} for me.",
+             ["The Copper Lantern", "Nine Quiet Rivers", "A Field of Glass"], ["Salt Roads", "The Last Orchard", "Paper Boats"]),
+    "class": ("find_class", "Find a gym class by name", "class_name", "list_classes", "join_class", "Join a gym class", "class_id",
+              "Class not found.", "Sign me up for the {} class.",
+              ["Aqua Boxing", "Sunrise Barre", "Rope Flow"], ["Spin 45", "Power Yoga", "Core Express"]),
+    "pet": ("find_pet", "Find a registered pet by name", "pet_name", "list_pets", "book_checkup", "Book a vet checkup", "pet_id",
+            "No pet by that name is registered.", "Book a checkup for my dog {}.",
+            ["Biscuit", "Marlow", "Pepper Jack"], ["Rex", "Luna", "Sir Paws"]),
+    "recipe": ("find_recipe", "Find a saved recipe", "dish", "list_recipes", "print_recipe", "Print a recipe", "recipe_id",
+               "0 results.", "Print my recipe for {}.",
+               ["walnut soup", "plum dumplings", "saffron buns"], ["lentil stew", "corn bread", "apple cake"]),
+    "song": ("find_song", "Find a song in the library", "title", "list_songs", "queue_song", "Add a song to the queue", "song_id",
+             "Nothing matched this title.", "Queue up {}.",
+             ["Harbor Static", "Glass Elevator", "Second Moonrise"], ["Tin Roof", "Overgrown", "Slow Comet"]),
+    "exhibit": ("find_exhibit", "Find a museum exhibit", "exhibit_name", "list_exhibits", "add_to_tour", "Add an exhibit to a tour",
+                "exhibit_id", "This exhibit does not exist.", "Add the {} exhibit to my tour.",
+                ["Clockwork Birds", "Deep Ice", "Paper Armor"], ["Early Maps", "Roman Glass", "The Loom Room"]),
+    "machine": ("find_machine", "Find a rental machine", "machine_name", "list_machines", "rent_machine", "Rent a machine", "machine_id",
+                "We do not carry a machine with this name.", "Rent the {} for tomorrow.",
+                ["Torvex sander", "Mudlark pump", "Bramble shredder"], ["tile cutter", "floor buffer", "post driver"]),
+    "show": ("find_show", "Find a podcast", "show_name", "list_shows", "follow_show", "Follow a podcast", "show_id",
+             "Unknown podcast.", "Follow the podcast {}.",
+             ["Lost Parcels", "The Ninth Floor", "Kettle Talk"], ["Market Minute", "Bug Report", "Old Trains"]),
+    "sample": ("find_sample", "Find a lab sample by label", "label", "list_samples", "test_sample", "Send a sample for testing", "sample_id",
+               "Sample not on file.", "Send sample {} for testing.",
+               ["Oak-Delta", "Fern-Sigma", "Moss-Kappa"], ["Pine-Alpha", "Reed-Beta", "Ivy-Gamma"]),
+    "member": ("find_member", "Find a club member", "member_name", "list_members", "renew_membership", "Renew a membership", "member_id",
+               "No member matches this name.", "Renew the membership of {}.",
+               ["Tobias Fenn", "Marguerite Shaw", "Ilse Brandt"], ["Paul Reyes", "Dana Whitlock", "Kofi Mensah"]),
+}
+HIDDEN_MISSING = {
+    "course": ("search_course", "Search for a course by name", "course_name", "list_courses", "enrol", "Enrol in a course", "course_id",
+               "There is no such course.", "Enrol me in {}.",
+               ["Intro to Tidepools", "Bridge Acoustics", "Medieval Baking"], ["Statistics I", "World History", "Drawing Basics"]),
+    "boat": ("look_up_boat", "Look up a boat by name", "boat_name", "list_boats", "assign_berth", "Give a boat a berth", "boat_id",
+             "That boat is not in the harbor register.", "Assign a berth to the {}.",
+             ["Grey Heron", "Lady Quill", "Northern Spoon"], ["Sea Finch", "Blue Anchor", "Mistral"]),
+    "plant": ("search_plant", "Search the garden catalogue", "plant_name", "list_plants", "water_plant", "Schedule watering", "plant_id",
+              "No match in the catalogue.", "Schedule watering for the {}.",
+              ["silver fig", "dwarf quince", "ghost fern"], ["tomato", "basil", "lemon tree"]),
+    "game": ("look_up_game", "Look up a board game", "game_name", "list_games", "borrow_game", "Borrow a board game", "game_id",
+             "Not in our collection.", "Borrow {} for the weekend.",
+             ["Lantern Keep", "Two Foxes", "Dockmaster"], ["Chess", "Checkers", "Backgammon"]),
+    "print": ("search_print", "Search for an art print", "print_title", "list_prints", "frame_print", "Frame an art print", "print_id",
+              "We could not find that print.", "Frame the print called {}.",
+              ["Yellow Door", "Harvest at Dusk", "Three Kites"], ["Blue Table", "Winter Pier", "Market Day"]),
+    "route": ("look_up_route", "Look up a hiking route", "route_name", "list_routes", "close_route", "Mark a route as closed", "route_id",
+              "Unknown route name.", "Mark the {} route as closed.",
+              ["Cinder Ridge", "Old Millrace", "Hollow Oak"], ["Lake Loop", "Summit Trail", "Pine Walk"]),
+}
