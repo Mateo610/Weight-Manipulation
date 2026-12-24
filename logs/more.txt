@@ -73,3 +73,6 @@ ifeval    gemma4-e4b            84.7%    2291/2705       12
 ifeval    fix-d                 84.1%    2274/2705       13
 
 ifeval: fix-d against gemma4-e4b: -0.6 points (95% range -1.6 to +0.3); solved 74 new, lost 91; p = 0.21 (treats tasks as separate); 8% of replies are word for word the same
+pushed
+=== finished Thu Dec 24 04:13:01 PM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
