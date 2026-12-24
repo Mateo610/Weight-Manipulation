@@ -70,6 +70,8 @@ gemma4-e4b            16% (128/800)   26% (53/200)     0% (0/200)   25% (50/200)
 fix-d                 30% (236/800)   42% (85/200)   11% (22/200)   38% (76/200)   26% (53/200)     97% (2286/2359)
 fix-f                  19% (77/400)   31% (31/100)     1% (1/100)   28% (28/100)   17% (17/100)       51% (198/392)
 fix-g                  18% (70/400)   28% (28/100)     1% (1/100)   25% (25/100)   16% (16/100)       54% (211/389)
+fix-h                   8% (33/400)   12% (12/100)     0% (0/100)   16% (16/100)     5% (5/100)        38% (71/189)
+fix-i                  21% (84/400)   34% (34/100)     2% (2/100)   28% (28/100)   20% (20/100)       68% (300/441)
 gemma4-e4b-rule       18% (144/800)   30% (60/200)     0% (1/200)   26% (52/200)   16% (31/200)       42% (272/653)
 gemma4-e4b-think      32% (260/800)   38% (76/200)   29% (58/200)   38% (75/200)   26% (51/200)       58% (400/694)
 rand-1                15% (123/800)   25% (50/200)     0% (0/200)   25% (50/200)   12% (23/200)       24% (127/538)
@@ -83,11 +85,19 @@ gemma4-e4b                       4.2        1% (5/800)                 32% (131/
 fix-d                           10.8     19% (151/800)                 54% (206/380)
 fix-f                            4.9        0% (1/400)                  36% (73/204)
 fix-g                            4.8        0% (2/400)                  35% (71/204)
+fix-h                            2.9        0% (0/400)                  16% (33/204)
+fix-i                            5.5        0% (2/400)                  34% (70/204)
 gemma4-e4b-rule                  4.5        0% (4/800)                 35% (142/406)
 gemma4-e4b-think                 5.8       2% (12/800)                 40% (161/406)
 rand-1                           4.0        0% (0/800)                 34% (137/406)
 rand-2                           4.2        0% (4/800)                 32% (131/406)
 rand-3                           3.9        0% (2/800)                 33% (132/406)
+
+Cost per task (seconds only mean something for runs with --workers 1)
+
+                       replies   tokens written   seconds   typical seconds
+fix-h                      7.0              471      15.7              13.9
+fix-i                      9.4              535      18.2              16.3
 
 fix-d: why tasks failed: empty_turn_model_response 186, instance_state_mismatch 164, too_many_steps 137, execution_response_mismatch 41, too_long 36
 fix-d against gemma4-e4b: +13.5 points (95% range +10.1 to +17.0); solved 116 new, lost 8; p = 1.1e-25 (treats tasks as separate)
@@ -98,6 +108,12 @@ fix-f against gemma4-e4b with the prompt rule: +2.5 points (95% range +0.5 to +4
 fix-g: why tasks failed: empty_turn_model_response 167, instance_state_mismatch 117, execution_response_mismatch 27, too_long 17, too_many_steps 2
 fix-g against gemma4-e4b: +1.2 points (95% range -0.8 to +3.5); solved 10 new, lost 5; p = 0.3 (treats tasks as separate)
 fix-g against gemma4-e4b with the prompt rule: +0.8 points (95% range -1.0 to +2.8); solved 8 new, lost 5; p = 0.58 (treats tasks as separate)
+fix-h: why tasks failed: empty_turn_model_response 249, instance_state_mismatch 88, execution_response_mismatch 16, too_long 14
+fix-h against gemma4-e4b: -8.0 points (95% range -12.0 to -4.2); solved 3 new, lost 35; p = 6.7e-08 (treats tasks as separate)
+fix-h against gemma4-e4b with the prompt rule: -8.5 points (95% range -12.5 to -4.8); solved 3 new, lost 37; p = 1.9e-08 (treats tasks as separate)
+fix-i: why tasks failed: empty_turn_model_response 168, instance_state_mismatch 113, too_long 18, execution_response_mismatch 15, too_many_steps 2
+fix-i against gemma4-e4b: +4.8 points (95% range +2.0 to +8.0); solved 24 new, lost 5; p = 0.00055 (treats tasks as separate)
+fix-i against gemma4-e4b with the prompt rule: +4.2 points (95% range +1.8 to +7.2); solved 21 new, lost 4; p = 0.00091 (treats tasks as separate)
 gemma4-e4b-rule: why tasks failed: empty_turn_model_response 345, instance_state_mismatch 207, execution_response_mismatch 63, too_long 37, too_many_steps 4
 gemma4-e4b-rule against gemma4-e4b: +2.0 points (95% range +0.6 to +3.6); solved 21 new, lost 5; p = 0.0025 (treats tasks as separate)
 gemma4-e4b-think: why tasks failed: instance_state_mismatch 237, empty_turn_model_response 145, execution_response_mismatch 107, too_long 43, too_many_steps 8
