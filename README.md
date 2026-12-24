@@ -5,7 +5,8 @@ editing weights directly. No training, one consumer GPU (RTX 3090).
 
 **Status: work in progress.** One edit (`fix-d`) changes a single matrix in Gemma 4 E4B, with no
 training, and nearly doubles the tasks it solves on Berkeley's public multi-turn tool benchmark. It
-also makes the model too persistent when it is truly stuck. Control runs are pending (`round4.sh`).
+also makes the model too persistent when it is truly stuck. Neither a prompt rule nor three random
+edits of the same size reproduce the gain.
 
 ## Public benchmarks
 
@@ -18,6 +19,20 @@ before either benchmark was run.
 | **Retry, Repeat or Quit**, 96 tasks, Gemma's own tool format | 74% | **97%** | +22.9 points (+13.5 to +32.3) |
 | ...of those, 24 with a temporary outage | 0% | 96% | |
 | ...all 96 with tools written as JSON text instead | 75% | 71% | -4.2 points (-8.3 to -1.0) |
+
+Could something simpler do the same?
+
+| BFCL v4 multi-turn, 800 tasks | Solved | Change from original (95% range) |
+| --- | ---: | ---: |
+| Original | 16.0% | |
+| Original + one-line "try again" rule in the prompt | 18.0% | +2.0 (+0.6 to +3.6) |
+| Random edit 1 | 15.4% | -0.6 (-2.1 to +0.8) |
+| Random edit 2 | 16.0% | +0.0 (-1.4 to +1.4) |
+| Random edit 3 | 14.8% | -1.2 (-3.0 to +0.5) |
+| **`fix-d`** | **29.5%** | **+13.5 (+10.1 to +17.0)** |
+
+On Retry, Repeat or Quit the random edits scored 73% to 75%, the same as the original, and never
+retried a temporary outage.
 
 What it costs:
 
@@ -83,7 +98,7 @@ there; something stops the model from using it.
 - Our "stops when it cannot be fixed" tests were too easy: they scored 100% while the public
   benchmarks show it retrying hopeless calls.
 - Adding the one-line "try again" rule on top of `fix-d` makes it loop more.
-- A prompt rule and random edits have not been tried on BFCL yet (`round4.sh`).
+- Only one prompt rule was tried on the benchmarks. Thinking mode has not been run on them.
 - At temperature 1.0, `fix-d` still scores 100% / 100% on Test A.
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
   requires the action to happen exactly once.
