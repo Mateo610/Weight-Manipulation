@@ -1,0 +1,10 @@
+GENERAL SKILLS, thinking off
+
+          model                 score       solved  cut off
+gsm8k     qwen3.5-2b            79.0%    1042/1319       57
+gsm8k     qwen-fix              77.6%    1023/1319       66
+ifeval    qwen3.5-2b            66.7%      361/541       57
+ifeval    qwen-fix              68.2%      369/541       66
+
+gsm8k: qwen-fix against qwen3.5-2b: -1.4 points (95% range -3.2 to +0.2); solved 56 new, lost 75; p = 0.12; 13% of replies are word for word the same
+ifeval: qwen-fix against qwen3.5-2b: +1.5 points (95% range -1.5 to +4.4); solved 35 new, lost 27; p = 0.37; 16% of replies are word for word the same
