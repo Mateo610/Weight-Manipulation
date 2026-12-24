@@ -225,3 +225,6 @@ rand-2: why tasks failed: empty_turn_model_response 368, instance_state_mismatch
 rand-2 against gemma4-e4b: +0.0 points (95% range -1.4 to +1.4); solved 11 new, lost 11; p = 1 (treats tasks as separate)
 rand-3: why tasks failed: empty_turn_model_response 374, instance_state_mismatch 206, execution_response_mismatch 67, too_long 33, too_many_steps 2
 rand-3 against gemma4-e4b: -1.2 points (95% range -3.0 to +0.5); solved 9 new, lost 19; p = 0.087 (treats tasks as separate)
+pushed: Add random-edit controls on both benchmarks
+=== finished Wed Dec 23 09:23:31 PM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
