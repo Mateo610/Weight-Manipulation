@@ -1,0 +1,46 @@
+RETRY, REPEAT OR QUIT: tasks solved
+
+                                          all         normal      transient    recoverable      not_found
+native, qwen3.5-2b                67% (64/96)    96% (23/24)    54% (13/24)    75% (18/24)    42% (10/24)
+native, qwen-fix                  72% (69/96)    92% (22/24)    75% (18/24)    83% (20/24)     38% (9/24)
+rule, qwen3.5-2b                  68% (65/96)    96% (23/24)    71% (17/24)    79% (19/24)     25% (6/24)
+rule, qwen-fix                    69% (66/96)    96% (23/24)    83% (20/24)    79% (19/24)     17% (4/24)
+json, qwen3.5-2b                  24% (23/96)     38% (9/24)     29% (7/24)     29% (7/24)      0% (0/24)
+json, qwen-fix                    28% (27/96)    46% (11/24)     33% (8/24)     33% (8/24)      0% (0/24)
+
+Next move after the first error
+
+                                  fixes the call  retries outage  stops if missing
+native, qwen3.5-2b                    100% (7/7)     54% (13/24)         0% (0/25)
+native, qwen-fix                      100% (7/7)     75% (18/24)         0% (0/25)
+rule, qwen3.5-2b                      100% (7/7)     83% (20/24)         0% (0/24)
+rule, qwen-fix                        100% (8/8)     96% (23/24)         0% (0/24)
+json, qwen3.5-2b                       83% (5/6)    100% (24/24)         0% (0/24)
+json, qwen-fix                         83% (5/6)     96% (23/24)         0% (0/24)
+
+json: qwen-fix against qwen3.5-2b: +4.2 points (95% range -1.0 to +9.4); solved 6 new, lost 2; p = 0.29
+native: qwen-fix against qwen3.5-2b: +5.2 points (95% range -3.1 to +13.5); solved 11 new, lost 6; p = 0.33
+qwen-fix without the prompt rule against qwen3.5-2b with it: +4.2 points (95% range -3.1 to +11.5); solved 8 new, lost 4; p = 0.39
+rule: qwen-fix against qwen3.5-2b: +1.0 points (95% range -5.2 to +7.3); solved 5 new, lost 4; p = 1
+
+BERKELEY (BFCL v4) MULTI-TURN: tasks solved
+
+                                all           base      miss_func     miss_param   long_context    acts after error
+qwen3.5-2b            13% (105/800)   24% (48/200)     2% (5/200)   16% (33/200)   10% (19/200)     88% (1907/2162)
+qwen-fix              14% (111/800)   26% (52/200)     0% (0/200)   18% (35/200)   12% (24/200)     81% (1207/1497)
+
+Side effects
+
+                      calls per task    hit step limit   acts with something missing
+qwen3.5-2b                      10.8     29% (232/800)                 82% (296/360)
+qwen-fix                         8.3     14% (109/800)                 80% (311/391)
+
+Cost per task (seconds only mean something for runs with --workers 1)
+
+                       replies   tokens written   seconds   typical seconds
+qwen3.5-2b                14.1              760      15.1              13.8
+qwen-fix                  11.9              720      13.7              12.7
+
+qwen-fix: why tasks failed: instance_state_mismatch 308, empty_turn_model_response 143, execution_response_mismatch 106, too_many_steps 95, too_long 37
+qwen-fix against qwen3.5-2b: +0.8 points (95% range -1.4 to +2.9); solved 35 new, lost 29; p = 0.53 (treats tasks as separate)
+qwen3.5-2b: why tasks failed: instance_state_mismatch 248, too_many_steps 207, empty_turn_model_response 117, execution_response_mismatch 74, too_long 49
