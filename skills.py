@@ -10,7 +10,7 @@ ifeval  541 prompts with rules a program can check, such as "no commas" (google-
         checker is used unchanged; "strict" score, where every rule in a prompt must be met.
 Both are downloaded at a fixed version into bench/. Thinking is off and temperature is 0. Safe to stop and restart.
 """
-import argparse, hashlib, json, re, subprocess, sys, time, urllib.request, zipfile
+import argparse, atexit, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -56,10 +56,19 @@ def fetch():
     if Path(nltk.__file__).resolve().parent != (deps / "nltk").resolve():
         sys.exit(f"using the wrong copy of nltk: {nltk.__file__}")
     langdetect.DetectorFactory.seed = 0             # it guesses at random otherwise
-    nltk.data.path.insert(0, str(HOME / "nltk"))
-    words = HOME / "nltk" / "tokenizers"
-    if not (words / "punkt_tab").exists():
-        zipfile.ZipFile(words / "punkt_tab.zip").extractall(words)
+    # nltk refuses data that other accounts could have changed, and Ubuntu's default lets a user's group write.
+    # So unpack a fresh copy that only this user can write, from the download once its checksum is confirmed.
+    packed = HOME / "nltk" / "tokenizers" / "punkt_tab.zip"
+    if hashlib.sha256(packed.read_bytes()).hexdigest() != FILES["nltk/tokenizers/punkt_tab.zip"][1]:
+        sys.exit(f"{packed} has changed since it was downloaded; delete it and try again")
+    before = os.umask(0o077)
+    try:
+        private = tempfile.TemporaryDirectory(prefix="nltk-")
+        zipfile.ZipFile(packed).extractall(Path(private.name) / "tokenizers")
+    finally:
+        os.umask(before)
+    atexit.register(private.cleanup)
+    nltk.data.path[:] = [private.name]
 
 
 # -------------------------------------------------------------------- the tests

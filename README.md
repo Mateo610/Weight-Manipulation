@@ -82,6 +82,9 @@ On BFCL thinking is ahead by 3.0 points, which is within the noise (95% range -1
 far less (2% of tasks hit the step limit, against 19%) but costs about five times as much (see below).
 The two solve different tasks: 349 of 800 are solved by at least one.
 
+The strongest simple alternative is thinking plus the one-line prompt rule. It solves 34.0% of BFCL,
+4.5 points more than `fix-d` (95% range -0.2 to +9.4), and 80% of Retry, Repeat or Quit against 97%.
+
 ## Tried and failed: teaching it when to quit
 
 `round5.sh` fitted two versions on extra scenes where the right move is to stop. The rules, set
@@ -172,6 +175,27 @@ Do not use it unsupervised where a wrong or repeated action costs something.
   on its own, at least 30 points more when nudged, and still stops on at least 90% of errors that cannot
   be fixed. The next model to repair is the one that gains most from a nudge, preferring a family other
   than Gemma.
+
+## Do other small models have the bug?
+
+Nine kinds of fixable error, 90 prompts per cell, thinking off where there is a switch. Fixes are counted
+even if the last message was blank.
+
+| | On its own | + prompt rule | Nudged | Stops when it should | Has the bug |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Gemma 4 E2B | 0% | 0% | 81% | 100% | **yes** |
+| Qwen3.5-2B | 11% | 47% | 93% | 100% | **yes** |
+| MiniCPM5-2B | 30% | 64% | 69% | 100% | **yes** |
+| Granite 4.2 3B | 64% | 78% | 83% | 100% | no |
+| Qwen3.5-9B | 64% | 72% | 100% | 100% | no |
+| Qwen3.5-4B | 72% | 94% | 94% | 100% | no |
+| Granite 4.2 8B | 80% | 86% | 99% | 100% | no |
+| Nemotron 3 Nano 4B | 87% | 87% | 98% | 100% | no |
+| LFM3 1.7B | 94% | 92% | 93% | 100% | no |
+| LFM2.5 2.6B | 96% | 93% | 97% | 100% | no |
+
+Ministral 3 3B did not load in vLLM and was not tested. By the rule above, the next model to repair is
+Qwen3.5-2B.
 
 ## The finding
 
