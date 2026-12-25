@@ -181,3 +181,33 @@ full size: 128 -> 236 of 800; 4-bit must gain at least 81
 fix-d-q4: 117 -> 168, gain 51: fails. +6.4 points (95% range +3.5 to +9.2); solved 74 new, lost 23; p = 2e-07 (treats tasks as separate)
 fix-d-q4w: 117 -> 170, gain 53: fails. +6.6 points (95% range +3.8 to +9.5); solved 77 new, lost 24; p = 1.2e-07 (treats tasks as separate)
 none
+pushed: Add 4-bit results with the edited matrix left at 16 bits
+=== part 2: random edits 4 to 20
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 508/2076 [00:00<00:00, 5046.57it/s]Loading weights:  49%|████▉     | 1013/2076 [00:00<00:00, 3430.13it/s]Loading weights:  67%|██████▋   | 1386/2076 [00:00<00:00, 2815.64it/s]Loading weights:  87%|████████▋ | 1804/2076 [00:00<00:00, 3212.12it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 3381.84it/s]
+random edit 1: 100.46% the same as the one tested before; size 21.58 against 21.58
+random edit 2: 100.42% the same as the one tested before; size 21.58 against 21.58
+random edit 3: 100.44% the same as the one tested before; size 21.58 against 21.58
+made 20 random edits
+rand-4 is in place
+
+rand-4
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-work --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-work --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/800 done, about 10 min left
+  bfcl 100/800 done, about 8 min left
+  bfcl 150/800 done, about 7 min left
+  bfcl 200/800 done, about 8 min left
+  bfcl 250/800 done, about 8 min left
+  bfcl 300/800 done, about 8 min left
+  bfcl 350/800 done, about 7 min left
+  bfcl 400/800 done, about 7 min left
+  bfcl 450/800 done, about 6 min left
+  bfcl 500/800 done, about 5 min left
+  bfcl 550/800 done, about 4 min left
+  bfcl 600/800 done, about 3 min left
+  bfcl 650/800 done, about 2 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
