@@ -249,6 +249,17 @@ way too, so Qwen3.5-2B is easier to push than Gemma. The strength chosen was the
 | BFCL v4 multi-turn, 800 tasks | 13.1% | 13.9% | +0.8 (-1.4 to +2.9) |
 | Retry, Repeat or Quit, 96 tasks, Qwen's own tool format | 67% | 72% | +5.2 (-3.1 to +13.5) |
 
+The other checks, finished afterwards, do not change that:
+
+| BFCL v4 multi-turn, 800 tasks | Solved | Change (95% range) |
+| --- | ---: | ---: |
+| Original + one-line prompt rule | 15.1% | +2.0 (-0.2 to +4.2) |
+| Three random edits | 11.8%, 13.1%, 13.1% | -1.4, +0.0, +0.0 |
+| Original with thinking on | 28.1% | +15.0 (+11.0 to +19.0) |
+
+General skills barely moved: maths 79.0% to 77.6% (-1.4, range -3.2 to +0.2), instruction following
+66.7% to 68.2% (+1.5, range -1.5 to +4.4).
+
 The likely reason is in the transcripts. On BFCL the original Qwen3.5-2B already acts again after 88% of
 errors, against 37% for the original Gemma 4 E4B. It gives up in our short tests, but on BFCL giving up is
 not what holds it back: it keeps acting and gets the wrong result or runs out of steps. Our scan could

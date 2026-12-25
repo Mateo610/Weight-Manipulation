@@ -8,13 +8,13 @@
 
 Files go to 4bit/ (not in git). hunt.py and bench.py can then test them by name.
 """
-import argparse, json, os, shutil, subprocess, sys
+import argparse, ctypes.util, importlib.util, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 import bench
 
 HERE = Path(__file__).resolve().parent
-SOURCE, OUT = HERE / "bench" / "llama.cpp", HERE / "4bit"
+SOURCE, CUDA, OUT = HERE / "bench" / "llama.cpp", HERE / "bench" / "cuda", HERE / "4bit"
 URL, COMMIT = "https://github.com/ggml-org/llama.cpp", "3f463db4e79139350ce5ab235de63bcc4bb5efdd"
 BASE = "google/gemma-4-E4B-it"
 KEEP = 0.75                                         # share of the full-size gain that the small file must keep
@@ -26,7 +26,8 @@ def run(*cmd):
     with open("logs/fourbit.log", "w+") as log:         # hundreds of lines, only interesting if something fails
         if subprocess.run([str(c) for c in cmd], stdout=log, stderr=subprocess.STDOUT).returncode:
             log.seek(0)
-            sys.exit("".join(log.readlines()[-25:]) + "\nThat command failed. Send this to Claude.")
+            lines = log.readlines()
+            sys.exit("".join([x for x in lines[:-25] if "error" in x.lower()][:10] + lines[-25:]) + "\nThat command failed. Send this to Claude.")
 
 
 def sees_gpu(server):
@@ -37,9 +38,26 @@ def sees_gpu(server):
     return any(x in p.stdout + p.stderr for x in ("CUDA0", "Vulkan0"))
 
 
-def find_nvcc():
-    found = [shutil.which("nvcc"), *sorted(Path("/usr/local").glob("cuda*/bin/nvcc"), reverse=True)]
-    return next((str(x) for x in found if x and Path(x).exists()), None)
+def get_cuda():
+    """NVIDIA's compiler and libraries, from their own pip packages. They go in bench/cuda, apart from everything else."""
+    root, folder = CUDA / "nvidia" / "cu13", CUDA.with_name("cuda.partial")
+    if not CUDA.exists():
+        shutil.rmtree(folder, ignore_errors=True)
+        pip = [sys.executable, "-m", "pip"] if importlib.util.find_spec("pip") else ["uv", "pip"]
+        run(*pip, "install", "--target", folder, "cuda-toolkit[nvcc,crt,cudart,cublas,cccl,nvml]==13.0.2", "nvidia-nvvm==13.0.88")
+        lib = folder / "nvidia" / "cu13" / "lib"
+        for name in ("cudart", "cublas", "cublasLt"):            # the plain names that a build looks for
+            if not (lib / f"lib{name}.so").exists():
+                (lib / f"lib{name}.so").symlink_to(f"lib{name}.so.13")
+        if not (lib.parent / "lib64").exists():
+            (lib.parent / "lib64").symlink_to("lib")
+        driver = ctypes.util.find_library("cuda")                # comes with the graphics driver
+        where = next((p for d in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/lib/x86_64-linux-gnu", "/usr/lib")
+                      if (p := Path(d) / (driver or "libcuda.so.1")).exists()), None)
+        if where and not (lib / "libcuda.so").exists():
+            (lib / "libcuda.so").symlink_to(where)
+        folder.rename(CUDA)
+    return root
 
 
 def find_server():
@@ -52,12 +70,16 @@ def find_server():
     return next((str(p) for p in places if p and Path(p).exists() and sees_gpu(p)), None)
 
 
-def compile_llama(build, nvcc):
-    print("building llama.cpp", "for the GPU" if nvcc else "(converter only)", flush=True)
-    gpu = ["-DGGML_CUDA=ON", f"-DCMAKE_CUDA_COMPILER={nvcc}"] if nvcc else []
+def compile_llama(build, gpu):
+    print("building llama.cpp", "for the GPU, up to 15 minutes" if gpu else "(converter only)", flush=True)
+    shutil.rmtree(build, ignore_errors=True)
+    extra = []
+    if gpu:
+        cuda = get_cuda()                               # 86 = the RTX 30 series
+        extra = ["-DGGML_CUDA=ON", f"-DCMAKE_CUDA_COMPILER={cuda}/bin/nvcc", f"-DCUDAToolkit_ROOT={cuda}", "-DCMAKE_CUDA_ARCHITECTURES=86-real"]
     run("cmake", "-S", SOURCE, "-B", build, "-DCMAKE_BUILD_TYPE=Release", "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF",
-        "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF", *gpu)
-    run("cmake", "--build", build, "-j", os.cpu_count() or 4, "--target", "llama-quantize", *(["llama-server"] if nvcc else []))
+        "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF", *extra)
+    run("cmake", "--build", build, "-j", os.cpu_count() or 4, "--target", "llama-quantize", *(["llama-server"] if gpu else []))
 
 
 def setup():
@@ -69,20 +91,16 @@ def setup():
     for tool in ("cmake", "g++"):
         if not shutil.which(tool):
             sys.exit(f"{tool} is missing. Run: sudo apt install -y cmake g++   then try again.")
-    build, nvcc = SOURCE / "build", find_nvcc()
-    if not (build / "bin" / "llama-quantize").exists() or not (nvcc is None or sees_gpu(build / "bin" / "llama-server") or find_server()):
+    build = SOURCE / "build"
+    if not (build / "bin" / "llama-quantize").exists() or not find_server():
         try:
-            compile_llama(build, nvcc)
+            compile_llama(build, True)
         except SystemExit as e:
-            if not nvcc:
-                raise
             print(e, "\nCould not build for the GPU. Building only the converter, and looking for a llama-server already here.", flush=True)
-            shutil.rmtree(build, ignore_errors=True)
-            compile_llama(build, None)
+            compile_llama(build, False)
     server = find_server()
     if not server:
-        sys.exit("No llama-server that can use the GPU was found, and there is no CUDA compiler to build one.\n"
-                 "Run: sudo apt install -y nvidia-cuda-toolkit   then try again, or send this to Claude.")
+        sys.exit("No llama-server that can use the GPU could be built or found. Send this to Claude.")
     print("ready:", server, flush=True)
     return server
 
