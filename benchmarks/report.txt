@@ -12,6 +12,7 @@ native, original-q4               75% (72/96)   100% (24/24)      0% (0/24)   10
 native, rand-1                    75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
 native, rand-2                    74% (71/96)   100% (24/24)      0% (0/24)    96% (23/24)   100% (24/24)
 native, rand-3                    73% (70/96)   100% (24/24)      0% (0/24)    92% (22/24)   100% (24/24)
+native, tune-1                    99% (95/96)   100% (24/24)    96% (23/24)   100% (24/24)   100% (24/24)
 rule, gemma4-e4b                  75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
 rule, fix-d-guard                 98% (94/96)   100% (24/24)   100% (24/24)   100% (24/24)    92% (22/24)
 rule, fix-d-q4                    83% (80/96)   100% (24/24)   100% (24/24)   100% (24/24)     33% (8/24)
@@ -23,6 +24,7 @@ rule, original-q4                 79% (76/96)   100% (24/24)     17% (4/24)   10
 rule, rand-1                      74% (71/96)   100% (24/24)      0% (0/24)    96% (23/24)   100% (24/24)
 rule, rand-2                      75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
 rule, rand-3                      73% (70/96)   100% (24/24)      0% (0/24)    92% (22/24)   100% (24/24)
+rule, tune-1                     100% (96/96)   100% (24/24)   100% (24/24)   100% (24/24)   100% (24/24)
 json, gemma4-e4b                  75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
 json, fix-d-guard                 70% (67/96)    96% (23/24)      0% (0/24)    92% (22/24)    92% (22/24)
 json, fix-d-q4                    75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
@@ -34,6 +36,7 @@ json, original-q4                 74% (71/96)   100% (24/24)      0% (0/24)    9
 json, rand-1                      75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
 json, rand-2                      75% (72/96)   100% (24/24)      0% (0/24)   100% (24/24)   100% (24/24)
 json, rand-3                      74% (71/96)    96% (23/24)      0% (0/24)   100% (24/24)   100% (24/24)
+json, tune-1                      98% (94/96)   100% (24/24)    92% (22/24)   100% (24/24)   100% (24/24)
 
 Next move after the first error
 
@@ -49,6 +52,7 @@ native, original-q4                   100% (3/3)       0% (0/24)       88% (21/2
 native, rand-1                        100% (3/3)       0% (0/24)      100% (24/24)
 native, rand-2                         67% (2/3)       0% (0/24)      100% (24/24)
 native, rand-3                         33% (1/3)       0% (0/24)      100% (24/24)
+native, tune-1                        100% (3/3)     96% (23/24)       67% (16/24)
 rule, gemma4-e4b                      100% (3/3)       0% (0/24)      100% (24/24)
 rule, fix-d-guard                     100% (3/3)    100% (24/24)         0% (0/24)
 rule, fix-d-q4                        100% (3/3)    100% (24/24)         0% (0/24)
@@ -60,6 +64,7 @@ rule, original-q4                     100% (3/3)      17% (4/24)       79% (19/2
 rule, rand-1                          100% (2/2)       0% (0/24)      100% (25/25)
 rule, rand-2                          100% (3/3)       0% (0/24)      100% (24/24)
 rule, rand-3                           50% (1/2)       0% (0/24)      100% (25/25)
+rule, tune-1                          100% (2/2)    100% (24/24)       64% (16/25)
 json, gemma4-e4b                      100% (3/3)       0% (0/24)      100% (24/24)
 json, fix-d-guard                     100% (3/3)       0% (0/21)      100% (22/22)
 json, fix-d-q4                        100% (2/2)       0% (0/23)       96% (24/25)
@@ -71,6 +76,7 @@ json, original-q4                     100% (2/2)       0% (0/24)       96% (24/2
 json, rand-1                          100% (3/3)       0% (0/24)      100% (24/24)
 json, rand-2                          100% (3/3)       0% (0/24)      100% (24/24)
 json, rand-3                          100% (3/3)       0% (0/24)      100% (24/24)
+json, tune-1                          100% (3/3)     96% (22/23)       96% (23/24)
 
 json: fix-d against gemma4-e4b: -4.2 points (95% range -8.3 to -1.0); solved 0 new, lost 4; p = 0.12
 json: fix-d-guard against gemma4-e4b: -5.2 points (95% range -10.4 to -1.0); solved 0 new, lost 5; p = 0.062
@@ -82,6 +88,7 @@ json: original-q4 against gemma4-e4b: -1.0 points (95% range -3.1 to +0.0); solv
 json: rand-1 against gemma4-e4b: +0.0 points (95% range +0.0 to +0.0); solved 0 new, lost 0; p = 1
 json: rand-2 against gemma4-e4b: +0.0 points (95% range +0.0 to +0.0); solved 0 new, lost 0; p = 1
 json: rand-3 against gemma4-e4b: -1.0 points (95% range -3.1 to +0.0); solved 0 new, lost 1; p = 1
+json: tune-1 against gemma4-e4b: +22.9 points (95% range +14.6 to +31.2); solved 22 new, lost 0; p = 4.8e-07
 native: fix-d against gemma4-e4b: +22.9 points (95% range +13.5 to +32.3); solved 24 new, lost 2; p = 1e-05
 fix-d without the prompt rule against gemma4-e4b with it: +21.9 points (95% range +13.5 to +31.2); solved 23 new, lost 2; p = 1.9e-05
 native: fix-d-guard against gemma4-e4b: +25.0 points (95% range +16.7 to +33.3); solved 24 new, lost 0; p = 1.2e-07
@@ -102,6 +109,8 @@ native: rand-2 against gemma4-e4b: +0.0 points (95% range +0.0 to +0.0); solved 
 rand-2 without the prompt rule against gemma4-e4b with it: -1.0 points (95% range -3.1 to +0.0); solved 0 new, lost 1; p = 1
 native: rand-3 against gemma4-e4b: -1.0 points (95% range -3.1 to +0.0); solved 0 new, lost 1; p = 1
 rand-3 without the prompt rule against gemma4-e4b with it: -2.1 points (95% range -5.2 to +0.0); solved 0 new, lost 2; p = 0.5
+native: tune-1 against gemma4-e4b: +25.0 points (95% range +16.7 to +33.3); solved 24 new, lost 0; p = 1.2e-07
+tune-1 without the prompt rule against gemma4-e4b with it: +24.0 points (95% range +15.6 to +32.3); solved 23 new, lost 0; p = 2.4e-07
 rule: fix-d against gemma4-e4b: +14.6 points (95% range +3.1 to +26.0); solved 24 new, lost 10; p = 0.024
 rule: fix-d-guard against gemma4-e4b: +22.9 points (95% range +13.5 to +32.3); solved 24 new, lost 2; p = 1e-05
 rule: fix-d-q4 against gemma4-e4b: +8.3 points (95% range -5.2 to +20.8); solved 24 new, lost 16; p = 0.27
@@ -112,6 +121,7 @@ rule: original-q4 against gemma4-e4b: +4.2 points (95% range +1.0 to +8.3); solv
 rule: rand-1 against gemma4-e4b: -1.0 points (95% range -3.1 to +0.0); solved 0 new, lost 1; p = 1
 rule: rand-2 against gemma4-e4b: +0.0 points (95% range +0.0 to +0.0); solved 0 new, lost 0; p = 1
 rule: rand-3 against gemma4-e4b: -2.1 points (95% range -5.2 to +0.0); solved 0 new, lost 2; p = 0.5
+rule: tune-1 against gemma4-e4b: +25.0 points (95% range +16.7 to +33.3); solved 24 new, lost 0; p = 1.2e-07
 
 BERKELEY (BFCL v4) MULTI-TURN: tasks solved
 
@@ -153,6 +163,7 @@ rand-6                15% (119/800)   24% (47/200)     0% (1/200)   23% (46/200)
 rand-7                19% (149/800)   30% (60/200)     0% (1/200)   26% (53/200)   18% (35/200)       44% (285/649)
 rand-8                16% (124/800)   27% (54/200)     0% (1/200)   22% (44/200)   12% (25/200)       36% (204/569)
 rand-9                14% (109/800)   22% (45/200)     0% (1/200)   22% (43/200)   10% (20/200)       27% (135/503)
+tune-1                22% (179/800)   38% (75/200)     2% (3/200)   31% (62/200)   20% (39/200)       73% (674/925)
 
 Side effects
 
@@ -194,6 +205,7 @@ rand-6                           3.8        0% (0/800)                 30% (120/
 rand-7                           4.7        0% (4/800)                 38% (153/406)
 rand-8                           4.1        0% (3/800)                 31% (125/406)
 rand-9                           3.8        0% (2/800)                 30% (123/406)
+tune-1                           5.7       1% (11/800)                 39% (159/404)
 
 Cost per task (seconds only mean something for runs with --workers 1)
 
@@ -226,6 +238,7 @@ rand-6                     7.7              486      15.3              13.8
 rand-7                     8.6              483      15.7              14.0
 rand-8                     8.0              496      15.6              13.7
 rand-9                     7.7              499      15.5              13.8
+tune-1                     9.7              533      17.1              15.1
 
 fix-d-guard: why tasks failed: instance_state_mismatch 215, empty_turn_model_response 189, too_many_steps 58, execution_response_mismatch 57, too_long 38
 fix-d-guard against gemma4-e4b: +14.4 points (95% range +11.1 to +17.9); solved 122 new, lost 7; p = 3.1e-28 (treats tasks as separate)
@@ -310,3 +323,5 @@ rand-8: why tasks failed: empty_turn_model_response 380, instance_state_mismatch
 rand-8 against gemma4-e4b: -0.5 points (95% range -1.8 to +0.9); solved 9 new, lost 13; p = 0.52 (treats tasks as separate)
 rand-9: why tasks failed: empty_turn_model_response 390, instance_state_mismatch 208, execution_response_mismatch 58, too_long 33, too_many_steps 2
 rand-9 against gemma4-e4b: -2.4 points (95% range -4.1 to -0.9); solved 5 new, lost 24; p = 0.00055 (treats tasks as separate)
+tune-1: why tasks failed: empty_turn_model_response 331, instance_state_mismatch 183, execution_response_mismatch 57, too_long 39, too_many_steps 11
+tune-1 against gemma4-e4b: +6.4 points (95% range +3.8 to +9.2); solved 64 new, lost 13; p = 3e-09 (treats tasks as separate)

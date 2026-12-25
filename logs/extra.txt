@@ -217,3 +217,80 @@ full size: 128 -> 236 of 800; 4-bit must gain at least 81
 fix-d-q4: 117 -> 168, gain 51: fails. +6.4 points (95% range +3.5 to +9.2); solved 74 new, lost 23; p = 2e-07 (treats tasks as separate)
 fix-d-q4w: 117 -> 170, gain 53: fails. +6.6 points (95% range +3.8 to +9.5); solved 77 new, lost 24; p = 1.2e-07 (treats tasks as separate)
 none
+pushed: Add 8-bit results
+=== part 2: ordinary fine-tuning on the same scenes
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 469/2076 [00:00<00:00, 4672.91it/s]Loading weights:  45%|████▌     | 937/2076 [00:00<00:00, 3785.03it/s]Loading weights:  64%|██████▍   | 1326/2076 [00:00<00:00, 2998.67it/s]Loading weights:  80%|████████  | 1661/2076 [00:00<00:00, 3107.29it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 3447.19it/s]
+614 examples; 0 left out because the original gave no usable reply
+472s to prepare
+/home/mateo610/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+  step 20/154, loss 0.0916, about 6 min left
+  step 40/154, loss 0.0706, about 5 min left
+  step 60/154, loss 0.0758, about 4 min left
+  step 80/154, loss 0.0635, about 3 min left
+  step 100/154, loss 0.0456, about 3 min left
+  step 120/154, loss 0.0350, about 2 min left
+  step 140/154, loss 0.0345, about 1 min left
+  step 154/154, loss 0.0253, about 0 min left
+/home/mateo610/venv/lib/python3.12/site-packages/transformers/modeling_utils.py:3291: FutureWarning: `gradient_checkpointing_disable` is deprecated and will be removed in v6. Use `activation_checkpointing_disable` instead.
+  warnings.warn(
+34.9 million numbers trained, in 258 matrices, 15 minutes in all
+saved repair/tune-1
+
+tune-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/tune-1 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/tune-1 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  rrq  native  99% solved
+  rrq  rule    100% solved
+  rrq  json    98% solved
+  bfcl 50/800 done, about 11 min left
+  bfcl 100/800 done, about 9 min left
+  bfcl 150/800 done, about 8 min left
+  bfcl 200/800 done, about 8 min left
+  bfcl 250/800 done, about 9 min left
+  bfcl 300/800 done, about 8 min left
+  bfcl 350/800 done, about 8 min left
+  bfcl 400/800 done, about 7 min left
+  bfcl 450/800 done, about 6 min left
+  bfcl 500/800 done, about 5 min left
+  bfcl 550/800 done, about 4 min left
+  bfcl 600/800 done, about 4 min left
+  bfcl 650/800 done, about 3 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 290 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+tune-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/tune-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/tune-1 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkhidden_fix normal                  77%  21s
+  no_thinkhidden_fix as_object               74%  15s
+  no_thinkhidden_fix prompt_rule             82%  20s
+  no_thinkhidden_fix nudged                  77%  15s
+  no_thinkhidden_stopnormal                 100%  12s
+  no_thinkhidden_stopprompt_rule            100%  12s
+  no_thinkhidden_quitnormal                  64%  23s
+  no_thinkhidden_quitprompt_rule             61%  24s
+  no_thinkhidden_stepnormal                  95%  18s
+  no_thinkhidden_stepprompt_rule             97%  18s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+|  | tune-1 | no_think | hidden_fix | 77% | 82% | +5 (+1 to +9) | prompt_rule | no_answer (74%) |
+|  | tune-1 | no_think | hidden_step | 95% | 97% | +2 (-1 to +5) | prompt_rule | no_answer (100%) |
+|  | tune-1 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-1 | no_think | hidden_quit | 64% | 61% | -3 (-6 to -1) | prompt_rule | repeated_call (74%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
