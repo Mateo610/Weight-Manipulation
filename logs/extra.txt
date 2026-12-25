@@ -294,3 +294,23 @@ A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypas
 - These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
 - In `decide`, always calling a tool or never calling one scores 50%.
 
+pushed: Add fine-tuning comparison tune-1
+=== part 3: a second edit
+400 runs, 0 could not be replayed; {'fit first': 445, 'fit go': 113, 'fit end': 150, 'check first': 474, 'check go': 117, 'check end': 180, 'fit loop': 99, 'check loop': 71}
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 454/2076 [00:00<00:00, 4495.11it/s]Loading weights:  44%|████▎     | 904/2076 [00:00<00:00, 3385.55it/s]Loading weights:  61%|██████    | 1259/2076 [00:00<00:00, 2728.55it/s]Loading weights:  75%|███████▍  | 1549/2076 [00:00<00:00, 2729.68it/s]Loading weights:  99%|█████████▉| 2052/2076 [00:00<00:00, 3409.86it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 3261.96it/s]
+{'fit': {'loop': 80, 'go': 100, 'first': 80, 'end': 60}, 'check': {'loop': 50, 'go': 60, 'first': 40, 'end': 0}}
+[W1225 16:40:28.218569240 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 299892736 bytes (free: 317980672, total: 25286672384).
+610s to measure fix-d
+{'layer': 27, 'gain': 2.0, 'loops stopped': 72.0, 'useful calls kept': 95.0, 'first moves kept': 100.0}
+{'layer': 27, 'gain': 4.0, 'loops stopped': 82.0, 'useful calls kept': 93.3, 'first moves kept': 100.0}
+{'layer': 27, 'gain': 8.0, 'loops stopped': 84.0, 'useful calls kept': 90.0, 'first moves kept': 100.0}
+{'layer': 31, 'gain': 2.0, 'loops stopped': 72.0, 'useful calls kept': 91.7, 'first moves kept': 97.4}
+{'layer': 31, 'gain': 4.0, 'loops stopped': 76.0, 'useful calls kept': 88.3, 'first moves kept': 94.9}
+{'layer': 31, 'gain': 8.0, 'loops stopped': 80.0, 'useful calls kept': 83.3, 'first moves kept': 89.7}
+{'layer': 33, 'gain': 2.0, 'loops stopped': 64.0, 'useful calls kept': 91.7, 'first moves kept': 97.4}
+{'layer': 33, 'gain': 4.0, 'loops stopped': 70.0, 'useful calls kept': 90.0, 'first moves kept': 97.4}
+{'layer': 33, 'gain': 8.0, 'loops stopped': 70.0, 'useful calls kept': 90.0, 'first moves kept': 89.7}
+{'layer': 35, 'gain': 2.0, 'loops stopped': 64.0, 'useful calls kept': 90.0, 'first moves kept': 100.0}
+{'layer': 35, 'gain': 4.0, 'loops stopped': 70.0, 'useful calls kept': 86.7, 'first moves kept': 97.4}
+{'layer': 35, 'gain': 8.0, 'loops stopped': 72.0, 'useful calls kept': 83.3, 'first moves kept': 94.9}
+No setting stops 50% of loops while keeping 97% of useful calls, so nothing was saved.
