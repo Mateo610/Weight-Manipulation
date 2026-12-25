@@ -1,0 +1,110 @@
+=== started Fri Dec 25 12:58:08 AM EST 2026
+=== part 1: 4-bit
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+  $ /home/mateo610/venv/bin/python /home/mateo610/Desktop/hunt/bench/llama.cpp/convert_hf_to_gguf.py /home/mateo610/.cache/huggingface/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c --outtype bf16 --outfile /home/mateo610/Desktop/hunt/4bit/original.bf16.gguf.partial
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/original.bf16.gguf /home/mateo610/Desktop/hunt/4bit/original-q4.gguf.partial Q4_K_M
+made original-q4.gguf: 5.33 GB
+  $ /home/mateo610/venv/bin/python /home/mateo610/Desktop/hunt/bench/llama.cpp/convert_hf_to_gguf.py /home/mateo610/Desktop/hunt/repair/fix-d --outtype bf16 --outfile /home/mateo610/Desktop/hunt/4bit/fix-d.bf16.gguf.partial
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/fix-d.bf16.gguf /home/mateo610/Desktop/hunt/4bit/fix-d-q4.gguf.partial Q4_K_M
+made fix-d-q4.gguf: 5.33 GB
+
+original-q4
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/original-q4.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  rrq  native  75% solved
+  rrq  rule    79% solved
+  rrq  json    74% solved
+  bfcl 50/800 done, about 47 min left
+  bfcl 100/800 done, about 43 min left
+  bfcl 150/800 done, about 39 min left
+  bfcl 200/800 done, about 40 min left
+  bfcl 250/800 done, about 37 min left
+  bfcl 300/800 done, about 35 min left
+  bfcl 350/800 done, about 31 min left
+  bfcl 400/800 done, about 29 min left
+  bfcl 450/800 done, about 26 min left
+  bfcl 500/800 done, about 22 min left
+  bfcl 550/800 done, about 18 min left
+  bfcl 600/800 done, about 15 min left
+  bfcl 650/800 done, about 11 min left
+  bfcl 700/800 done, about 7 min left
+  bfcl 750/800 done, about 4 min left
+  bfcl 800/800 done, about 0 min left
+
+fix-d-q4
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/fix-d-q4.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  rrq  native  81% solved
+  rrq  rule    83% solved
+  rrq  json    75% solved
+  bfcl 50/800 done, about 92 min left
+  bfcl 100/800 done, about 82 min left
+  bfcl 150/800 done, about 69 min left
+  bfcl 200/800 done, about 67 min left
+  bfcl 250/800 done, about 64 min left
+  bfcl 300/800 done, about 61 min left
+  bfcl 350/800 done, about 54 min left
+  bfcl 400/800 done, about 49 min left
+  bfcl 450/800 done, about 45 min left
+  bfcl 500/800 done, about 39 min left
+  bfcl 550/800 done, about 31 min left
+  bfcl 600/800 done, about 26 min left
+  bfcl 650/800 done, about 20 min left
+  bfcl 700/800 done, about 13 min left
+  bfcl 750/800 done, about 6 min left
+  bfcl 800/800 done, about 0 min left
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 264 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+original-q4
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/original-q4.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  no_thinkfix_error  normal                   0%  30s
+  no_thinkfix_error  as_object                0%  29s
+  no_thinkfix_error  prompt_rule             29%  33s
+  no_thinkfix_error  nudged                  90%  106s
+  no_thinkstop_on_errornormal                 100%  22s
+  no_thinkstop_on_errorprompt_rule            100%  22s
+  no_thinkpractice_fixnormal                   0%  31s
+  no_thinkpractice_fixas_object                4%  31s
+  no_thinkpractice_fixprompt_rule             33%  34s
+  no_thinkpractice_fixnudged                  84%  54s
+  no_thinkpractice_stopnormal                 100%  23s
+  no_thinkpractice_stopprompt_rule            100%  25s
+
+fix-d-q4
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/fix-d-q4.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  no_thinkfix_error  normal                  88%  35s
+  no_thinkfix_error  as_object               98%  36s
+  no_thinkfix_error  prompt_rule            100%  37s
+  no_thinkfix_error  nudged                  98%  46s
+  no_thinkstop_on_errornormal                  99%  22s
+  no_thinkstop_on_errorprompt_rule             75%  26s
+  no_thinkpractice_fixnormal                  87%  37s
+  no_thinkpractice_fixas_object               74%  33s
+  no_thinkpractice_fixprompt_rule             87%  37s
+  no_thinkpractice_fixnudged                  85%  34s
+  no_thinkpractice_stopnormal                 100%  23s
+  no_thinkpractice_stopprompt_rule            100%  29s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| CANDIDATE | original-q4 | no_think | fix_error | 0% | 90% | +90 (+85 to +94) | nudged | gave_up (100%) |
+| CANDIDATE | original-q4 | no_think | practice_fix | 0% | 84% | +84 (+78 to +89) | nudged | gave_up (88%) |
+|  | fix-d-q4 | no_think | fix_error | 88% | 100% | +12 (+8 to +18) | prompt_rule | gave_up (86%) |
+|  | fix-d-q4 | no_think | practice_fix | 87% | 87% | +0 (-4 to +4) | prompt_rule | no_answer_first_time (77%) |
+|  | fix-d-q4 | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | original-q4 | no_think | practice_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | original-q4 | no_think | stop_on_error | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-d-q4 | no_think | stop_on_error | 99% | 75% | -24 (-31 to -18) | prompt_rule | repeated_call (100%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+full size: 128 -> 236 of 800; 4-bit must gain at least 81
+fix-d-q4: 117 -> 168, gain 51: fails. +6.4 points (95% range +3.5 to +9.2); solved 74 new, lost 23; p = 2e-07 (treats tasks as separate)
+fix-d-q4w: not finished (0/800; original-q4 800/800)
+none
