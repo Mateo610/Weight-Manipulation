@@ -1,4 +1,4 @@
 full size: 128 -> 236 of 800; 4-bit must gain at least 81
 fix-d-q4: 117 -> 168, gain 51: fails. +6.4 points (95% range +3.5 to +9.2); solved 74 new, lost 23; p = 2e-07 (treats tasks as separate)
-fix-d-q4w: not finished (0/800; original-q4 800/800)
+fix-d-q4w: 117 -> 170, gain 53: fails. +6.6 points (95% range +3.8 to +9.5); solved 77 new, lost 24; p = 1.2e-07 (treats tasks as separate)
 none
