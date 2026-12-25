@@ -576,3 +576,6 @@ none
 BFCL, 800 tasks: original 128, fix-d 236, 20 random edits: [106, 108, 109, 110, 110, 118, 118, 118, 118, 119, 119, 123, 124, 124, 125, 127, 128, 130, 137, 149]
 best random edit 149 (18.6%), average 121 (15.1%)
 random edits that match or beat fix-d: 0 of 20; chance of that if the direction did not matter: at most 4.8%
+pushed: Finish the 4-bit and random-edit run
+=== finished Fri Dec 25 10:04:08 AM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts

@@ -1,1 +1,13 @@
 === waiting since Fri Dec 25 01:21:38 AM EST 2026
+=== started Fri Dec 25 10:04:10 AM EST 2026
+=== part 1: loop guard
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  stopped: FileNotFoundError(2, 'No such file or directory')
+
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  stopped: FileNotFoundError(2, 'No such file or directory')
+
