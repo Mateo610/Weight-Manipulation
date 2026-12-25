@@ -4,6 +4,7 @@
   python fourbit.py setup            find or build llama.cpp (once, up to about 15 minutes)
   python fourbit.py make             original-q4 and fix-d-q4
   python fourbit.py make --whole     fix-d-q4w: 4-bit, but with the one edited matrix left at 16 bits
+  python fourbit.py make --eight     original-q8 and fix-d-q8: 8-bit files, about 60% larger
   python fourbit.py verdict          does fix-d keep its gain in 4 bits? The rule is in README.md
 
 Files go to 4bit/ (not in git). hunt.py and bench.py can then test them by name.
@@ -105,13 +106,16 @@ def setup():
     return server
 
 
-def make(whole):
+def make(whole, eight=False):
     server = setup()
     OUT.mkdir(exist_ok=True)
     from huggingface_hub import snapshot_download
     edit = json.loads((HERE / "repair" / "fix-d" / "edit.json").read_text())
     jobs = {"fix-d-q4w": HERE / "repair" / "fix-d"} if whole else {
         "original-q4": Path(snapshot_download(BASE, local_files_only=True)), "fix-d-q4": HERE / "repair" / "fix-d"}
+    if eight:
+        jobs = {"fix-d-q8": HERE / "repair" / "fix-d", "original-q8": Path(snapshot_download(BASE, local_files_only=True))}
+    subprocess.run([server, "--version"])
     for name, folder in jobs.items():
         small, big = OUT / f"{name}.gguf", OUT / f"{folder.name if folder.name == 'fix-d' else 'original'}.bf16.gguf"
         if not small.exists():
@@ -122,9 +126,9 @@ def make(whole):
                 Path(f"{big}.partial").rename(big)
             extra = [f"--tensor-type=blk.{l}.ffn_down=f16" for l in edit["layers"]] if whole else []
             extra = [x for e in extra for x in e.split("=", 1)]
-            run(SOURCE / "build" / "bin" / "llama-quantize", *extra, big, f"{small}.partial", "Q4_K_M")
+            run(SOURCE / "build" / "bin" / "llama-quantize", *extra, big, f"{small}.partial", "Q8_0" if eight else "Q4_K_M")
             Path(f"{small}.partial").rename(small)
-            if name == "original-q4":
+            if name.startswith("original"):
                 big.unlink()                            # 16 GB, not needed again
         register(name, str(folder), str(small), server)
         print(f"made {small.name}: {small.stat().st_size / 1e9:.2f} GB", flush=True)
@@ -133,7 +137,7 @@ def make(whole):
 def register(name, folder, file, server):
     table = HERE / "models-edited.json"
     models = [m for m in (json.loads(table.read_text()) if table.exists() else []) if m["name"] != name]
-    models.append({"name": name, "id": folder, "gguf": file, "server": server, "max_len": 32768,
+    models.append({"name": name, "id": folder, "gguf": file, "server": server, "max_len": 32768, "slots": 4 if name.endswith("q8") else 6,
                    "modes": {"no_think": {"enable_thinking": False}}})
     table.write_text(json.dumps(models, indent=1))
 
@@ -145,6 +149,10 @@ def solved(name, out=Path("benchmarks")):
 
 def verdict():
     big, big_fix, small = solved("gemma4-e4b"), solved("fix-d"), solved("original-q4")
+    if (eight := solved("original-q8")) and len(eight) == len(solved("fix-d-q8")) == len(big):
+        gain = sum(solved("fix-d-q8").values()) - sum(eight.values())
+        print(f"fix-d-q8: {sum(eight.values())} -> {sum(solved('fix-d-q8').values())}, gain {gain}: "
+              f"{'passes' if gain >= KEEP * (sum(big_fix.values()) - sum(big.values())) else 'fails'}. " + bench.versus(eight, solved("fix-d-q8")))
     need = KEEP * (sum(big_fix.values()) - sum(big.values()))
     print(f"full size: {sum(big.values())} -> {sum(big_fix.values())} of {len(big)}; 4-bit must gain at least {need:.0f}")
     share = sum(small.values()) / max(1, len(small))
@@ -169,5 +177,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["setup", "make", "verdict"])
     p.add_argument("--whole", action="store_true", help="leave the edited matrix at 16 bits")
+    p.add_argument("--eight", action="store_true", help="8-bit files")
     a = p.parse_args()
-    {"setup": setup, "make": lambda: make(a.whole), "verdict": verdict}[a.command]()
+    {"setup": setup, "make": lambda: make(a.whole, a.eight), "verdict": verdict}[a.command]()

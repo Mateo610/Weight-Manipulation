@@ -2,6 +2,7 @@
 # Waits for strong.sh, picks up the newest code, then runs extra.sh. If strong.sh stopped early, it is started again first.
 cd "$(dirname "$0")" || exit 1
 mkdir -p logs
+[ -f "$HOME/venv/bin/activate" ] && . "$HOME/venv/bin/activate"
 exec 8> logs/later.lock
 flock -n 8 || { echo "later.sh is already waiting"; exit 1; }
 exec > >(tee -a logs/later.txt 8>&-) 2>&1

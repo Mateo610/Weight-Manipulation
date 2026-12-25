@@ -7,6 +7,12 @@ exec 9> logs/strong.lock
 flock -n 9 || { echo "strong.sh is already running. Watch it with: tail -f logs/strong.txt"; exit 1; }
 exec > >(tee -a logs/strong.txt 9>&-) 2>&1
 echo "=== started $(date)"
+# The right Python, whichever terminal this was started from.
+[ -f "$HOME/venv/bin/activate" ] && . "$HOME/venv/bin/activate"
+if ! command -v vllm > /dev/null || ! python -c "from transformers import Gemma4ForConditionalGeneration" 2> /dev/null; then
+  echo "This Python has no vLLM or cannot open Gemma 4: $(command -v python). Nothing was run. Send this to Claude."
+  exit 1
+fi
 while pgrep -f "bash ./(next|more|qwen).sh" > /dev/null; do echo "waiting for the run before this one to finish"; sleep 60; done
 systemctl --user stop pablo-swap pablo-tts 2>/dev/null
 share() { git add -A && git commit -qm "$1"; git pull -q --rebase origin main && git push -q && echo "pushed: $1"; }

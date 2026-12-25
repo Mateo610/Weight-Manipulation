@@ -942,9 +942,9 @@ def run_cell(model, task, cond, n, seed, workers):
 # --------------------------------------------------------------------- running
 def start_vllm(spec, port, log, extra=()):
     if spec.get("gguf"):
-        # Six conversations at once, each with room for the full length. --swa-full keeps earlier tokens reusable.
-        cmd = [spec["server"], "-m", spec["gguf"], "--host", "127.0.0.1", "--port", str(port), "-ngl", "999", "-np", "6",
-               "-c", str(6 * spec.get("max_len", 16384)), "--swa-full", "--no-context-shift", *spec.get("server_args", [])]
+        # Six conversations at once (fewer for bigger files), each with room for the full length. --swa-full keeps earlier tokens reusable.
+        cmd = [spec["server"], "-m", spec["gguf"], "--host", "127.0.0.1", "--port", str(port), "-ngl", "999", "-np", str(spec.get("slots", 6)),
+               "-c", str(spec.get("slots", 6) * spec.get("max_len", 16384)), "--swa-full", "--no-context-shift", *spec.get("server_args", [])]
         print("  starting:", " ".join(cmd), flush=True)
         return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     cmd = ["vllm", "serve", spec["id"], "--host", "127.0.0.1", "--port", str(port),

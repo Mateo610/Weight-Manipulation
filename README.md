@@ -287,7 +287,25 @@ same size, firing at the same moments, random direction, 800 BFCL tasks each at 
 - `fix-d` passes if it beats all 20. If the direction did not matter, that would happen less than 5% of the time.
 - Every score is reported, including any that beats `fix-d`.
 
-Results: not run yet.
+### Results
+
+**Random edits: passed.** `fix-d` solves 236 of 800. The 20 random edits solve 106 to 149 (13.3% to 18.6%), 121 on
+average, against 128 for the original. None comes close.
+
+**4-bit: failed.** The gain is real but about half the size, and keeping the edited matrix at 16 bits does not help.
+
+| BFCL v4 multi-turn, 800 tasks | Original | `fix-d` | Gain | Hits step limit |
+| --- | ---: | ---: | ---: | ---: |
+| Full size | 128 (16.0%) | 236 (29.5%) | +108 | 19% |
+| 4-bit | 117 (14.6%) | 168 (21.0%) | +51 | 25% |
+| 4-bit, edited matrix at 16 bits | 117 (14.6%) | 170 (21.3%) | +53 | 25% |
+
+In 4-bit, `fix-d` still acts after 97% of errors, but it loops more and gives up even less when it should. On Retry,
+Repeat or Quit it solves 81% (original in 4-bit: 75%), and only 9 of 24 tasks where the item does not exist. By the rule
+above, no 4-bit file is released.
+
+One correction: the files were made with llama.cpp commit `3f463db`, but were run on a llama.cpp that was already on
+the test computer, whose version was not recorded.
 
 ## Three follow-ups
 
@@ -315,7 +333,15 @@ coming back. It is fitted on `fix-d`'s own saved BFCL runs, even-numbered tasks 
 - It passes if, on the 400 odd-numbered tasks, it solves at least 90% of what `fix-d` solves and hits the step
   limit in at most 10%.
 
-Results: not run yet.
+Results: not run yet. The first attempt, on 25 December, stopped at once because it was started with the wrong Python.
+No test ran, so nothing was learned from it and the rules stand.
+
+**8-bit files.** Added after the 4-bit result was known, and before running this. The same two models in 8-bit (Q8_0),
+in the same program, on the same 800 tasks. This shows whether the loss comes from 4-bit or from the program, because
+8-bit changes the weights very little.
+
+- It passes, and an 8-bit file may be released, if the gain is at least 81 tasks, as before.
+- If it fails too, the program may be the cause, and the 4-bit result above is not to be trusted until that is checked.
 
 ## The finding
 
