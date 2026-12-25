@@ -125,6 +125,7 @@ rand-3                15% (118/800)   24% (49/200)     0% (0/200)   24% (47/200)
 rand-4                15% (119/800)   24% (49/200)     0% (1/200)   24% (47/200)   11% (22/200)       25% (128/520)
 rand-5                14% (110/800)   22% (45/200)     0% (1/200)   22% (43/200)   10% (21/200)       28% (137/493)
 rand-6                15% (119/800)   24% (47/200)     0% (1/200)   23% (46/200)   12% (25/200)       24% (113/478)
+rand-7                19% (149/800)   30% (60/200)     0% (1/200)   26% (53/200)   18% (35/200)       44% (285/649)
 
 Side effects
 
@@ -148,6 +149,7 @@ rand-3                           3.9        0% (2/800)                 33% (132/
 rand-4                           3.9        0% (2/800)                 30% (123/406)
 rand-5                           3.8        0% (1/800)                 28% (112/406)
 rand-6                           3.8        0% (0/800)                 30% (120/406)
+rand-7                           4.7        0% (4/800)                 38% (153/406)
 
 Cost per task (seconds only mean something for runs with --workers 1)
 
@@ -162,6 +164,7 @@ original-q4                8.2              574      72.1              68.2
 rand-4                     7.9              500      15.7              13.8
 rand-5                     7.7              508      15.7              14.2
 rand-6                     7.7              486      15.3              13.8
+rand-7                     8.6              483      15.7              14.0
 
 fix-d-q4: why tasks failed: empty_turn_model_response 205, instance_state_mismatch 181, too_many_steps 169, too_long 46, execution_response_mismatch 31
 fix-d-q4 against gemma4-e4b: +5.0 points (95% range +1.9 to +8.1); solved 72 new, lost 32; p = 0.00011 (treats tasks as separate)
@@ -208,3 +211,5 @@ rand-5: why tasks failed: empty_turn_model_response 401, instance_state_mismatch
 rand-5 against gemma4-e4b: -2.2 points (95% range -4.2 to -0.4); solved 11 new, lost 29; p = 0.0064 (treats tasks as separate)
 rand-6: why tasks failed: empty_turn_model_response 407, instance_state_mismatch 196, execution_response_mismatch 46, too_long 32
 rand-6 against gemma4-e4b: -1.1 points (95% range -2.8 to +0.4); solved 8 new, lost 17; p = 0.11 (treats tasks as separate)
+rand-7: why tasks failed: empty_turn_model_response 338, instance_state_mismatch 213, execution_response_mismatch 61, too_long 35, too_many_steps 4
+rand-7 against gemma4-e4b: +2.6 points (95% range +1.0 to +4.4); solved 26 new, lost 5; p = 0.00019 (treats tasks as separate)
