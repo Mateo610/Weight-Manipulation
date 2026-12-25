@@ -233,3 +233,25 @@ rand-5
   bfcl 750/800 done, about 1 min left
   bfcl 800/800 done, about 0 min left
 
+pushed: Add random edit 5
+rand-6 is in place
+
+rand-6
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-work --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/800 done, about 9 min left
+  bfcl 100/800 done, about 8 min left
+  bfcl 150/800 done, about 7 min left
+  bfcl 200/800 done, about 7 min left
+  bfcl 250/800 done, about 8 min left
+  bfcl 300/800 done, about 8 min left
+  bfcl 350/800 done, about 7 min left
+  bfcl 400/800 done, about 7 min left
+  bfcl 450/800 done, about 6 min left
+  bfcl 500/800 done, about 5 min left
+  bfcl 550/800 done, about 4 min left
+  bfcl 600/800 done, about 3 min left
+  bfcl 650/800 done, about 2 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
