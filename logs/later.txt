@@ -115,3 +115,7 @@ gemma4-e4b                       4.2        1% (5/800)                 32% (131/
 fix-d                           10.8     19% (151/800)                 54% (206/380)
 fix-d against gemma4-e4b: +13.5 points (95% range +10.1 to +17.0); solved 116 new, lost 8; p = 1.1e-25 (treats tasks as separate)
 fix-d against gemma4-e4b with the prompt rule: +11.5 points (95% range +8.2 to +15.0); solved 105 new, lost 13; p = 4.8e-19 (treats tasks as separate)
+pushed: Finish the extra tests
+=== finished Fri Dec 25 10:04:47 AM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
+=== done Fri Dec 25 10:04:47 AM EST 2026

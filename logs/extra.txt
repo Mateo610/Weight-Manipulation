@@ -114,3 +114,51 @@ gemma4-e4b                       4.2        1% (5/800)                 32% (131/
 fix-d                           10.8     19% (151/800)                 54% (206/380)
 fix-d against gemma4-e4b: +13.5 points (95% range +10.1 to +17.0); solved 116 new, lost 8; p = 1.1e-25 (treats tasks as separate)
 fix-d against gemma4-e4b with the prompt rule: +11.5 points (95% range +8.2 to +15.0); solved 105 new, lost 13; p = 4.8e-19 (treats tasks as separate)
+pushed: Finish the extra tests
+=== finished Fri Dec 25 10:04:47 AM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
+=== started Fri Dec 25 12:47:55 PM EST 2026
+=== part 1: loop guard
+
+fix-d
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-d --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  rrq  native  99% solved
+  rrq  rule    98% solved
+  rrq  json    70% solved
+  bfcl 50/800 done, about 14 min left
+  bfcl 100/800 done, about 11 min left
+  bfcl 150/800 done, about 10 min left
+  bfcl 200/800 done, about 10 min left
+  bfcl 250/800 done, about 11 min left
+  bfcl 300/800 done, about 10 min left
+  bfcl 350/800 done, about 9 min left
+  bfcl 400/800 done, about 9 min left
+  bfcl 450/800 done, about 8 min left
+  bfcl 500/800 done, about 6 min left
+  bfcl 550/800 done, about 5 min left
+  bfcl 600/800 done, about 4 min left
+  bfcl 650/800 done, about 3 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/800 done, about 9 min left
+  bfcl 100/800 done, about 8 min left
+  bfcl 150/800 done, about 7 min left
+  bfcl 200/800 done, about 7 min left
+  bfcl 250/800 done, about 8 min left
+  bfcl 300/800 done, about 8 min left
+  bfcl 350/800 done, about 7 min left
+  bfcl 400/800 done, about 7 min left
+  bfcl 450/800 done, about 6 min left
+  bfcl 500/800 done, about 5 min left
+  bfcl 550/800 done, about 4 min left
+  bfcl 600/800 done, about 3 min left
+  bfcl 650/800 done, about 2 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+
