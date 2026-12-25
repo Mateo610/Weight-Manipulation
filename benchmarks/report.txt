@@ -123,6 +123,7 @@ rand-1                15% (123/800)   25% (50/200)     0% (0/200)   25% (50/200)
 rand-10               16% (127/800)   28% (57/200)     0% (0/200)   23% (46/200)   12% (24/200)       40% (240/597)
 rand-11               16% (130/800)   26% (51/200)     0% (1/200)   24% (49/200)   14% (29/200)       34% (209/608)
 rand-12               15% (118/800)   24% (48/200)     0% (1/200)   24% (47/200)   11% (22/200)       37% (211/573)
+rand-13               15% (118/800)   25% (50/200)     0% (1/200)   22% (44/200)   12% (23/200)       36% (186/521)
 rand-2                16% (128/800)   26% (53/200)     0% (1/200)   23% (46/200)   14% (28/200)       29% (160/552)
 rand-3                15% (118/800)   24% (49/200)     0% (0/200)   24% (47/200)   11% (22/200)       24% (135/560)
 rand-4                15% (119/800)   24% (49/200)     0% (1/200)   24% (47/200)   11% (22/200)       25% (128/520)
@@ -152,6 +153,7 @@ rand-1                           4.0        0% (0/800)                 34% (137/
 rand-10                          4.2        1% (5/800)                 33% (135/406)
 rand-11                          4.3        1% (5/800)                 34% (137/406)
 rand-12                          4.1        1% (5/800)                 30% (120/405)
+rand-13                          3.9        0% (3/800)                 27% (110/406)
 rand-2                           4.2        0% (4/800)                 32% (131/406)
 rand-3                           3.9        0% (2/800)                 33% (132/406)
 rand-4                           3.9        0% (2/800)                 30% (123/406)
@@ -174,6 +176,7 @@ original-q4                8.2              574      72.1              68.2
 rand-10                    8.2              487      15.5              13.9
 rand-11                    8.2              497      15.8              14.1
 rand-12                    8.0              518      16.1              14.0
+rand-13                    7.9              498      15.6              13.9
 rand-4                     7.9              500      15.7              13.8
 rand-5                     7.7              508      15.7              14.2
 rand-6                     7.7              486      15.3              13.8
@@ -222,6 +225,8 @@ rand-11: why tasks failed: empty_turn_model_response 349, instance_state_mismatc
 rand-11 against gemma4-e4b: +0.2 points (95% range -1.2 to +1.8); solved 13 new, lost 11; p = 0.84 (treats tasks as separate)
 rand-12: why tasks failed: empty_turn_model_response 388, instance_state_mismatch 201, execution_response_mismatch 56, too_long 32, too_many_steps 5
 rand-12 against gemma4-e4b: -1.2 points (95% range -2.8 to +0.2); solved 10 new, lost 20; p = 0.099 (treats tasks as separate)
+rand-13: why tasks failed: empty_turn_model_response 413, instance_state_mismatch 182, execution_response_mismatch 52, too_long 32, too_many_steps 3
+rand-13 against gemma4-e4b: -1.2 points (95% range -3.2 to +0.6); solved 14 new, lost 24; p = 0.14 (treats tasks as separate)
 rand-2: why tasks failed: empty_turn_model_response 368, instance_state_mismatch 209, execution_response_mismatch 58, too_long 33, too_many_steps 4
 rand-2 against gemma4-e4b: +0.0 points (95% range -1.4 to +1.4); solved 11 new, lost 11; p = 1 (treats tasks as separate)
 rand-3: why tasks failed: empty_turn_model_response 374, instance_state_mismatch 206, execution_response_mismatch 67, too_long 33, too_many_steps 2
