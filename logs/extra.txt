@@ -162,3 +162,58 @@ gemma4-e4b
   bfcl 750/800 done, about 1 min left
   bfcl 800/800 done, about 0 min left
 
+pushed: Add loop guard results
+=== part 1b: 8-bit files
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+version: 0.8.0-dev (build 1, commit 060b2fe)
+built with GNU 13.3.0 for Linux x86_64
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/fix-d.bf16.gguf /home/mateo610/Desktop/hunt/4bit/fix-d-q8.gguf.partial Q8_0
+made fix-d-q8.gguf: 8.00 GB
+  $ /home/mateo610/venv/bin/python /home/mateo610/Desktop/hunt/bench/llama.cpp/convert_hf_to_gguf.py /home/mateo610/.cache/huggingface/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c --outtype bf16 --outfile /home/mateo610/Desktop/hunt/4bit/original.bf16.gguf.partial
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/original.bf16.gguf /home/mateo610/Desktop/hunt/4bit/original-q8.gguf.partial Q8_0
+made original-q8.gguf: 8.00 GB
+
+original-q8
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/original-q8.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 4 -c 131072 --swa-full --no-context-shift
+  bfcl 50/800 done, about 37 min left
+  bfcl 100/800 done, about 37 min left
+  bfcl 150/800 done, about 35 min left
+  bfcl 200/800 done, about 37 min left
+  bfcl 250/800 done, about 35 min left
+  bfcl 300/800 done, about 33 min left
+  bfcl 350/800 done, about 31 min left
+  bfcl 400/800 done, about 29 min left
+  bfcl 450/800 done, about 24 min left
+  bfcl 500/800 done, about 21 min left
+  bfcl 550/800 done, about 18 min left
+  bfcl 600/800 done, about 15 min left
+  bfcl 650/800 done, about 11 min left
+  bfcl 700/800 done, about 7 min left
+  bfcl 750/800 done, about 4 min left
+  bfcl 800/800 done, about 0 min left
+
+
+fix-d-q8
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/fix-d-q8.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 4 -c 131072 --swa-full --no-context-shift
+  bfcl 50/800 done, about 93 min left
+  bfcl 100/800 done, about 81 min left
+  bfcl 150/800 done, about 65 min left
+  bfcl 200/800 done, about 66 min left
+  bfcl 250/800 done, about 62 min left
+  bfcl 300/800 done, about 59 min left
+  bfcl 350/800 done, about 53 min left
+  bfcl 400/800 done, about 49 min left
+  bfcl 450/800 done, about 43 min left
+  bfcl 500/800 done, about 37 min left
+  bfcl 550/800 done, about 30 min left
+  bfcl 600/800 done, about 24 min left
+  bfcl 650/800 done, about 19 min left
+  bfcl 700/800 done, about 13 min left
+  bfcl 750/800 done, about 6 min left
+  bfcl 800/800 done, about 0 min left
+
+fix-d-q8: 123 -> 230, gain 107: passes. +13.4 points (95% range +10.0 to +17.0); solved 116 new, lost 9; p = 7.8e-25 (treats tasks as separate)
+full size: 128 -> 236 of 800; 4-bit must gain at least 81
+fix-d-q4: 117 -> 168, gain 51: fails. +6.4 points (95% range +3.5 to +9.2); solved 74 new, lost 23; p = 2e-07 (treats tasks as separate)
+fix-d-q4w: 117 -> 170, gain 53: fails. +6.6 points (95% range +3.8 to +9.5); solved 77 new, lost 24; p = 1.2e-07 (treats tasks as separate)
+none
