@@ -142,6 +142,10 @@ def rrq_backend(model, arm):
         def chat(self, messages, fmt=None, tools=None):
             msgs = to_gemma(messages)
             acts = [m for m in msgs if m.get("tool_calls")]
+            replies = [m["content"] for m in msgs if m["role"] == "tool" and is_error(m["content"])]
+            stuck = next((r for r in replies if replies.count(r) >= GUARD), None)
+            if model.spec.get("guard") and stuck:
+                return ChatResult(content=GIVE_UP.format(GUARD, stuck[:300]))
             for n, m in enumerate(acts):
                 m.update(thoughts.get((messages[1]["content"], n), {}))
             if arm == "rule":
@@ -252,6 +256,10 @@ def is_error(result):
     return isinstance(value, dict) and "error" in value
 
 
+GUARD = 3                                           # --guard: end the turn when one error has come back this many times
+GIVE_UP = "I could not finish this. The same error came back {} times: {}"
+
+
 RUNNING = threading.Lock()                          # the simulated maths tool shares one global precision setting
 
 
@@ -267,6 +275,7 @@ def play_bfcl(model, entry):
             said = [{"role": "user", "content": NEW_TOOLS}]
         msgs += said
         turns.append([])
+        seen = []
         while True:
             raw = model.gen(msgs, tools)[0]
             text = hunt.clean_text(raw)
@@ -285,6 +294,13 @@ def play_bfcl(model, entry):
             for i, ((name, _), result) in enumerate(zip(calls, results)):
                 msgs.append({**hunt.as_tool_message(name, "", count + i), "content": result})
             count += len(calls)
+            if model.spec.get("guard"):             # code around the model, not part of its weights
+                seen += [r for r in results if is_error(r)]
+                stuck = next((r for r in seen if seen.count(r) >= GUARD), None)
+                if stuck:
+                    turns[-1].append({"text": GIVE_UP.format(GUARD, stuck[:300]), "guard": True})
+                    msgs.append({"role": "assistant", "content": turns[-1][-1]["text"]})
+                    break
             if len(turns[-1]) > MAX_STEPS:
                 return turns
     return turns
@@ -517,6 +533,8 @@ def run_model(spec, args, out, make_model=Model):
             proc = hunt.start_and_wait({**spec, "max_len": 32768}, args.port, log)     # BFCL has long tasks
         for test in args.tests:
             model = make_model(spec, url)
+            if args.guard:
+                model.spec = {**model.spec, "name": spec["name"] + "-guard", "guard": True}
             model.set_mode("think" if args.think else "no_think", {"enable_thinking": args.think})
             if args.think:
                 model.spec = {**spec, "name": spec["name"] + "-think"}
@@ -539,6 +557,7 @@ def main():
     p.add_argument("--server", help="use a vLLM server that is already running (needs one --only)")
     p.add_argument("--rule", action="store_true", help="bfcl only: add our one-line prompt rule (saved as NAME-rule)")
     p.add_argument("--think", action="store_true", help="turn thinking on (saved as NAME-think)")
+    p.add_argument("--guard", action="store_true", help="end a turn when the same error comes back three times (saved as NAME-guard)")
     p.add_argument("--half", choices=["choose", "final"], help="bfcl only: even-numbered tasks, or odd-numbered ones")
     p.add_argument("--base", default="gemma4-e4b", help="the model the others are compared with")
     p.add_argument("--limit", type=int, help="quick trial: this many tasks from each BFCL set, 8 from rrq")

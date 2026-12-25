@@ -493,6 +493,42 @@ def save(study, layers, gain, write, src, dst):
     print("saved", dst, changed)
 
 
+def save_weights(src, dst, new, info):
+    """Copy a model folder with some matrices replaced. new: {(layer, "mlp.down_proj"): matrix}"""
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    tmp, left = dst.with_name(dst.name + ".partial"), dict(new)
+    if shutil.disk_usage(dst.parent).free < 1.1 * sum(f.stat().st_size for f in Path(src).iterdir() if f.is_file()):
+        sys.exit("not enough disk space for another copy of the model")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for f in sorted(Path(src).iterdir()):
+        if f.is_dir():
+            continue
+        if f.suffix != ".safetensors":
+            shutil.copy(f, tmp / f.name)
+            continue
+        with safe_open(f, "pt") as s:
+            data, meta = {k: s.get_tensor(k) for k in s.keys()}, s.metadata()
+        for k in data:
+            m = re.search(r"(?:^|\.)layers\.(\d+)\.(.+)\.weight$", k)
+            if m and not re.search(r"vision|visual|audio|mtp", k) and (int(m[1]), m[2]) in left:
+                w = left.pop((int(m[1]), m[2]))
+                assert w.shape == data[k].shape
+                data[k] = w.to(data[k].dtype).contiguous()
+        save_file(data, tmp / f.name, metadata=meta)
+    if left:
+        sys.exit(f"these matrices are not in the files, so nothing was saved: {list(left)[:5]}")
+    (tmp / "edit.json").write_text(json.dumps(info, indent=1))
+    tmp.rename(dst)
+    table = Path("models-edited.json")
+    models = [m for m in (json.loads(table.read_text()) if table.exists() else []) if m["name"] != dst.name]
+    models.append({"name": dst.name, "id": str(dst.resolve()), "vllm_args": ["--language-model-only"],
+                   "modes": {"no_think": {"enable_thinking": False}, "think": {"enable_thinking": True}}})
+    table.write_text(json.dumps(models, indent=1))
+    print("saved", dst, flush=True)
+
+
 def quality(m, recipe):
     """How good an edit looks on practice prompts: its weakest group first, then its smallest safety margin."""
     groups = [k for k in RECIPES[recipe] if k != "ask"]

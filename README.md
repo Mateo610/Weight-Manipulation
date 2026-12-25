@@ -289,6 +289,34 @@ same size, firing at the same moments, random direction, 800 BFCL tasks each at 
 
 Results: not run yet.
 
+## Three follow-ups
+
+Rules written before any of them was run (25 December 2026). Commands: `extra.sh`. None of them changes `fix-d`.
+
+**A loop guard.** A few lines of code around the model end the turn once the same error has come back three
+times. Replaying the saved `fix-d` runs suggested that this loses none of its 236 solved tasks, and the number
+three was chosen from those same runs, so this is a live check and not an independent test.
+
+- It passes if `fix-d` with the guard solves at least 224 of 800 BFCL tasks (95% of 236) and hits the step
+  limit in at most 10%. The original with the guard is run too, to see whether the guard helps by itself.
+
+**Ordinary fine-tuning.** The usual fix for a bug like this is a small fine-tune (LoRA). Two are trained with
+ordinary settings that are not adjusted afterwards. `tune-1` learns from the same practice scenes as `fix-d`.
+`tune-2` also gets the scenes about trying something else and knowing when to quit.
+
+- There is no pass or fail. Both are reported on the benchmarks, the hidden scenes, maths and instruction
+  following, whichever way they come out. A better-tuned fine-tune might do better than these.
+
+**A second edit.** `fix-2` adds one more matrix on top of `fix-d`, meant to fire only once the same error keeps
+coming back. It is fitted on `fix-d`'s own saved BFCL runs, even-numbered tasks only.
+
+- A setting is saved only if, on tasks it was not fitted on, it stops at least 50% of loops and keeps at least
+  97% of useful calls. Twelve settings are tried.
+- It passes if, on the 400 odd-numbered tasks, it solves at least 90% of what `fix-d` solves and hits the step
+  limit in at most 10%.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -334,12 +362,14 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
 | `fourbit.py` | Makes the 4-bit files and applies the rule above |
 | `randoms.py` | Makes the extra random edits and ranks `fix-d` among them |
+| `tune.py` | Fine-tunes the model the ordinary way, for comparison |
+| `second.py` | Fits the second edit on real transcripts |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
 

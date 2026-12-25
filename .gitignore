@@ -15,3 +15,4 @@ bench/
 benchmarks_trial/
 4bit/
 *.lock
+repair/second-states.json
