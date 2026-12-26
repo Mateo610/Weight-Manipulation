@@ -4,6 +4,8 @@
   python second.py states        rebuild the moments to learn from (no GPU)
   python second.py fit           try each setting and save the best as fix-2, if one is good enough
   python second.py gentler       a second round: weaker settings, checked on more moments
+  python second.py random 1      the same second edit with its push in a random direction, saved as rand2-1 (no GPU)
+  python second.py compare       fix-2 next to the random second edits
   python second.py verdict       did it work? The rule is in README.md
 
 Earlier attempts were fitted on our own scenes and then held back on real tasks. This one is fitted on fix-d's own
@@ -151,6 +153,51 @@ def gentler():
     fit(layers=(23, 25, 27), gains=(.5, 1.0, 1.5, 2.0), sizes={"fit": (99, 113, 120, 80), "check": (71, 117, 100, 0)})
 
 
+def one_matrix(folder, name):
+    from safetensors import safe_open
+    for f in sorted(Path(folder).glob("*.safetensors")):
+        with safe_open(f, "pt") as s:
+            for k in s.keys():
+                if k.endswith(name) and not any(x in k for x in ("vision", "visual", "audio", "mtp")):
+                    return s.get_tensor(k).float()
+    sys.exit(f"{name} is not in {folder}")
+
+
+def randomised(seed, base=Path("repair/fix-d"), made=Path("repair") / NAME):
+    """fix-2's second matrix change is one push (down the columns) times one trigger (along the rows). Keep the trigger and
+    the size, and swap the push for a random one, made the same way as the random edits in repair.py."""
+    dst = Path("repair") / f"rand2-{seed}"
+    if dst.exists():
+        return print(f"{dst} already exists")
+    layer = json.loads((made / "edit.json").read_text())["layer"]
+    here = f"layers.{layer}.mlp.down_proj.weight"
+    old = one_matrix(base, here)
+    change = one_matrix(made, here) - old
+    trigger = torch.randn(change.shape[1], generator=torch.Generator().manual_seed(0))
+    for _ in range(50):
+        trigger = change.T @ (change @ trigger)
+        trigger /= trigger.norm()
+    push = change @ trigger
+    print(f"one push and one trigger explain {100 * (push.norm() / change.norm()).item() ** 2:.1f}% of the change", flush=True)
+    new = torch.randn(len(push), generator=torch.Generator().manual_seed(seed * 1000 + layer))
+    w = one_matrix(base, f"layers.{layer}.post_feedforward_layernorm.weight")
+    new = new / w.abs().clamp(min=.25) * w.sign()
+    new = new / new.norm() * push.norm()
+    print(f"overlap with the real push: {torch.nn.functional.cosine_similarity(new, push, 0).item():+.3f}")
+    repair.save_weights(base, dst, {(layer, "mlp.down_proj"): old + torch.outer(new, trigger)}, {"base": "fix-d", "write": "random", "seed": seed, "layer": layer})
+
+
+def compare():
+    for name in ("gemma4-e4b", "fix-d", NAME, *[f"rand2-{i}" for i in range(1, 6)]):
+        path = Path(f"benchmarks/bfcl__{name}.jsonl")
+        if path.exists():
+            rows = {r["id"]: r for r in bench.lines(path)}
+            odd = [r for i, r in rows.items() if bench.in_half(i, "final")]
+            stuck = lambda x: 100 * sum(any(len(t) > bench.MAX_STEPS for t in r["turns"]) for r in x) / len(x)
+            print(f"{name:12} all {sum(r['ok'] for r in rows.values())}/{len(rows)}, odd-numbered {sum(r['ok'] for r in odd)}/{len(odd)}, "
+                  f"step limit {stuck(rows.values()):.1f}%")
+
+
 def verdict():
     half = lambda name: {r["id"]: r for r in bench.lines(Path(f"benchmarks/bfcl__{name}.jsonl")) if bench.in_half(r["id"], "final")}
     old, new = half("fix-d"), half(NAME)
@@ -163,7 +210,9 @@ def verdict():
 
 
 if __name__ == "__main__":
-    commands = {"states": states, "fit": fit, "gentler": gentler, "verdict": verdict}
+    if len(sys.argv) == 3 and sys.argv[1] == "random":
+        sys.exit(randomised(int(sys.argv[2])))
+    commands = {"compare": compare, "states": states, "fit": fit, "gentler": gentler, "verdict": verdict}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]]()

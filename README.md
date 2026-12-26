@@ -391,6 +391,41 @@ least 97% of useful calls. The final rule is unchanged too: on the 400 odd-numbe
 **6-bit and 5-bit files.** Same test and same rule as before: a size passes if the gain is at least 81 tasks. The smallest
 size that passes may be released.
 
+### Results
+
+**Second edit: passed.** The setting chosen was layer 23, gain 1.5. It stopped 80% of loops and kept 98% of useful calls.
+`fix-2` is `fix-d` plus this second matrix. It was fitted on even-numbered BFCL tasks, so the fair score is the
+odd-numbered half.
+
+| BFCL v4 multi-turn | 400 odd-numbered tasks | All 800 | Calls per task | Hits step limit |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 63 (15.8%) | 128 (16.0%) | 4.2 | 1% |
+| `fix-d` | 116 (29.0%) | 236 (29.5%) | 10.8 | 19% |
+| **`fix-2`** | **130 (32.5%)** | **257 (32.1%)** | 8.0 | **1%** |
+| `fix-2` + loop guard | 134 (33.5%) | 260 (32.5%) | 7.8 | 0% |
+| Original with thinking on | 132 (33.0%) | 260 (32.5%) | 5.8 | 2% |
+
+- Against the original on the odd half: +16.8 points (range +11.5 to +22.5), 69 tasks gained and 2 lost.
+- Against `fix-d` on the odd half: +3.5 points (range +0.8 to +6.2).
+- It solves about as many tasks as the original with thinking on (-0.5 points, range -8.2 to +7.2).
+- Hidden scenes: fixes 65% (`fix-d` 67%), another step first 78% (76%), stops 100% (98%), knows when to quit 56% (8%;
+  original 99%). So quitting is much better but not solved.
+- Retry, Repeat or Quit: 94 of 96. Maths 92.8% (original 93.3%), instruction following 85.0% (86.5%).
+- This is the second round, and 24 settings were tried in all.
+
+**6-bit: passed.** The original solves 127 and `fix-d` 223, a gain of 96 tasks where 81 were needed. The file is 6.2 GB.
+
+**5-bit:** still running.
+
+## Checking the second edit
+
+Rules written before running these (26 December 2026). Commands: `last.sh`.
+
+- **Smaller files.** `fix-2` in 8-bit, 6-bit and 4-bit, against the original at the same size on all 800 BFCL tasks. A size
+  passes if it keeps three quarters of the full-size gain of 129 tasks, which is at least 97.
+- **Random second edits.** Five edits on top of `fix-d` with the same matrix, size and trigger as `fix-2`'s second edit,
+  but a random push. It passes if `fix-2` solves more odd-numbered tasks than all five.
+
 Results: not run yet.
 
 ## A third benchmark: ToolMaze
@@ -458,7 +493,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |

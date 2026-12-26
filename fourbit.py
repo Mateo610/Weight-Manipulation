@@ -6,6 +6,7 @@
   python fourbit.py make --whole     fix-d-q4w: 4-bit, but with the one edited matrix left at 16 bits
   python fourbit.py make --eight     original-q8 and fix-d-q8: 8-bit files, about 60% larger
   python fourbit.py make --size q6   the same at 6 bits (q5 for 5 bits)
+  python fourbit.py make --size q8 --of fix-2      the same for another edit (only the edited file)
   python fourbit.py verdict          does fix-d keep its gain in 4 bits? The rule is in README.md
 
 Files go to 4bit/ (not in git). hunt.py and bench.py can then test them by name.
@@ -108,7 +109,7 @@ def setup():
     return server
 
 
-def make(whole, size="q4"):
+def make(whole, size="q4", of="fix-d"):
     server = setup()
     OUT.mkdir(exist_ok=True)
     from huggingface_hub import snapshot_download
@@ -117,9 +118,11 @@ def make(whole, size="q4"):
         "original-q4": Path(snapshot_download(BASE, local_files_only=True)), "fix-d-q4": HERE / "repair" / "fix-d"}
     if size != "q4":
         jobs = {f"fix-d-{size}": HERE / "repair" / "fix-d", f"original-{size}": Path(snapshot_download(BASE, local_files_only=True))}
+    if of != "fix-d":
+        jobs = {f"{of}-{size}": HERE / "repair" / of}
     subprocess.run([server, "--version"])
     for name, folder in jobs.items():
-        small, big = OUT / f"{name}.gguf", OUT / f"{folder.name if folder.name == 'fix-d' else 'original'}.bf16.gguf"
+        small, big = OUT / f"{name}.gguf", OUT / f"{'original' if name.startswith('original') else folder.name}.bf16.gguf"
         if not small.exists():
             if shutil.disk_usage(OUT).free < 25e9:
                 sys.exit("less than 25 GB of disk space is free; clear some and try again")
@@ -157,6 +160,13 @@ def verdict():
             gain = sum(fix.values()) - sum(plain.values())
             print(f"fix-d-{size}: {sum(plain.values())} -> {sum(fix.values())}, gain {gain}: "
                   f"{'passes' if gain >= KEEP * (sum(big_fix.values()) - sum(big.values())) else 'fails'}. " + bench.versus(plain, fix))
+    second = solved("fix-2")
+    for size in ("q8", "q6", "q5", "q4"):
+        plain, fix = solved(f"original-{size}"), solved(f"fix-2-{size}")
+        if len(plain) == len(fix) == len(big) == len(second):
+            gain, want = sum(fix.values()) - sum(plain.values()), KEEP * (sum(second.values()) - sum(big.values()))
+            print(f"fix-2-{size}: {sum(plain.values())} -> {sum(fix.values())}, gain {gain} (needs {want:.0f}): "
+                  f"{'passes' if gain >= want else 'fails'}. " + bench.versus(plain, fix))
     need = KEEP * (sum(big_fix.values()) - sum(big.values()))
     print(f"full size: {sum(big.values())} -> {sum(big_fix.values())} of {len(big)}; 4-bit must gain at least {need:.0f}")
     share = sum(small.values()) / max(1, len(small))
@@ -183,5 +193,6 @@ if __name__ == "__main__":
     p.add_argument("--whole", action="store_true", help="leave the edited matrix at 16 bits")
     p.add_argument("--eight", action="store_true", help="8-bit files")
     p.add_argument("--size", choices=list(KINDS), default="q4")
+    p.add_argument("--of", default="fix-d", help="which edited model, by its name in repair/")
     a = p.parse_args()
-    {"setup": setup, "make": lambda: make(a.whole, "q8" if a.eight else a.size), "verdict": verdict}[a.command]()
+    {"setup": setup, "make": lambda: make(a.whole, "q8" if a.eight else a.size, a.of), "verdict": verdict}[a.command]()
