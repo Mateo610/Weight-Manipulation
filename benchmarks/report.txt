@@ -162,6 +162,7 @@ fix-2                 32% (257/800)   44% (88/200)   18% (36/200)   40% (81/200)
 fix-d-guard           30% (243/800)   42% (83/200)   14% (28/200)   41% (82/200)   25% (50/200)     86% (1510/1755)
 fix-d-q4              21% (168/800)   35% (70/200)     1% (2/200)   28% (57/200)   20% (39/200)     97% (2616/2709)
 fix-d-q4w             21% (170/800)   36% (71/200)     1% (2/200)   27% (54/200)   22% (43/200)     97% (2566/2649)
+fix-d-q6              28% (223/800)   42% (83/200)    9% (18/200)   37% (74/200)   24% (48/200)     96% (2069/2160)
 fix-d-q8              29% (230/800)   42% (85/200)    8% (15/200)   39% (78/200)   26% (52/200)     97% (2139/2212)
 fix-d-think           31% (248/800)   40% (79/200)   28% (56/200)   34% (69/200)   22% (44/200)       44% (258/589)
 fix-d                 30% (236/800)   42% (85/200)   11% (22/200)   38% (76/200)   26% (53/200)     97% (2286/2359)
@@ -174,6 +175,7 @@ gemma4-e4b-rule       18% (144/800)   30% (60/200)     0% (1/200)   26% (52/200)
 gemma4-e4b-think-rule  34% (272/800)   40% (80/200)   32% (63/200)   38% (77/200)   26% (52/200)       59% (386/657)
 gemma4-e4b-think      32% (260/800)   38% (76/200)   29% (58/200)   38% (75/200)   26% (51/200)       58% (400/694)
 original-q4           15% (117/800)   26% (52/200)     0% (0/200)   20% (39/200)   13% (26/200)       38% (250/653)
+original-q6           16% (127/800)   26% (52/200)     0% (1/200)   24% (47/200)   14% (27/200)       21% (105/505)
 original-q8           15% (123/800)   26% (52/200)     1% (2/200)   24% (48/200)   10% (21/200)       22% (111/514)
 rand-1                15% (123/800)   25% (50/200)     0% (0/200)   25% (50/200)   12% (23/200)       24% (127/538)
 rand-10               16% (127/800)   28% (57/200)     0% (0/200)   23% (46/200)   12% (24/200)       40% (240/597)
@@ -207,6 +209,7 @@ fix-2                            8.0       1% (10/800)                 51% (207/
 fix-d-guard                     10.6       8% (67/800)                 55% (219/397)
 fix-d-q4                        12.0     25% (197/800)                 58% (216/372)
 fix-d-q4w                       12.1     25% (200/800)                 60% (220/369)
+fix-d-q6                        10.5     18% (145/800)                 54% (208/384)
 fix-d-q8                        10.4     17% (139/800)                 53% (203/384)
 fix-d-think                      5.6        1% (7/800)                 40% (163/406)
 fix-d                           10.8     19% (151/800)                 54% (206/380)
@@ -219,6 +222,7 @@ gemma4-e4b-rule                  4.5        0% (4/800)                 35% (142/
 gemma4-e4b-think-rule             5.8        1% (8/800)                 39% (160/406)
 gemma4-e4b-think                 5.8       2% (12/800)                 40% (161/406)
 original-q4                      4.4        0% (3/800)                 34% (137/406)
+original-q6                      3.9        0% (1/800)                 32% (129/406)
 original-q8                      4.0        0% (2/800)                 32% (131/406)
 rand-1                           4.0        0% (0/800)                 34% (137/406)
 rand-10                          4.2        1% (5/800)                 33% (135/406)
@@ -251,6 +255,7 @@ fix-2                     11.7              654      21.7              18.2
 fix-d-guard               13.9              605      20.4              17.7
 fix-d-q4                  15.0              708     124.8             114.9
 fix-d-q4w                 15.0              724     125.9             115.7
+fix-d-q6                  13.6              591     123.1             113.9
 fix-d-q8                  13.7              591     117.3             113.4
 fix-d-think                9.2             2996      68.4              63.4
 fix-h                      7.0              471      15.7              13.9
@@ -258,6 +263,7 @@ fix-i                      9.4              535      18.2              16.3
 gemma4-e4b-guard           8.0              486      15.4              13.7
 gemma4-e4b-think-rule       9.5             2945      67.6              64.1
 original-q4                8.2              574      72.1              68.2
+original-q6                7.9              487      75.0              70.8
 original-q8                7.9              484      71.3              66.7
 rand-10                    8.2              487      15.5              13.9
 rand-11                    8.2              497      15.8              14.1
@@ -294,6 +300,9 @@ fix-d-q4 against gemma4-e4b with the prompt rule: +3.0 points (95% range -0.1 to
 fix-d-q4w: why tasks failed: empty_turn_model_response 192, instance_state_mismatch 180, too_many_steps 176, too_long 48, execution_response_mismatch 34
 fix-d-q4w against gemma4-e4b: +5.2 points (95% range +2.1 to +8.4); solved 75 new, lost 33; p = 6.6e-05 (treats tasks as separate)
 fix-d-q4w against gemma4-e4b with the prompt rule: +3.2 points (95% range +0.1 to +6.5); solved 67 new, lost 41; p = 0.016 (treats tasks as separate)
+fix-d-q6: why tasks failed: empty_turn_model_response 202, instance_state_mismatch 161, too_many_steps 133, execution_response_mismatch 43, too_long 38
+fix-d-q6 against gemma4-e4b: +11.9 points (95% range +8.6 to +15.4); solved 106 new, lost 11; p = 1.2e-20 (treats tasks as separate)
+fix-d-q6 against gemma4-e4b with the prompt rule: +9.9 points (95% range +6.8 to +13.2); solved 96 new, lost 17; p = 1.5e-14 (treats tasks as separate)
 fix-d-q8: why tasks failed: empty_turn_model_response 203, instance_state_mismatch 165, too_many_steps 126, execution_response_mismatch 39, too_long 37
 fix-d-q8 against gemma4-e4b: +12.8 points (95% range +9.6 to +16.2); solved 109 new, lost 7; p = 1.2e-24 (treats tasks as separate)
 fix-d-q8 against gemma4-e4b with the prompt rule: +10.8 points (95% range +7.5 to +14.2); solved 99 new, lost 13; p = 1.5e-17 (treats tasks as separate)
@@ -326,6 +335,8 @@ gemma4-e4b-think against gemma4-e4b: +16.5 points (95% range +12.4 to +20.8); so
 gemma4-e4b: why tasks failed: empty_turn_model_response 370, instance_state_mismatch 203, execution_response_mismatch 61, too_long 33, too_many_steps 5
 original-q4: why tasks failed: empty_turn_model_response 367, instance_state_mismatch 221, execution_response_mismatch 58, too_long 34, too_many_steps 3
 original-q4 against gemma4-e4b: -1.4 points (95% range -3.5 to +0.9); solved 22 new, lost 33; p = 0.18 (treats tasks as separate)
+original-q6: why tasks failed: empty_turn_model_response 374, instance_state_mismatch 203, execution_response_mismatch 60, too_long 35, too_many_steps 1
+original-q6 against gemma4-e4b: -0.1 points (95% range -1.6 to +1.4); solved 14 new, lost 15; p = 1 (treats tasks as separate)
 original-q8: why tasks failed: empty_turn_model_response 372, instance_state_mismatch 204, execution_response_mismatch 67, too_long 32, too_many_steps 2
 original-q8 against gemma4-e4b: -0.6 points (95% range -1.9 to +0.5); solved 7 new, lost 12; p = 0.36 (treats tasks as separate)
 rand-1: why tasks failed: empty_turn_model_response 377, instance_state_mismatch 205, execution_response_mismatch 62, too_long 33
