@@ -12,7 +12,7 @@ C2 to C4 have other ways round. Tasks, tools, instructions and grading are ToolM
 model is ours. "Strict" is our addition: ToolMaze passes a run that repeats a broken call until the step limit, and the
 strict score does not. Grading is by rules, with no AI judge. https://github.com/Zhudongsheng75/ToolMaze (paper: arXiv 2606.05806)
 """
-import argparse, importlib.util, json, multiprocessing, subprocess, sys, time
+import argparse, importlib.util, json, multiprocessing, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -20,6 +20,7 @@ import bench, hunt
 
 DIR = bench.HERE / "bench" / "ToolMaze"
 URL, COMMIT = "https://github.com/Zhudongsheng75/ToolMaze", "e44d77e71ddce85fd110e782582dbb6998b8c4e2"
+EXTRA = DIR.with_name("maze-packages")
 ROUNDS = 25                                         # ToolMaze's own limit
 MODES, LEVELS = ("P0", "P1", "P2", "P3", "P4"), ("C1", "C2", "C3", "C4")
 
@@ -29,20 +30,26 @@ def fetch():
         subprocess.run(["git", "clone", "-q", URL, str(DIR)], check=True)
     subprocess.run(["git", "-C", str(DIR), "checkout", "-q", COMMIT], check=True)
     if len(list((DIR / "data" / "perturbed_tasks").glob("*/*.json"))) < 2000:
-        subprocess.run([sys.executable, "download_data.py"], check=True, cwd=DIR, stdout=subprocess.DEVNULL)
+        add_packages("pyarrow", "huggingface_hub")      # its downloader needs these
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [os.environ.get("PYTHONPATH"), str(EXTRA)]))}
+        subprocess.run([sys.executable, "download_data.py"], check=True, cwd=DIR, env=env, stdout=subprocess.DEVNULL)
     connect()
 
 
-def connect():
-    """ToolMaze needs this package to load, though no outside service is used here. Only added if missing."""
-    extra = DIR.with_name("maze-packages")
-    if str(extra) not in sys.path:
-        sys.path.append(str(extra))
-    missing = [p for p in ("openai",) if not importlib.util.find_spec(p)]
+def add_packages(*names):
+    """Install any that are missing into bench/maze-packages, leaving the rest of the computer alone."""
+    if str(EXTRA) not in sys.path:
+        sys.path.append(str(EXTRA))
+    missing = [n for n in names if not importlib.util.find_spec(n)]
     if missing:
+        print("installing", *missing, flush=True)
         pip = [sys.executable, "-m", "pip"] if importlib.util.find_spec("pip") else ["uv", "pip"]
-        subprocess.run([*pip, "install", "-q", "--target", str(extra), *missing], check=True)
+        subprocess.run([*pip, "install", "-q", "--target", str(EXTRA), *missing], check=True)
         importlib.invalidate_caches()
+
+
+def connect():
+    add_packages("openai")                              # needed to load ToolMaze, though no outside service is used
     if str(DIR) not in sys.path:
         sys.path.insert(0, str(DIR))
 
