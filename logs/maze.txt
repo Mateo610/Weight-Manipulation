@@ -125,3 +125,17 @@ fix-2
   maze 1600/2000 done, about 4 min left
   maze 1800/2000 done, about 2 min left
   maze 2000/2000 done, about 0 min left
+pushed: Add ToolMaze: --only fix-2
+
+gemma4-e4b-think
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  maze 200/2000 done, about 62 min left
+  maze 400/2000 done, about 53 min left
+  maze 600/2000 done, about 47 min left
+  maze 800/2000 done, about 42 min left
+  maze 1000/2000 done, about 35 min left
+  maze 1200/2000 done, about 29 min left
+  maze 1400/2000 done, about 22 min left
+  maze 1600/2000 done, about 16 min left
+  maze 1800/2000 done, about 9 min left
+  maze 2000/2000 done, about 0 min left
