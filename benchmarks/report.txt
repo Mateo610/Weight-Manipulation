@@ -205,6 +205,7 @@ rand-9                14% (109/800)   22% (45/200)     0% (1/200)   22% (43/200)
 rand2-1               29% (229/800)   42% (84/200)   12% (23/200)   37% (74/200)   24% (48/200)     96% (2025/2102)
 rand2-2               33% (261/800)   43% (86/200)   20% (40/200)   40% (81/200)   27% (54/200)     90% (1498/1668)
 rand2-3               29% (230/800)   40% (81/200)   10% (19/200)   40% (80/200)   25% (50/200)     97% (2213/2280)
+rand2-4               29% (231/800)   42% (83/200)    9% (18/200)   40% (79/200)   26% (51/200)     98% (2315/2368)
 tune-1                22% (179/800)   38% (75/200)     2% (3/200)   31% (62/200)   20% (39/200)       73% (674/925)
 tune-2                  9% (71/800)   14% (28/200)     0% (1/200)   12% (24/200)    9% (18/200)     67% (1209/1807)
 
@@ -260,6 +261,7 @@ rand-9                           3.8        0% (2/800)                 30% (123/
 rand2-1                         10.3     17% (136/800)                 55% (210/381)
 rand2-2                          9.1       5% (42/800)                 52% (210/401)
 rand2-3                         10.9     19% (155/800)                 54% (209/384)
+rand2-4                         11.3     24% (190/800)                 56% (208/372)
 tune-1                           5.7       1% (11/800)                 39% (159/404)
 tune-2                           5.6       2% (14/800)                 33% (133/405)
 
@@ -306,6 +308,7 @@ rand-9                     7.7              499      15.5              13.8
 rand2-1                   13.6              588      19.8              17.7
 rand2-2                   12.7              634      20.5              17.8
 rand2-3                   14.1              582      19.8              17.5
+rand2-4                   14.3              582      19.6              17.5
 tune-1                     9.7              533      17.1              15.1
 tune-2                     9.7              550      16.7              14.4
 
@@ -423,6 +426,8 @@ rand2-2: why tasks failed: empty_turn_model_response 208, instance_state_mismatc
 rand2-2 against gemma4-e4b: +16.6 points (95% range +13.0 to +20.6); solved 138 new, lost 5; p = 8.6e-35 (treats tasks as separate)
 rand2-3: why tasks failed: empty_turn_model_response 182, instance_state_mismatch 158, too_many_steps 148, execution_response_mismatch 44, too_long 38
 rand2-3 against gemma4-e4b: +12.8 points (95% range +9.4 to +16.4); solved 113 new, lost 11; p = 1.8e-22 (treats tasks as separate)
+rand2-4: why tasks failed: too_many_steps 182, empty_turn_model_response 167, instance_state_mismatch 146, too_long 38, execution_response_mismatch 36
+rand2-4 against gemma4-e4b: +12.9 points (95% range +9.4 to +16.5); solved 113 new, lost 10; p = 3.1e-23 (treats tasks as separate)
 tune-1: why tasks failed: empty_turn_model_response 331, instance_state_mismatch 183, execution_response_mismatch 57, too_long 39, too_many_steps 11
 tune-1 against gemma4-e4b: +6.4 points (95% range +3.8 to +9.2); solved 64 new, lost 13; p = 3e-09 (treats tasks as separate)
 tune-2: why tasks failed: empty_turn_model_response 345, instance_state_mismatch 187, execution_response_mismatch 156, too_long 31, too_many_steps 10
