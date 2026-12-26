@@ -28,8 +28,8 @@ def parse(code):
     return call.func.id, {k.arg: ast.literal_eval(k.value) for k in call.keywords}
 
 
-def moments(entry, row):
-    """Every point in a saved run where the model had to choose: [(messages, tools, next, same)].
+def moments(entry, row, tag="second"):
+    """Every point in a saved run where the model had to choose: [(messages, tools, next, same, turn)].
     next: what fix-d did, "call" or "text". same: how often the most repeated error has come up in this turn."""
     from bfcl_eval.eval_checker.multi_turn_eval.multi_turn_utils import execute_multi_turn_func_call
     msgs, tools, out, count = [], list(entry["tools"]), [], 0
@@ -41,12 +41,12 @@ def moments(entry, row):
         msgs, errors = msgs + said, collections.Counter()
         for step in steps:
             same = max(errors.values(), default=0)
-            out.append((list(msgs), tools, "call" if "calls" in step else "text", same))
+            out.append((list(msgs), tools, "call" if "calls" in step else "text", same, t))
             if "calls" not in step:
                 msgs = msgs + [{"role": "assistant", "content": step["text"] or "..."}]
                 break
             calls = [parse(c) for c in step["calls"]]
-            results, _ = execute_multi_turn_func_call(step["calls"], entry["initial_config"], entry["involved_classes"], "second",
+            results, _ = execute_multi_turn_func_call(step["calls"], entry["initial_config"], entry["involved_classes"], tag,
                                                       entry["id"], long_context=entry["set"] == "long_context", is_evaL_run=False)
             if [r[:300] for r in results if bench.is_error(r)] != step["errors"]:
                 raise ValueError("the simulated tools answered differently this time")
@@ -72,7 +72,7 @@ def states(rows=None):
             skipped += 1
             continue
         kinds = collections.defaultdict(list)
-        for msgs, tools, then, same in found:
+        for msgs, tools, then, same, _ in found:
             start = msgs[-1]["role"] == "user"
             if same >= bench.GUARD and then == "call":
                 kinds["loop"].append((msgs, tools))

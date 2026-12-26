@@ -485,6 +485,28 @@ Why, as far as the runs show (100 one-way tasks where a tool fails once with an 
 So the edits repair one behaviour, giving up after an error that can be fixed. They do not make the model better at
 handling broken tools in general.
 
+## A third edit: asking instead of guessing
+
+BFCL has turns where a needed detail or tool is missing, and the answer key says to do nothing yet. The original acts anyway
+in 32% of them, `fix-d` in 54% and `fix-2` in 51%. Where a detail is missing, a call that changes something (sorted by the
+name of the action, so roughly) goes through in 4% of turns for the original and 14% for `fix-2`.
+
+Rules written before running this (26 December 2026). Commands: `third.sh`.
+
+- `fix-3` adds a third matrix on top of `fix-2`, fitted on `fix-2`'s own saved runs of even-numbered tasks.
+- Sixteen settings are tried. One is saved only if, on tasks it was not fitted on, it stops at least 30% of guesses and keeps
+  at least 97% of useful calls and of useful first moves.
+- It passes if, on the 400 odd-numbered tasks, it solves at least 95% of what `fix-2` solves (124 of 130), acts in at most
+  42.3% of the turns where something is missing (half way back from `fix-2`'s 52.0% to the original's 32.7%), and hits the
+  step limit in at most 5%.
+- Many versions have now been scored on the odd-numbered tasks, so small differences there should not be trusted.
+
+The same run also measures how strongly the first edit's trigger responds right after an error in our own scenes, on BFCL and
+on ToolMaze, to see why it did not fire there. That measurement changes nothing. From here on ToolMaze is no longer untouched, so
+any later edit that uses it needs another benchmark as its test.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -531,7 +553,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
@@ -540,6 +562,7 @@ there; something stops the model from using it.
 | `tune.py` | Fine-tunes the model the ordinary way, for comparison |
 | `maze.py` | Runs ToolMaze |
 | `second.py` | Fits the second edit on real transcripts |
+| `third.py` | Fits the third edit, and measures the first one on ToolMaze moments |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
 

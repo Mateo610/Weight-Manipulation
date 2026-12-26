@@ -16,3 +16,5 @@ benchmarks_trial/
 4bit/
 *.lock
 repair/second-states.json
+repair/third-states.json
+maze_probe/

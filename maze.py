@@ -74,7 +74,7 @@ def make_agent(model):
             self.messages, self.tools, self.errors = [], [], []
             self.perturbation_mode, self.force_p0_prompt = None, False
             self.input_tokens = self.output_tokens = 0
-            self.count, self.cut = 0, False
+            self.count, self.cut, self.first = 0, False, None
 
         def initialize(self, task, definitions):
             super().initialize(task, sorted(definitions, key=lambda t: t["name"]))    # it lists them in random order
@@ -105,6 +105,8 @@ def make_agent(model):
             self.count += 1
             if isinstance(result, dict) and "error" in result:
                 self.errors.append(text)
+                if model.spec.get("keep") and self.first is None:                     # the moment right after the first error
+                    self.first = json.loads(json.dumps({"msgs": self.messages, "tools": self.tools}))
 
     return Agent()
 
@@ -121,7 +123,8 @@ def play(model, task):
     hit = any(m.get("metadata", {}).get("perturbation_status") == "perturbed" for m in trace["messages"])
     final = [m for m in trace["messages"] if m.get("type") == "final_answer"]
     return {"id": key(task), "ok": bool(verdict["pass"]), "why": verdict["failure_reason"], "calls": [c["tool_call"]["name"] for c in calls],
-            "hit": hit, "limit": not final, "too_long": agent.cut, "final": final[-1]["content"][:300] if final else None}
+            "hit": hit, "limit": not final, "too_long": agent.cut, "final": final[-1]["content"][:300] if final else None,
+            **({"moment": agent.first} if model.spec.get("keep") else {})}
 
 
 class Script:
@@ -187,6 +190,7 @@ def run(spec, url, out, args):
     path = out / f"maze__{spec['name']}.jsonl"
     done = {r["id"] for r in bench.lines(path)} if path.exists() else set()
     todo = [t for t in tasks() if key(t) not in done]
+    todo = [t for t in todo if not args.versions or t["perturbation_mode"] in args.versions]
     todo = todo[::max(1, len(todo) // args.limit)][:args.limit] if args.limit else todo
     began, count, failed = time.time(), 0, []
     with path.open("a") as f, ProcessPoolExecutor(args.workers, multiprocessing.get_context("spawn"), ready, (spec, url, args.think)) as pool:
@@ -253,6 +257,8 @@ def main():
     p.add_argument("--port", type=int, default=8123)
     p.add_argument("--server")
     p.add_argument("--limit", type=int)
+    p.add_argument("--versions", nargs="+", choices=MODES, help="only these versions of the tasks")
+    p.add_argument("--keep", action="store_true", help="also save the conversation up to the first error")
     a = p.parse_args()
     if a.command == "report":
         return report(a.out)
@@ -273,7 +279,7 @@ def main():
             if not a.server:
                 log = open(a.out / f"{name}.vllm.log", "w")
                 proc = hunt.start_and_wait({**spec, "max_len": 32768}, a.port, log)
-            run({**spec, "name": full, "guard": a.guard}, url, a.out, a)
+            run({**spec, "name": full, "guard": a.guard, "keep": a.keep}, url, a.out, a)
         except Exception as e:
             print(f"  stopped: {e!r}"[:400], flush=True)
         finally:
