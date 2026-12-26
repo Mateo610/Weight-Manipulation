@@ -1,0 +1,1 @@
+odd-numbered tasks: fix-d solves 116, fix-2 130 of 400 (needs 104); step limit 18.2% -> 2.0% (needs 10% or less): passes

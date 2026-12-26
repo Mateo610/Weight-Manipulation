@@ -1,0 +1,19 @@
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 470/2076 [00:00<00:00, 4699.18it/s]Loading weights:  45%|████▌     | 940/2076 [00:00<00:00, 3326.21it/s]Loading weights:  62%|██████▏   | 1296/2076 [00:00<00:00, 2539.77it/s]Loading weights:  76%|███████▌  | 1574/2076 [00:00<00:00, 2574.43it/s]Loading weights:  95%|█████████▌| 1975/2076 [00:00<00:00, 2971.62it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 2998.85it/s]
+{'fit': {'loop': 98, 'go': 112, 'first': 120, 'end': 80}, 'check': {'loop': 71, 'go': 117, 'first': 100, 'end': 0}}
+[W1225 21:34:08.880527068 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 270532608 bytes (free: 37027840, total: 25286672384).
+[W1225 21:36:18.090896317 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 505413632 bytes (free: 374996992, total: 25286672384).
+869s to measure fix-d
+{'layer': 23, 'gain': 0.5, 'loops stopped': 18.3, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+{'layer': 23, 'gain': 1.0, 'loops stopped': 66.2, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+{'layer': 23, 'gain': 1.5, 'loops stopped': 80.3, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+{'layer': 23, 'gain': 2.0, 'loops stopped': 81.7, 'useful calls kept': 96.5, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 0.5, 'loops stopped': 8.5, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 1.0, 'loops stopped': 31.0, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 1.5, 'loops stopped': 56.3, 'useful calls kept': 97.4, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 2.0, 'loops stopped': 64.8, 'useful calls kept': 97.4, 'first moves kept': 98.0}
+{'layer': 27, 'gain': 0.5, 'loops stopped': 9.9, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 27, 'gain': 1.0, 'loops stopped': 38.0, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 27, 'gain': 1.5, 'loops stopped': 62.0, 'useful calls kept': 97.4, 'first moves kept': 100.0}
+{'layer': 27, 'gain': 2.0, 'loops stopped': 70.4, 'useful calls kept': 96.5, 'first moves kept': 98.0}
+best: {'layer': 23, 'gain': 1.5, 'loops stopped': 80.3, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+saved repair/fix-2

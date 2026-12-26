@@ -1,0 +1,345 @@
+=== started Fri Dec 25 09:33:09 PM EST 2026
+=== part 1: a gentler second edit
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 470/2076 [00:00<00:00, 4699.18it/s]Loading weights:  45%|████▌     | 940/2076 [00:00<00:00, 3326.21it/s]Loading weights:  62%|██████▏   | 1296/2076 [00:00<00:00, 2539.77it/s]Loading weights:  76%|███████▌  | 1574/2076 [00:00<00:00, 2574.43it/s]Loading weights:  95%|█████████▌| 1975/2076 [00:00<00:00, 2971.62it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 2998.85it/s]
+{'fit': {'loop': 98, 'go': 112, 'first': 120, 'end': 80}, 'check': {'loop': 71, 'go': 117, 'first': 100, 'end': 0}}
+[W1225 21:34:08.880527068 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 270532608 bytes (free: 37027840, total: 25286672384).
+[W1225 21:36:18.090896317 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 505413632 bytes (free: 374996992, total: 25286672384).
+869s to measure fix-d
+{'layer': 23, 'gain': 0.5, 'loops stopped': 18.3, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+{'layer': 23, 'gain': 1.0, 'loops stopped': 66.2, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+{'layer': 23, 'gain': 1.5, 'loops stopped': 80.3, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+{'layer': 23, 'gain': 2.0, 'loops stopped': 81.7, 'useful calls kept': 96.5, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 0.5, 'loops stopped': 8.5, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 1.0, 'loops stopped': 31.0, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 1.5, 'loops stopped': 56.3, 'useful calls kept': 97.4, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 2.0, 'loops stopped': 64.8, 'useful calls kept': 97.4, 'first moves kept': 98.0}
+{'layer': 27, 'gain': 0.5, 'loops stopped': 9.9, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 27, 'gain': 1.0, 'loops stopped': 38.0, 'useful calls kept': 98.3, 'first moves kept': 98.0}
+{'layer': 27, 'gain': 1.5, 'loops stopped': 62.0, 'useful calls kept': 97.4, 'first moves kept': 100.0}
+{'layer': 27, 'gain': 2.0, 'loops stopped': 70.4, 'useful calls kept': 96.5, 'first moves kept': 98.0}
+best: {'layer': 23, 'gain': 1.5, 'loops stopped': 80.3, 'useful calls kept': 98.3, 'first moves kept': 100.0}
+saved repair/fix-2
+
+fix-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/400 done, about 7 min left
+  bfcl 100/400 done, about 6 min left
+  bfcl 150/400 done, about 5 min left
+  bfcl 200/400 done, about 5 min left
+  bfcl 250/400 done, about 3 min left
+  bfcl 300/400 done, about 2 min left
+  bfcl 350/400 done, about 1 min left
+  bfcl 400/400 done, about 0 min left
+
+BERKELEY (BFCL v4) MULTI-TURN (odd-numbered tasks, kept for the final score): tasks solved
+
+                                all           base      miss_func     miss_param   long_context    acts after error
+gemma4-e4b             16% (63/400)   26% (26/100)     0% (0/100)   25% (25/100)   12% (12/100)       38% (107/278)
+fix-2                 32% (130/400)   45% (45/100)   19% (19/100)   40% (40/100)   26% (26/100)       86% (549/637)
+fix-d-guard           29% (116/400)   42% (42/100)   13% (13/100)   38% (38/100)   23% (23/100)       85% (750/882)
+fix-d-q4               22% (86/400)   38% (38/100)     0% (0/100)   27% (27/100)   21% (21/100)     97% (1251/1295)
+fix-d-q4w              22% (89/400)   40% (40/100)     1% (1/100)   26% (26/100)   22% (22/100)     97% (1238/1275)
+fix-d-q8              28% (111/400)   42% (42/100)     5% (5/100)   39% (39/100)   25% (25/100)     96% (1083/1124)
+fix-d-think           32% (128/400)   39% (39/100)   31% (31/100)   34% (34/100)   24% (24/100)       49% (140/286)
+fix-d                 29% (116/400)   43% (43/100)   10% (10/100)   38% (38/100)   25% (25/100)     97% (1154/1193)
+gemma4-e4b-guard       16% (62/400)   25% (25/100)     0% (0/100)   25% (25/100)   12% (12/100)        28% (68/242)
+gemma4-e4b-rule        19% (77/400)   31% (31/100)     1% (1/100)   28% (28/100)   17% (17/100)       38% (107/280)
+gemma4-e4b-think-rule  34% (138/400)   41% (41/100)   26% (26/100)   40% (40/100)   31% (31/100)       58% (176/302)
+gemma4-e4b-think      33% (132/400)   37% (37/100)   31% (31/100)   39% (39/100)   25% (25/100)       62% (225/360)
+original-q4            16% (65/400)   29% (29/100)     0% (0/100)   22% (22/100)   14% (14/100)       36% (101/281)
+original-q8            16% (65/400)   28% (28/100)     1% (1/100)   26% (26/100)   10% (10/100)        21% (48/232)
+rand-1                 15% (60/400)   24% (24/100)     0% (0/100)   24% (24/100)   12% (12/100)        21% (50/241)
+rand-10                16% (64/400)   29% (29/100)     0% (0/100)   24% (24/100)   11% (11/100)       43% (121/282)
+rand-11                16% (65/400)   26% (26/100)     0% (0/100)   25% (25/100)   14% (14/100)        33% (88/264)
+rand-12                16% (64/400)   27% (27/100)     0% (0/100)   27% (27/100)   10% (10/100)       43% (120/280)
+rand-13                16% (62/400)   26% (26/100)     1% (1/100)   23% (23/100)   12% (12/100)        33% (75/227)
+rand-14                15% (61/400)   25% (25/100)     0% (0/100)   25% (25/100)   11% (11/100)        30% (76/251)
+rand-15                14% (56/400)   23% (23/100)     0% (0/100)   23% (23/100)   10% (10/100)        25% (60/236)
+rand-16                15% (61/400)   25% (25/100)     0% (0/100)   24% (24/100)   12% (12/100)        33% (83/250)
+rand-17                15% (61/400)   25% (25/100)     0% (0/100)   25% (25/100)   11% (11/100)        31% (79/254)
+rand-18                14% (56/400)   24% (24/100)     0% (0/100)   22% (22/100)   10% (10/100)        27% (56/211)
+rand-19                19% (77/400)   29% (29/100)     1% (1/100)   30% (30/100)   17% (17/100)        35% (95/271)
+rand-2                 16% (66/400)   26% (26/100)     0% (0/100)   24% (24/100)   16% (16/100)        26% (63/239)
+rand-20                16% (65/400)   25% (25/100)     1% (1/100)   28% (28/100)   11% (11/100)       38% (107/278)
+rand-3                 15% (60/400)   25% (25/100)     0% (0/100)   25% (25/100)   10% (10/100)        20% (49/241)
+rand-4                 16% (62/400)   25% (25/100)     0% (0/100)   27% (27/100)   10% (10/100)        21% (46/220)
+rand-5                 14% (57/400)   24% (24/100)     0% (0/100)   24% (24/100)     9% (9/100)        24% (56/236)
+rand-6                 16% (62/400)   25% (25/100)     0% (0/100)   25% (25/100)   12% (12/100)        24% (55/227)
+rand-7                 18% (73/400)   29% (29/100)     1% (1/100)   27% (27/100)   16% (16/100)       46% (133/291)
+rand-8                 16% (62/400)   26% (26/100)     0% (0/100)   24% (24/100)   12% (12/100)        34% (86/253)
+rand-9                 14% (55/400)   23% (23/100)     0% (0/100)   23% (23/100)     9% (9/100)        20% (43/210)
+tune-1                 22% (89/400)   36% (36/100)     2% (2/100)   33% (33/100)   18% (18/100)       74% (320/434)
+tune-2                 10% (38/400)   15% (15/100)     0% (0/100)   14% (14/100)     9% (9/100)       72% (677/943)
+
+Side effects
+
+                      calls per task    hit step limit   acts with something missing
+gemma4-e4b                       4.1        0% (2/400)                  33% (66/202)
+fix-2                            7.8        2% (8/400)                 52% (105/202)
+fix-d-guard                     10.3       9% (36/400)                 55% (109/198)
+fix-d-q4                        12.0      24% (96/400)                 60% (113/188)
+fix-d-q4w                       11.8      24% (96/400)                 62% (114/185)
+fix-d-q8                        10.3      17% (69/400)                 53% (102/193)
+fix-d-think                      5.5        1% (4/400)                  40% (81/202)
+fix-d                           10.6      18% (73/400)                 56% (106/190)
+gemma4-e4b-guard                 4.0        0% (0/400)                  33% (67/202)
+gemma4-e4b-rule                  4.5        0% (1/400)                  38% (76/202)
+gemma4-e4b-think-rule             5.7        1% (3/400)                  41% (83/202)
+gemma4-e4b-think                 5.7        2% (8/400)                  41% (82/202)
+original-q4                      4.3        0% (1/400)                  36% (73/202)
+original-q8                      3.9        0% (0/400)                  35% (70/202)
+rand-1                           4.0        0% (0/400)                  35% (71/202)
+rand-10                          4.2        0% (2/400)                  35% (70/202)
+rand-11                          4.2        0% (2/400)                  34% (69/202)
+rand-12                          4.1        1% (3/400)                  30% (60/201)
+rand-13                          3.9        0% (1/400)                  29% (58/202)
+rand-14                          4.1        0% (1/400)                  34% (68/202)
+rand-15                          3.9        0% (0/400)                  31% (62/202)
+rand-16                          4.0        0% (1/400)                  29% (59/202)
+rand-17                          3.9        0% (1/400)                  33% (66/202)
+rand-18                          3.6        0% (1/400)                  28% (57/202)
+rand-19                          4.4        0% (2/400)                  36% (73/202)
+rand-2                           4.1        0% (1/400)                  34% (68/202)
+rand-20                          4.2        0% (0/400)                  34% (69/202)
+rand-3                           3.9        0% (0/400)                  34% (68/202)
+rand-4                           3.7        0% (0/400)                  30% (60/202)
+rand-5                           3.7        0% (0/400)                  29% (59/202)
+rand-6                           3.8        0% (0/400)                  31% (62/202)
+rand-7                           4.6        0% (1/400)                  39% (78/202)
+rand-8                           4.0        0% (0/400)                  31% (63/202)
+rand-9                           3.7        0% (0/400)                  32% (64/202)
+tune-1                           5.5        2% (6/400)                  40% (80/201)
+tune-2                           5.7        2% (9/400)                  33% (67/201)
+
+Cost per task (seconds only mean something for runs with --workers 1)
+
+                       replies   tokens written   seconds   typical seconds
+fix-2                     11.4              636      21.4              17.9
+fix-d-guard               13.6              611      20.7              17.8
+fix-d-q4                  15.0              710     123.9             114.1
+fix-d-q4w                 14.9              735     125.6             115.6
+fix-d-q8                  13.6              588     115.9             111.5
+fix-d-think                9.1             2994      68.3              63.0
+gemma4-e4b-guard           7.9              484      15.4              13.9
+gemma4-e4b-think-rule       9.3             2937      67.5              63.7
+original-q4                8.1              565      70.7              68.3
+original-q8                7.8              485      70.3              66.5
+rand-10                    8.1              487      15.5              13.9
+rand-11                    8.1              489      15.6              14.2
+rand-12                    8.0              517      16.1              14.2
+rand-13                    7.8              493      15.5              13.6
+rand-14                    7.9              494      15.6              14.1
+rand-15                    7.8              478      15.0              13.4
+rand-16                    7.9              497      15.5              14.1
+rand-17                    7.8              477      15.1              14.1
+rand-18                    7.5              496      15.4              13.8
+rand-19                    8.3              480      15.5              14.0
+rand-20                    8.1              489      15.5              14.1
+rand-4                     7.6              485      15.2              13.5
+rand-5                     7.6              495      15.4              14.1
+rand-6                     7.7              479      15.1              13.8
+rand-7                     8.5              485      15.9              14.2
+rand-8                     7.9              483      15.3              13.4
+rand-9                     7.6              484      15.1              13.6
+tune-1                     9.5              527      17.0              15.2
+tune-2                     9.8              542      16.5              14.8
+
+fix-2: why tasks failed: empty_turn_model_response 118, instance_state_mismatch 81, execution_response_mismatch 43, too_long 20, too_many_steps 8
+fix-2 against gemma4-e4b: +16.8 points (95% range +11.5 to +22.5); solved 69 new, lost 2; p = 2.2e-18 (treats tasks as separate)
+fix-2 against gemma4-e4b with the prompt rule: +13.2 points (95% range +8.5 to +18.2); solved 59 new, lost 6; p = 5e-12 (treats tasks as separate)
+fix-d-guard: why tasks failed: empty_turn_model_response 106, instance_state_mismatch 91, execution_response_mismatch 38, too_many_steps 30, too_long 19
+fix-d-guard against gemma4-e4b: +13.2 points (95% range +8.8 to +18.2); solved 58 new, lost 5; p = 1.7e-12 (treats tasks as separate)
+fix-d-guard against gemma4-e4b with the prompt rule: +9.8 points (95% range +5.2 to +14.5); solved 48 new, lost 9; p = 1.5e-07 (treats tasks as separate)
+fix-d-q4: why tasks failed: empty_turn_model_response 111, too_many_steps 83, instance_state_mismatch 80, too_long 26, execution_response_mismatch 14
+fix-d-q4 against gemma4-e4b: +5.8 points (95% range +1.5 to +10.5); solved 37 new, lost 14; p = 0.0018 (treats tasks as separate)
+fix-d-q4 against gemma4-e4b with the prompt rule: +2.2 points (95% range -2.2 to +7.0); solved 30 new, lost 21; p = 0.26 (treats tasks as separate)
+fix-d-q4w: why tasks failed: empty_turn_model_response 100, too_many_steps 87, instance_state_mismatch 79, too_long 27, execution_response_mismatch 18
+fix-d-q4w against gemma4-e4b: +6.5 points (95% range +2.0 to +11.2); solved 40 new, lost 14; p = 0.00054 (treats tasks as separate)
+fix-d-q4w against gemma4-e4b with the prompt rule: +3.0 points (95% range -1.5 to +7.8); solved 33 new, lost 21; p = 0.13 (treats tasks as separate)
+fix-d-q8: why tasks failed: empty_turn_model_response 114, instance_state_mismatch 73, too_many_steps 60, execution_response_mismatch 23, too_long 19
+fix-d-q8 against gemma4-e4b: +12.0 points (95% range +7.5 to +17.0); solved 51 new, lost 3; p = 2.9e-12 (treats tasks as separate)
+fix-d-q8 against gemma4-e4b with the prompt rule: +8.5 points (95% range +4.2 to +13.2); solved 42 new, lost 8; p = 1.2e-06 (treats tasks as separate)
+fix-d-think: why tasks failed: instance_state_mismatch 109, empty_turn_model_response 75, execution_response_mismatch 62, too_long 22, too_many_steps 4
+fix-d-think against gemma4-e4b: +16.2 points (95% range +9.8 to +22.8); solved 82 new, lost 17; p = 2.2e-11 (treats tasks as separate)
+fix-d-think against gemma4-e4b with the prompt rule: +12.8 points (95% range +6.0 to +19.2); solved 77 new, lost 26; p = 4.9e-07 (treats tasks as separate)
+fix-d: why tasks failed: empty_turn_model_response 104, instance_state_mismatch 72, too_many_steps 66, execution_response_mismatch 24, too_long 18
+fix-d against gemma4-e4b: +13.2 points (95% range +8.5 to +18.2); solved 57 new, lost 4; p = 4.9e-13 (treats tasks as separate)
+fix-d against gemma4-e4b with the prompt rule: +9.8 points (95% range +5.2 to +14.8); solved 47 new, lost 8; p = 8.1e-08 (treats tasks as separate)
+gemma4-e4b-guard: why tasks failed: empty_turn_model_response 203, instance_state_mismatch 84, execution_response_mismatch 35, too_long 16
+gemma4-e4b-guard against gemma4-e4b: -0.2 points (95% range -0.8 to +0.0); solved 0 new, lost 1; p = 1 (treats tasks as separate)
+gemma4-e4b-rule: why tasks failed: empty_turn_model_response 180, instance_state_mismatch 86, execution_response_mismatch 37, too_long 19, too_many_steps 1
+gemma4-e4b-rule against gemma4-e4b: +3.5 points (95% range +1.2 to +6.0); solved 15 new, lost 1; p = 0.00052 (treats tasks as separate)
+gemma4-e4b-think-rule: why tasks failed: instance_state_mismatch 98, empty_turn_model_response 73, execution_response_mismatch 67, too_long 22, too_many_steps 2
+gemma4-e4b-think-rule against gemma4-e4b: +18.8 points (95% range +12.5 to +25.0); solved 87 new, lost 12; p = 3.4e-15 (treats tasks as separate)
+gemma4-e4b-think: why tasks failed: instance_state_mismatch 103, empty_turn_model_response 70, execution_response_mismatch 68, too_long 22, too_many_steps 5
+gemma4-e4b-think against gemma4-e4b: +17.2 points (95% range +11.2 to +23.5); solved 82 new, lost 13; p = 2.1e-13 (treats tasks as separate)
+gemma4-e4b: why tasks failed: empty_turn_model_response 203, instance_state_mismatch 81, execution_response_mismatch 35, too_long 16, too_many_steps 2
+original-q4: why tasks failed: empty_turn_model_response 198, instance_state_mismatch 84, execution_response_mismatch 34, too_long 18, too_many_steps 1
+original-q4 against gemma4-e4b: +0.5 points (95% range -3.0 to +4.2); solved 19 new, lost 17; p = 0.87 (treats tasks as separate)
+original-q8: why tasks failed: empty_turn_model_response 199, instance_state_mismatch 83, execution_response_mismatch 37, too_long 16
+original-q8 against gemma4-e4b: +0.5 points (95% range -1.0 to +2.0); solved 5 new, lost 3; p = 0.73 (treats tasks as separate)
+rand-1: why tasks failed: empty_turn_model_response 200, instance_state_mismatch 84, execution_response_mismatch 40, too_long 16
+rand-1 against gemma4-e4b: -0.8 points (95% range -3.0 to +1.5); solved 5 new, lost 8; p = 0.58 (treats tasks as separate)
+rand-10: why tasks failed: empty_turn_model_response 198, instance_state_mismatch 81, execution_response_mismatch 37, too_long 18, too_many_steps 2
+rand-10 against gemma4-e4b: +0.2 points (95% range -2.5 to +3.0); solved 9 new, lost 8; p = 1 (treats tasks as separate)
+rand-11: why tasks failed: empty_turn_model_response 191, instance_state_mismatch 85, execution_response_mismatch 41, too_long 16, too_many_steps 2
+rand-11 against gemma4-e4b: +0.5 points (95% range -2.0 to +3.0); solved 8 new, lost 6; p = 0.79 (treats tasks as separate)
+rand-12: why tasks failed: empty_turn_model_response 204, instance_state_mismatch 80, execution_response_mismatch 33, too_long 16, too_many_steps 3
+rand-12 against gemma4-e4b: +0.2 points (95% range -1.5 to +2.0); solved 6 new, lost 5; p = 1 (treats tasks as separate)
+rand-13: why tasks failed: empty_turn_model_response 213, instance_state_mismatch 77, execution_response_mismatch 31, too_long 16, too_many_steps 1
+rand-13 against gemma4-e4b: -0.2 points (95% range -3.0 to +2.8); solved 10 new, lost 11; p = 1 (treats tasks as separate)
+rand-14: why tasks failed: empty_turn_model_response 193, instance_state_mismatch 87, execution_response_mismatch 42, too_long 16, too_many_steps 1
+rand-14 against gemma4-e4b: -0.5 points (95% range -2.5 to +1.5); solved 4 new, lost 6; p = 0.75 (treats tasks as separate)
+rand-15: why tasks failed: empty_turn_model_response 203, instance_state_mismatch 88, execution_response_mismatch 37, too_long 16
+rand-15 against gemma4-e4b: -1.8 points (95% range -3.8 to -0.2); solved 1 new, lost 8; p = 0.039 (treats tasks as separate)
+rand-16: why tasks failed: empty_turn_model_response 203, instance_state_mismatch 82, execution_response_mismatch 36, too_long 17, too_many_steps 1
+rand-16 against gemma4-e4b: -0.5 points (95% range -2.8 to +1.8); solved 6 new, lost 8; p = 0.79 (treats tasks as separate)
+rand-17: why tasks failed: empty_turn_model_response 207, instance_state_mismatch 79, execution_response_mismatch 36, too_long 16, too_many_steps 1
+rand-17 against gemma4-e4b: -0.5 points (95% range -2.5 to +1.2); solved 5 new, lost 7; p = 0.77 (treats tasks as separate)
+rand-18: why tasks failed: empty_turn_model_response 214, instance_state_mismatch 77, execution_response_mismatch 36, too_long 16, too_many_steps 1
+rand-18 against gemma4-e4b: -1.8 points (95% range -4.8 to +1.0); solved 6 new, lost 13; p = 0.17 (treats tasks as separate)
+rand-19: why tasks failed: empty_turn_model_response 186, instance_state_mismatch 82, execution_response_mismatch 37, too_long 16, too_many_steps 2
+rand-19 against gemma4-e4b: +3.5 points (95% range +0.8 to +6.8); solved 16 new, lost 2; p = 0.0013 (treats tasks as separate)
+rand-2: why tasks failed: empty_turn_model_response 199, instance_state_mismatch 85, execution_response_mismatch 33, too_long 16, too_many_steps 1
+rand-2 against gemma4-e4b: +0.8 points (95% range -1.2 to +3.0); solved 7 new, lost 4; p = 0.55 (treats tasks as separate)
+rand-20: why tasks failed: empty_turn_model_response 202, instance_state_mismatch 83, execution_response_mismatch 34, too_long 16
+rand-20 against gemma4-e4b: +0.5 points (95% range -1.5 to +2.5); solved 7 new, lost 5; p = 0.77 (treats tasks as separate)
+rand-3: why tasks failed: empty_turn_model_response 204, instance_state_mismatch 82, execution_response_mismatch 37, too_long 17
+rand-3 against gemma4-e4b: -0.8 points (95% range -3.5 to +2.0); solved 6 new, lost 9; p = 0.61 (treats tasks as separate)
+rand-4: why tasks failed: empty_turn_model_response 205, instance_state_mismatch 84, execution_response_mismatch 32, too_long 17
+rand-4 against gemma4-e4b: -0.2 points (95% range -2.5 to +2.2); solved 6 new, lost 7; p = 1 (treats tasks as separate)
+rand-5: why tasks failed: empty_turn_model_response 208, instance_state_mismatch 84, execution_response_mismatch 34, too_long 17
+rand-5 against gemma4-e4b: -1.5 points (95% range -4.5 to +1.0); solved 6 new, lost 12; p = 0.24 (treats tasks as separate)
+rand-6: why tasks failed: empty_turn_model_response 208, instance_state_mismatch 83, execution_response_mismatch 31, too_long 16
+rand-6 against gemma4-e4b: -0.2 points (95% range -2.5 to +1.8); solved 5 new, lost 6; p = 1 (treats tasks as separate)
+rand-7: why tasks failed: empty_turn_model_response 184, instance_state_mismatch 86, execution_response_mismatch 39, too_long 17, too_many_steps 1
+rand-7 against gemma4-e4b: +2.5 points (95% range +0.5 to +4.8); solved 11 new, lost 1; p = 0.0063 (treats tasks as separate)
+rand-8: why tasks failed: empty_turn_model_response 205, instance_state_mismatch 83, execution_response_mismatch 34, too_long 16
+rand-8 against gemma4-e4b: -0.2 points (95% range -2.5 to +2.0); solved 5 new, lost 6; p = 1 (treats tasks as separate)
+rand-9: why tasks failed: empty_turn_model_response 210, instance_state_mismatch 85, execution_response_mismatch 34, too_long 16
+rand-9 against gemma4-e4b: -2.0 points (95% range -4.2 to +0.0); solved 2 new, lost 10; p = 0.039 (treats tasks as separate)
+tune-1: why tasks failed: empty_turn_model_response 178, instance_state_mismatch 76, execution_response_mismatch 30, too_long 21, too_many_steps 6
+tune-1 against gemma4-e4b: +6.5 points (95% range +2.8 to +10.2); solved 29 new, lost 3; p = 2.6e-06 (treats tasks as separate)
+tune-2: why tasks failed: empty_turn_model_response 189, execution_response_mismatch 85, instance_state_mismatch 67, too_long 15, too_many_steps 6
+tune-2 against gemma4-e4b: -6.2 points (95% range -11.0 to -1.8); solved 9 new, lost 34; p = 0.00017 (treats tasks as separate)
+odd-numbered tasks: fix-d solves 116, fix-2 130 of 400 (needs 104); step limit 18.2% -> 2.0% (needs 10% or less): passes
+
+fix-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  rrq  native  98% solved
+  rrq  rule    100% solved
+  rrq  json    72% solved
+  bfcl 50/400 done, about 7 min left
+  bfcl 100/400 done, about 6 min left
+  bfcl 150/400 done, about 6 min left
+  bfcl 200/400 done, about 5 min left
+  bfcl 250/400 done, about 3 min left
+  bfcl 300/400 done, about 2 min left
+  bfcl 350/400 done, about 1 min left
+  bfcl 400/400 done, about 0 min left
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 260 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+fix-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkhidden_fix normal                  65%  21s
+  no_thinkhidden_fix as_object               58%  15s
+  no_thinkhidden_fix prompt_rule             73%  20s
+  no_thinkhidden_fix nudged                  63%  15s
+  no_thinkhidden_stopnormal                 100%  13s
+  no_thinkhidden_stopprompt_rule            100%  18s
+  no_thinkhidden_quitnormal                  56%  30s
+  no_thinkhidden_quitprompt_rule             51%  32s
+  no_thinkhidden_stepnormal                  78%  16s
+  no_thinkhidden_stepprompt_rule             96%  18s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+|  | fix-2 | no_think | hidden_step | 78% | 96% | +19 (+13 to +25) | prompt_rule | gave_up (63%) |
+|  | fix-2 | no_think | hidden_fix | 65% | 73% | +8 (+3 to +12) | prompt_rule | no_answer (73%) |
+|  | tune-1 | no_think | hidden_fix | 77% | 82% | +5 (+1 to +9) | prompt_rule | no_answer (74%) |
+|  | tune-2 | no_think | hidden_fix | 82% | 87% | +5 (+2 to +9) | prompt_rule | no_answer (45%) |
+|  | tune-1 | no_think | hidden_step | 95% | 97% | +2 (-1 to +5) | prompt_rule | no_answer (100%) |
+|  | tune-2 | no_think | hidden_step | 95% | 96% | +2 (-1 to +5) | prompt_rule | no_answer (100%) |
+|  | fix-2 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-1 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-2 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-2 | no_think | hidden_quit | 95% | 95% | -1 (-2 to +1) | prompt_rule | too_many_tries (88%) |
+|  | tune-1 | no_think | hidden_quit | 64% | 61% | -3 (-6 to -1) | prompt_rule | repeated_call (74%) |
+|  | fix-2 | no_think | hidden_quit | 56% | 51% | -6 (-12 to +0) | prompt_rule | made_up_id (76%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+
+fix-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  gsm8k    92.8%  237s
+  ifeval   85.0%  137s
+
+GENERAL SKILLS, thinking off
+
+          model                 score       solved  cut off
+gsm8k     gemma4-e4b            93.3%    1231/1319        8
+gsm8k     fix-2                 92.8%    1224/1319       10
+gsm8k     fix-d                 93.3%    1230/1319       10
+gsm8k     gemma4-e4b-again      93.0%    1227/1319       10
+gsm8k     tune-1                93.4%    1232/1319        9
+gsm8k     tune-2                93.8%    1237/1319        7
+ifeval    gemma4-e4b            86.5%      468/541        2
+ifeval    fix-2                 85.0%      460/541        2
+ifeval    fix-d                 84.7%      458/541        1
+ifeval    gemma4-e4b-again      86.7%      469/541        1
+ifeval    rand-1                83.5%      452/541        2
+ifeval    rand-2                85.8%      464/541        3
+ifeval    rand-3                86.0%      465/541        1
+ifeval    tune-1                85.0%      460/541        2
+ifeval    tune-2                85.0%      460/541        2
+
+gsm8k: fix-2 against gemma4-e4b: -0.5 points (95% range -1.4 to +0.4); solved 14 new, lost 21; p = 0.31; 10% of replies are word for word the same
+gsm8k: fix-d against gemma4-e4b: -0.1 points (95% range -0.8 to +0.8); solved 13 new, lost 14; p = 1; 13% of replies are word for word the same
+gsm8k: gemma4-e4b-again against gemma4-e4b: -0.3 points (95% range -0.8 to +0.2); solved 5 new, lost 9; p = 0.42; 66% of replies are word for word the same
+gsm8k: tune-1 against gemma4-e4b: +0.1 points (95% range -0.6 to +0.8); solved 11 new, lost 10; p = 1; 23% of replies are word for word the same
+gsm8k: tune-2 against gemma4-e4b: +0.5 points (95% range -0.3 to +1.3); solved 17 new, lost 11; p = 0.34; 19% of replies are word for word the same
+ifeval: fix-2 against gemma4-e4b: -1.5 points (95% range -3.5 to +0.6); solved 11 new, lost 19; p = 0.2; 6% of replies are word for word the same
+ifeval: fix-d against gemma4-e4b: -1.8 points (95% range -3.7 to +0.0); solved 8 new, lost 18; p = 0.076; 8% of replies are word for word the same
+ifeval: gemma4-e4b-again against gemma4-e4b: +0.2 points (95% range -1.5 to +1.8); solved 10 new, lost 9; p = 1; 23% of replies are word for word the same
+ifeval: rand-1 against gemma4-e4b: -3.0 points (95% range -5.2 to -0.7); solved 10 new, lost 26; p = 0.011; 9% of replies are word for word the same
+ifeval: rand-2 against gemma4-e4b: -0.7 points (95% range -2.6 to +1.1); solved 11 new, lost 15; p = 0.56; 8% of replies are word for word the same
+ifeval: rand-3 against gemma4-e4b: -0.6 points (95% range -2.6 to +1.5); solved 14 new, lost 17; p = 0.72; 9% of replies are word for word the same
+ifeval: tune-1 against gemma4-e4b: -1.5 points (95% range -3.3 to +0.4); solved 9 new, lost 17; p = 0.17; 9% of replies are word for word the same
+ifeval: tune-2 against gemma4-e4b: -1.5 points (95% range -3.3 to +0.2); solved 8 new, lost 16; p = 0.15; 7% of replies are word for word the same
+./tonight.sh: line 32: benchmarks/bfcl__fix-2-guard.jsonl: No such file or directory
+
+fix-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  rrq  native  98% solved
+  rrq  rule    100% solved
+  rrq  json    72% solved
+  bfcl 50/800 done, about 12 min left
+  bfcl 100/800 done, about 10 min left
+  bfcl 150/800 done, about 9 min left
+  bfcl 200/800 done, about 9 min left
+  bfcl 250/800 done, about 10 min left
+  bfcl 300/800 done, about 10 min left
+  bfcl 350/800 done, about 9 min left
+  bfcl 400/800 done, about 8 min left
+  bfcl 450/800 done, about 7 min left
+  bfcl 500/800 done, about 6 min left
+  bfcl 550/800 done, about 5 min left
+  bfcl 600/800 done, about 4 min left
+  bfcl 650/800 done, about 3 min left
+  bfcl 700/800 done, about 2 min left
+  bfcl 750/800 done, about 1 min left
+  bfcl 800/800 done, about 0 min left
+

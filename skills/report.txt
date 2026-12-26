@@ -2,11 +2,13 @@ GENERAL SKILLS, thinking off
 
           model                 score       solved  cut off
 gsm8k     gemma4-e4b            93.3%    1231/1319        8
+gsm8k     fix-2                 92.8%    1224/1319       10
 gsm8k     fix-d                 93.3%    1230/1319       10
 gsm8k     gemma4-e4b-again      93.0%    1227/1319       10
 gsm8k     tune-1                93.4%    1232/1319        9
 gsm8k     tune-2                93.8%    1237/1319        7
 ifeval    gemma4-e4b            86.5%      468/541        2
+ifeval    fix-2                 85.0%      460/541        2
 ifeval    fix-d                 84.7%      458/541        1
 ifeval    gemma4-e4b-again      86.7%      469/541        1
 ifeval    rand-1                83.5%      452/541        2
@@ -15,10 +17,12 @@ ifeval    rand-3                86.0%      465/541        1
 ifeval    tune-1                85.0%      460/541        2
 ifeval    tune-2                85.0%      460/541        2
 
+gsm8k: fix-2 against gemma4-e4b: -0.5 points (95% range -1.4 to +0.4); solved 14 new, lost 21; p = 0.31; 10% of replies are word for word the same
 gsm8k: fix-d against gemma4-e4b: -0.1 points (95% range -0.8 to +0.8); solved 13 new, lost 14; p = 1; 13% of replies are word for word the same
 gsm8k: gemma4-e4b-again against gemma4-e4b: -0.3 points (95% range -0.8 to +0.2); solved 5 new, lost 9; p = 0.42; 66% of replies are word for word the same
 gsm8k: tune-1 against gemma4-e4b: +0.1 points (95% range -0.6 to +0.8); solved 11 new, lost 10; p = 1; 23% of replies are word for word the same
 gsm8k: tune-2 against gemma4-e4b: +0.5 points (95% range -0.3 to +1.3); solved 17 new, lost 11; p = 0.34; 19% of replies are word for word the same
+ifeval: fix-2 against gemma4-e4b: -1.5 points (95% range -3.5 to +0.6); solved 11 new, lost 19; p = 0.2; 6% of replies are word for word the same
 ifeval: fix-d against gemma4-e4b: -1.8 points (95% range -3.7 to +0.0); solved 8 new, lost 18; p = 0.076; 8% of replies are word for word the same
 ifeval: gemma4-e4b-again against gemma4-e4b: +0.2 points (95% range -1.5 to +1.8); solved 10 new, lost 9; p = 1; 23% of replies are word for word the same
 ifeval: rand-1 against gemma4-e4b: -3.0 points (95% range -5.2 to -0.7); solved 10 new, lost 26; p = 0.011; 9% of replies are word for word the same

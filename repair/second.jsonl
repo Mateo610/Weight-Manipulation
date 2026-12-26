@@ -10,3 +10,15 @@
 {"layer": 35, "gain": 2.0, "loops stopped": 64.0, "useful calls kept": 90.0, "first moves kept": 100.0}
 {"layer": 35, "gain": 4.0, "loops stopped": 70.0, "useful calls kept": 86.7, "first moves kept": 97.4}
 {"layer": 35, "gain": 8.0, "loops stopped": 72.0, "useful calls kept": 83.3, "first moves kept": 94.9}
+{"layer": 23, "gain": 0.5, "loops stopped": 18.3, "useful calls kept": 98.3, "first moves kept": 100.0}
+{"layer": 23, "gain": 1.0, "loops stopped": 66.2, "useful calls kept": 98.3, "first moves kept": 100.0}
+{"layer": 23, "gain": 1.5, "loops stopped": 80.3, "useful calls kept": 98.3, "first moves kept": 100.0}
+{"layer": 23, "gain": 2.0, "loops stopped": 81.7, "useful calls kept": 96.5, "first moves kept": 98.0}
+{"layer": 25, "gain": 0.5, "loops stopped": 8.5, "useful calls kept": 98.3, "first moves kept": 98.0}
+{"layer": 25, "gain": 1.0, "loops stopped": 31.0, "useful calls kept": 98.3, "first moves kept": 98.0}
+{"layer": 25, "gain": 1.5, "loops stopped": 56.3, "useful calls kept": 97.4, "first moves kept": 98.0}
+{"layer": 25, "gain": 2.0, "loops stopped": 64.8, "useful calls kept": 97.4, "first moves kept": 98.0}
+{"layer": 27, "gain": 0.5, "loops stopped": 9.9, "useful calls kept": 98.3, "first moves kept": 98.0}
+{"layer": 27, "gain": 1.0, "loops stopped": 38.0, "useful calls kept": 98.3, "first moves kept": 98.0}
+{"layer": 27, "gain": 1.5, "loops stopped": 62.0, "useful calls kept": 97.4, "first moves kept": 100.0}
+{"layer": 27, "gain": 2.0, "loops stopped": 70.4, "useful calls kept": 96.5, "first moves kept": 98.0}
