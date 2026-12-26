@@ -393,6 +393,26 @@ size that passes may be released.
 
 Results: not run yet.
 
+## A third benchmark: ToolMaze
+
+Rules written before running it (25 December 2026). Commands: `maze.sh`.
+
+[ToolMaze](https://github.com/Zhudongsheng75/ToolMaze) (arXiv 2606.05806, code commit `e44d77e`) has 2,000 tasks: 400
+workflows, each in five versions. In one version nothing breaks. In the other four a tool fails once, always fails,
+returns bad data once, or always returns bad data. Some tasks have another way round and some can only be stopped, so it
+tests both retrying and knowing when to stop. No edit was built or chosen on it. Its tasks, tools, instructions and
+grading are used unchanged. Only the connection to the model is ours.
+
+- **Main score:** tasks solved among the 1,600 where a tool breaks. The claim holds up if `fix-d` beats the original with
+  the whole 95% range above zero, on ToolMaze's own score **and** on a stricter one. ToolMaze passes a run that repeats a
+  broken call until the step limit. The strict score does not, because that would flatter `fix-d`.
+- If it does not hold up, that is reported next to the BFCL result.
+- Also reported, whichever way they come out: tasks where the right thing is to stop, tasks where it is to go on, tasks
+  where nothing breaks, the loop guard, three random edits, both fine-tunes, and the original with thinking on.
+- What we expect: a gain where a tool fails once, and a loss where the model should stop.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -438,13 +458,14 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
 | `fourbit.py` | Makes the 4-bit files and applies the rule above |
 | `randoms.py` | Makes the extra random edits and ranks `fix-d` among them |
 | `tune.py` | Fine-tunes the model the ordinary way, for comparison |
+| `maze.py` | Runs ToolMaze |
 | `second.py` | Fits the second edit on real transcripts |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
