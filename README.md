@@ -3,10 +3,11 @@
 Finding skills that small AI models have but fail to use, then repairing them by
 editing weights directly. No training, one consumer GPU (RTX 3090).
 
-**Status: work in progress.** One edit (`fix-d`) changes a single matrix in Gemma 4 E4B, with no
-training, and nearly doubles the tasks it solves on Berkeley's public multi-turn tool benchmark. It
-also makes the model too persistent when it is truly stuck. Neither a prompt rule nor three random
-edits of the same size reproduce the gain.
+**Status: work in progress, last checks running.** Two matrices in Gemma 4 E4B are edited, with no training (`fix-2`). On
+Berkeley's public multi-turn tool benchmark the model goes from 16.0% to 32.1% of tasks solved, and from 15.8% to 32.5%
+on the half that the second edit never saw. The first edit alone (`fix-d`) reaches 29.5%, where 20 random edits of the same
+size reach 13.3% to 18.6%. **On ToolMaze, a third benchmark, the edits change nothing.** They repair one habit, giving up
+after an error that could be fixed, and not the handling of broken tools in general.
 
 ## Public benchmarks
 
@@ -415,7 +416,7 @@ odd-numbered half.
 
 **6-bit: passed.** The original solves 127 and `fix-d` 223, a gain of 96 tasks where 81 were needed. The file is 6.2 GB.
 
-**5-bit:** still running.
+**5-bit: passed.** The original solves 117 and `fix-d` 236, a gain of 119 tasks. The file is 5.75 GB.
 
 ## Checking the second edit
 
@@ -426,7 +427,15 @@ Rules written before running these (26 December 2026). Commands: `last.sh`.
 - **Random second edits.** Five edits on top of `fix-d` with the same matrix, size and trigger as `fix-2`'s second edit,
   but a random push. It passes if `fix-2` solves more odd-numbered tasks than all five.
 
-Results: not run yet.
+### Results so far
+
+| BFCL v4 multi-turn, 800 tasks | File | Original | `fix-2` | Gain (97 needed) |
+| --- | ---: | ---: | ---: | ---: |
+| 8-bit | 8.0 GB | 123 (15.4%) | 242 (30.3%) | +119, passed |
+| 6-bit | 6.2 GB | 127 (15.9%) | 249 (31.1%) | +122, passed |
+| 4-bit | 5.3 GB | 117 (14.6%) | still running | |
+
+Random second edits: still running.
 
 ## A third benchmark: ToolMaze
 
@@ -446,7 +455,35 @@ grading are used unchanged. Only the connection to the model is ours.
   where nothing breaks, the loop guard, three random edits, both fine-tunes, and the original with thinking on.
 - What we expect: a gain where a tool fails once, and a loss where the model should stop.
 
-Results: not run yet.
+### Results
+
+**It did not hold up.** Neither edit changes the ToolMaze score.
+
+| ToolMaze | A tool breaks (1,600) | Nothing breaks (400) | Must stop (200) |
+| --- | ---: | ---: | ---: |
+| Original | 3.4% | 57.2% | 8.5% |
+| `fix-d` | 3.4% | 57.2% | 9.0% |
+| `fix-d` + loop guard | 3.4% | 57.0% | 9.0% |
+| `fix-2` | 3.4% | 57.8% | 8.0% |
+| Three random edits | 3.4%, 3.5%, 3.6% | 56.8% to 58.0% | 9.0% to 10.0% |
+| `tune-1` | 6.7% | 61.5% | 8.0% |
+| `tune-2` | 4.2% | 58.5% | 7.0% |
+| Original with thinking on | 4.8% | 54.8% | 25.5% |
+
+`fix-d` against the original where a tool breaks: +0.1 points (range +0.0 to +0.2). `fix-2`: +0.0 (-0.2 to +0.2). The
+strict score is the same, because no run looped to the limit. The fine-tune `tune-1` does gain here: +3.3 points
+(+2.2 to +4.5). No version does well.
+
+Why, as far as the runs show (100 one-way tasks where a tool fails once with an error):
+
+- **Most of the time the original does not give up here. It skips.** After the error it moves on to the next step in 78% of
+  these tasks and stops in 22%. On BFCL it stops after 63% of errors. The edits push it to act instead of stopping, so
+  they add nothing when it is already acting.
+- **The edits also mostly do not fire here.** Of the 21 tasks where the original stopped at the error, each edit made another
+  call in only 3 and solved none.
+
+So the edits repair one behaviour, giving up after an error that can be fixed. They do not make the model better at
+handling broken tools in general.
 
 ## The finding
 
@@ -477,6 +514,7 @@ there; something stops the model from using it.
   benchmarks show it retrying hopeless calls.
 - Adding the one-line "try again" rule on top of `fix-d` makes it loop more.
 - Only one prompt rule was tried on the benchmarks.
+- **It did not help on ToolMaze,** a third benchmark that no edit was built or chosen on.
 - The gain holds on one model. The same method on Qwen3.5-2B did not improve the public benchmarks.
 - At temperature 1.0, `fix-d` still scores 100% / 100% on Test A.
 - An earlier edit, `fix-a`, fixed the call but then often repeated it. The scoring now
