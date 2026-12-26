@@ -139,3 +139,53 @@ gemma4-e4b-think
   maze 1600/2000 done, about 16 min left
   maze 1800/2000 done, about 9 min left
   maze 2000/2000 done, about 0 min left
+pushed: Add ToolMaze: --only gemma4-e4b --think
+=== summary
+TOOLMAZE: tasks solved. The main score is "broken": the 1,600 tasks where a tool breaks
+                      tasks          broken  nothing breaks      fails once    always fails        bad once      always bad       must stop      must go on  broken, strict  calls per task  hit step limit
+gemma4-e4b             2000            3.4%           57.2%            4.0%            6.8%            1.5%            1.2%            8.5%            2.6%            3.4%             6.6            0.0%
+fix-d                  2000            3.4%           57.2%            4.0%            7.0%            1.5%            1.2%            9.0%            2.6%            3.4%             6.6            0.0%
+fix-d-guard            2000            3.4%           57.0%            4.0%            6.8%            1.5%            1.5%            9.0%            2.6%            3.4%             6.6            0.0%
+fix-2                  2000            3.4%           57.8%            4.0%            6.8%            1.5%            1.2%            8.0%            2.7%            3.4%             6.6            0.0%
+gemma4-e4b-think       2000            4.8%           54.8%            1.2%           12.5%            1.5%            3.8%           25.5%            1.8%            4.8%             5.8            0.0%
+rand-1                 2000            3.4%           56.8%            4.0%            6.8%            1.2%            1.5%            9.0%            2.6%            3.4%             6.6            0.0%
+rand-2                 2000            3.5%           57.8%            4.0%            7.0%            1.5%            1.5%            9.0%            2.7%            3.5%             6.6            0.0%
+rand-3                 2000            3.6%           58.0%            4.0%            7.0%            1.5%            1.8%           10.0%            2.6%            3.6%             6.6            0.0%
+tune-1                 2000            6.7%           61.5%           11.5%           11.0%            2.2%            2.0%            8.0%            6.5%            6.7%             6.8            0.0%
+tune-2                 2000            4.2%           58.5%            6.5%            7.5%            1.2%            1.5%            7.0%            3.8%            4.2%             6.6            0.0%
+fix-d against gemma4-e4b, broken: +0.1 points (95% range +0.0 to +0.2); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+fix-d against gemma4-e4b, must stop: +0.5 points (95% range +0.0 to +1.5); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+fix-d against gemma4-e4b, must go on: +0.0 points (95% range +0.0 to +0.0); solved 0 new, lost 0; p = 1 (treats tasks as separate)
+fix-d against gemma4-e4b, broken, strict: +0.1 points (95% range +0.0 to +0.2); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+fix-d-guard against gemma4-e4b, broken: +0.1 points (95% range -0.1 to +0.3); solved 2 new, lost 1; p = 1 (treats tasks as separate)
+fix-d-guard against gemma4-e4b, must stop: +0.5 points (95% range +0.0 to +1.5); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+fix-d-guard against gemma4-e4b, must go on: +0.0 points (95% range -0.2 to +0.2); solved 1 new, lost 1; p = 1 (treats tasks as separate)
+fix-d-guard against gemma4-e4b, broken, strict: +0.1 points (95% range -0.1 to +0.3); solved 2 new, lost 1; p = 1 (treats tasks as separate)
+fix-2 against gemma4-e4b, broken: +0.0 points (95% range -0.2 to +0.2); solved 2 new, lost 2; p = 1 (treats tasks as separate)
+fix-2 against gemma4-e4b, must stop: -0.5 points (95% range -2.5 to +1.0); solved 1 new, lost 2; p = 1 (treats tasks as separate)
+fix-2 against gemma4-e4b, must go on: +0.1 points (95% range +0.0 to +0.2); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+fix-2 against gemma4-e4b, broken, strict: +0.0 points (95% range -0.2 to +0.2); solved 2 new, lost 2; p = 1 (treats tasks as separate)
+gemma4-e4b-think against gemma4-e4b, broken: +1.4 points (95% range -0.1 to +2.8); solved 56 new, lost 34; p = 0.026 (treats tasks as separate)
+gemma4-e4b-think against gemma4-e4b, must stop: +17.0 points (95% range +10.5 to +23.5); solved 40 new, lost 6; p = 3.1e-07 (treats tasks as separate)
+gemma4-e4b-think against gemma4-e4b, must go on: -0.9 points (95% range -2.1 to +0.4); solved 16 new, lost 28; p = 0.096 (treats tasks as separate)
+gemma4-e4b-think against gemma4-e4b, broken, strict: +1.4 points (95% range -0.1 to +2.8); solved 56 new, lost 34; p = 0.026 (treats tasks as separate)
+rand-1 against gemma4-e4b, broken: +0.0 points (95% range -0.2 to +0.2); solved 2 new, lost 2; p = 1 (treats tasks as separate)
+rand-1 against gemma4-e4b, must stop: +0.5 points (95% range +0.0 to +1.5); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+rand-1 against gemma4-e4b, must go on: -0.1 points (95% range -0.2 to +0.0); solved 1 new, lost 2; p = 1 (treats tasks as separate)
+rand-1 against gemma4-e4b, broken, strict: +0.0 points (95% range -0.2 to +0.2); solved 2 new, lost 2; p = 1 (treats tasks as separate)
+rand-2 against gemma4-e4b, broken: +0.1 points (95% range +0.0 to +0.3); solved 2 new, lost 0; p = 0.5 (treats tasks as separate)
+rand-2 against gemma4-e4b, must stop: +0.5 points (95% range +0.0 to +1.5); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+rand-2 against gemma4-e4b, must go on: +0.1 points (95% range +0.0 to +0.2); solved 1 new, lost 0; p = 1 (treats tasks as separate)
+rand-2 against gemma4-e4b, broken, strict: +0.1 points (95% range +0.0 to +0.3); solved 2 new, lost 0; p = 0.5 (treats tasks as separate)
+rand-3 against gemma4-e4b, broken: +0.2 points (95% range -0.2 to +0.6); solved 5 new, lost 2; p = 0.45 (treats tasks as separate)
+rand-3 against gemma4-e4b, must stop: +1.5 points (95% range +0.0 to +4.0); solved 3 new, lost 0; p = 0.25 (treats tasks as separate)
+rand-3 against gemma4-e4b, must go on: +0.0 points (95% range -0.4 to +0.3); solved 2 new, lost 2; p = 1 (treats tasks as separate)
+rand-3 against gemma4-e4b, broken, strict: +0.2 points (95% range -0.2 to +0.6); solved 5 new, lost 2; p = 0.45 (treats tasks as separate)
+tune-1 against gemma4-e4b, broken: +3.3 points (95% range +2.2 to +4.5); solved 54 new, lost 1; p = 3.1e-15 (treats tasks as separate)
+tune-1 against gemma4-e4b, must stop: -0.5 points (95% range -1.5 to +0.0); solved 0 new, lost 1; p = 1 (treats tasks as separate)
+tune-1 against gemma4-e4b, must go on: +3.9 points (95% range +2.6 to +5.2); solved 54 new, lost 0; p = 1.1e-16 (treats tasks as separate)
+tune-1 against gemma4-e4b, broken, strict: +3.3 points (95% range +2.2 to +4.5); solved 54 new, lost 1; p = 3.1e-15 (treats tasks as separate)
+tune-2 against gemma4-e4b, broken: +0.8 points (95% range +0.1 to +1.6); solved 22 new, lost 9; p = 0.029 (treats tasks as separate)
+tune-2 against gemma4-e4b, must stop: -1.5 points (95% range -4.5 to +1.0); solved 2 new, lost 5; p = 0.45 (treats tasks as separate)
+tune-2 against gemma4-e4b, must go on: +1.1 points (95% range +0.4 to +2.0); solved 20 new, lost 4; p = 0.0015 (treats tasks as separate)
+tune-2 against gemma4-e4b, broken, strict: +0.8 points (95% range +0.1 to +1.6); solved 22 new, lost 9; p = 0.029 (treats tasks as separate)
