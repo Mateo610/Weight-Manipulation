@@ -333,15 +333,65 @@ coming back. It is fitted on `fix-d`'s own saved BFCL runs, even-numbered tasks 
 - It passes if, on the 400 odd-numbered tasks, it solves at least 90% of what `fix-d` solves and hits the step
   limit in at most 10%.
 
-Results: not run yet. The first attempt, on 25 December, stopped at once because it was started with the wrong Python.
-No test ran, so nothing was learned from it and the rules stand.
-
 **8-bit files.** Added after the 4-bit result was known, and before running this. The same two models in 8-bit (Q8_0),
 in the same program, on the same 800 tasks. This shows whether the loss comes from 4-bit or from the program, because
 8-bit changes the weights very little.
 
 - It passes, and an 8-bit file may be released, if the gain is at least 81 tasks, as before.
 - If it fails too, the program may be the cause, and the 4-bit result above is not to be trusted until that is checked.
+
+### Results
+
+The first attempt, on 25 December, stopped at once because it was started with the wrong Python. No test ran. These are
+from the second start, the same day.
+
+| BFCL v4 multi-turn, 800 tasks | Solved | Calls per task | Hits step limit |
+| --- | ---: | ---: | ---: |
+| Original | 128 (16.0%) | 4.2 | 1% |
+| Original + loop guard | 128 (16.0%) | 4.1 | 0% |
+| `fix-d` | 236 (29.5%) | 10.8 | 19% |
+| **`fix-d` + loop guard** | **243 (30.4%)** | 10.6 | **8%** |
+| `tune-1` (fine-tuned on the same scenes) | 179 (22.4%) | 5.7 | 1% |
+| `tune-2` (fine-tuned, with quitting scenes) | 71 (8.9%) | 5.6 | 2% |
+| Original, 8-bit | 123 (15.4%) | | 0% |
+| `fix-d`, 8-bit | 230 (28.8%) | | 17% |
+
+**Loop guard: passed** (needed 224 solved and 10% or less). The extra 7 tasks could be chance (+0.9 points, range
+-0.4 to +2.1). It does nothing for the original.
+
+**8-bit: passed.** The gain is 107 tasks against 108 at full size, in the same program that ran the 4-bit files. So the
+loss in 4-bit comes from 4-bit, not from the program.
+
+**Fine-tuning: mixed.** On BFCL `fix-d` beats `tune-1` by 7.1 points (range 3.5 to 10.9). `tune-2` does worse than the
+original. But on our hidden scenes both fine-tunes do better than `fix-d`:
+
+| Hidden scenes | Original | `fix-d` | `tune-1` | `tune-2` |
+| --- | ---: | ---: | ---: | ---: |
+| Fixes the error | 0% | 67% | 77% | 82% |
+| Does another step first | 16% | 76% | 95% | 95% |
+| Stops when it should | 100% | 98% | 100% | 100% |
+| Knows when to quit | 99% | 8% | 64% | 95% |
+
+So good scores on our own scenes did not carry over to BFCL for the fine-tunes. `tune-1` solves 95 of 96 tasks in Retry,
+Repeat or Quit, against 93 for `fix-d`; `tune-2` solves 72. Maths and instruction following are close to the original for
+both. Each fine-tune was trained once, with ordinary settings, in 15 and 33 minutes. A better-tuned one might win.
+
+**Second edit: not saved.** None of the 12 settings met the bar. The closest (layer 27, gain 2) stopped 72% of loops but
+kept 95% of useful calls, where 97% was needed.
+
+## A gentler second edit, and sizes between 4 and 8 bits
+
+Rules written before running either (25 December 2026). Commands: `tonight.sh`.
+
+**Second edit, round two.** Twelve weaker settings, at layers 23, 25 and 27, because the earliest layer did best in round
+one. They are checked on more moments (up to 288 instead of 150). The bar is unchanged: stop at least 50% of loops and keep at
+least 97% of useful calls. The final rule is unchanged too: on the 400 odd-numbered BFCL tasks, solve at least 90% of what
+`fix-d` solves and hit the step limit in at most 10%. This makes 24 settings tried in all.
+
+**6-bit and 5-bit files.** Same test and same rule as before: a size passes if the gain is at least 81 tasks. The smallest
+size that passes may be released.
+
+Results: not run yet.
 
 ## The finding
 
@@ -388,7 +438,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |

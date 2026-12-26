@@ -5,6 +5,7 @@
   python fourbit.py make             original-q4 and fix-d-q4
   python fourbit.py make --whole     fix-d-q4w: 4-bit, but with the one edited matrix left at 16 bits
   python fourbit.py make --eight     original-q8 and fix-d-q8: 8-bit files, about 60% larger
+  python fourbit.py make --size q6   the same at 6 bits (q5 for 5 bits)
   python fourbit.py verdict          does fix-d keep its gain in 4 bits? The rule is in README.md
 
 Files go to 4bit/ (not in git). hunt.py and bench.py can then test them by name.
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE, CUDA, OUT = HERE / "bench" / "llama.cpp", HERE / "bench" / "cuda", HERE / "4bit"
 URL, COMMIT = "https://github.com/ggml-org/llama.cpp", "3f463db4e79139350ce5ab235de63bcc4bb5efdd"
 BASE = "google/gemma-4-E4B-it"
+KINDS = {"q4": "Q4_K_M", "q5": "Q5_K_M", "q6": "Q6_K", "q8": "Q8_0"}
 KEEP = 0.75                                         # share of the full-size gain that the small file must keep
 
 
@@ -106,15 +108,15 @@ def setup():
     return server
 
 
-def make(whole, eight=False):
+def make(whole, size="q4"):
     server = setup()
     OUT.mkdir(exist_ok=True)
     from huggingface_hub import snapshot_download
     edit = json.loads((HERE / "repair" / "fix-d" / "edit.json").read_text())
     jobs = {"fix-d-q4w": HERE / "repair" / "fix-d"} if whole else {
         "original-q4": Path(snapshot_download(BASE, local_files_only=True)), "fix-d-q4": HERE / "repair" / "fix-d"}
-    if eight:
-        jobs = {"fix-d-q8": HERE / "repair" / "fix-d", "original-q8": Path(snapshot_download(BASE, local_files_only=True))}
+    if size != "q4":
+        jobs = {f"fix-d-{size}": HERE / "repair" / "fix-d", f"original-{size}": Path(snapshot_download(BASE, local_files_only=True))}
     subprocess.run([server, "--version"])
     for name, folder in jobs.items():
         small, big = OUT / f"{name}.gguf", OUT / f"{folder.name if folder.name == 'fix-d' else 'original'}.bf16.gguf"
@@ -126,7 +128,7 @@ def make(whole, eight=False):
                 Path(f"{big}.partial").rename(big)
             extra = [f"--tensor-type=blk.{l}.ffn_down=f16" for l in edit["layers"]] if whole else []
             extra = [x for e in extra for x in e.split("=", 1)]
-            run(SOURCE / "build" / "bin" / "llama-quantize", *extra, big, f"{small}.partial", "Q8_0" if eight else "Q4_K_M")
+            run(SOURCE / "build" / "bin" / "llama-quantize", *extra, big, f"{small}.partial", KINDS[size])
             Path(f"{small}.partial").rename(small)
             if name.startswith("original"):
                 big.unlink()                            # 16 GB, not needed again
@@ -137,7 +139,7 @@ def make(whole, eight=False):
 def register(name, folder, file, server):
     table = HERE / "models-edited.json"
     models = [m for m in (json.loads(table.read_text()) if table.exists() else []) if m["name"] != name]
-    models.append({"name": name, "id": folder, "gguf": file, "server": server, "max_len": 32768, "slots": 4 if name.endswith("q8") else 6,
+    models.append({"name": name, "id": folder, "gguf": file, "server": server, "max_len": 32768, "slots": 4 if name.endswith(("q6", "q8")) else 6,
                    "modes": {"no_think": {"enable_thinking": False}}})
     table.write_text(json.dumps(models, indent=1))
 
@@ -149,10 +151,12 @@ def solved(name, out=Path("benchmarks")):
 
 def verdict():
     big, big_fix, small = solved("gemma4-e4b"), solved("fix-d"), solved("original-q4")
-    if (eight := solved("original-q8")) and len(eight) == len(solved("fix-d-q8")) == len(big):
-        gain = sum(solved("fix-d-q8").values()) - sum(eight.values())
-        print(f"fix-d-q8: {sum(eight.values())} -> {sum(solved('fix-d-q8').values())}, gain {gain}: "
-              f"{'passes' if gain >= KEEP * (sum(big_fix.values()) - sum(big.values())) else 'fails'}. " + bench.versus(eight, solved("fix-d-q8")))
+    for size in ("q8", "q6", "q5"):
+        plain, fix = solved(f"original-{size}"), solved(f"fix-d-{size}")
+        if len(plain) == len(fix) == len(big):
+            gain = sum(fix.values()) - sum(plain.values())
+            print(f"fix-d-{size}: {sum(plain.values())} -> {sum(fix.values())}, gain {gain}: "
+                  f"{'passes' if gain >= KEEP * (sum(big_fix.values()) - sum(big.values())) else 'fails'}. " + bench.versus(plain, fix))
     need = KEEP * (sum(big_fix.values()) - sum(big.values()))
     print(f"full size: {sum(big.values())} -> {sum(big_fix.values())} of {len(big)}; 4-bit must gain at least {need:.0f}")
     share = sum(small.values()) / max(1, len(small))
@@ -178,5 +182,6 @@ if __name__ == "__main__":
     p.add_argument("command", choices=["setup", "make", "verdict"])
     p.add_argument("--whole", action="store_true", help="leave the edited matrix at 16 bits")
     p.add_argument("--eight", action="store_true", help="8-bit files")
+    p.add_argument("--size", choices=list(KINDS), default="q4")
     a = p.parse_args()
-    {"setup": setup, "make": lambda: make(a.whole, a.eight), "verdict": verdict}[a.command]()
+    {"setup": setup, "make": lambda: make(a.whole, "q8" if a.eight else a.size), "verdict": verdict}[a.command]()

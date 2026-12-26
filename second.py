@@ -3,6 +3,7 @@
 
   python second.py states        rebuild the moments to learn from (no GPU)
   python second.py fit           try each setting and save the best as fix-2, if one is good enough
+  python second.py gentler       a second round: weaker settings, checked on more moments
   python second.py verdict       did it work? The rule is in README.md
 
 Earlier attempts were fitted on our own scenes and then held back on real tasks. This one is fitted on fix-d's own
@@ -145,6 +146,11 @@ def fit(model="repair/fix-d", device="cuda", layers=LAYERS, gains=GAINS, sizes=N
     repair.save_weights(src, Path("repair") / NAME, {(best[0]["layer"], "mlp.down_proj"): best[1]}, {"base": "fix-d", **best[0]})
 
 
+def gentler():
+    """Round two. The first round's best setting kept 95% of useful calls, just under the bar, and earlier layers did better."""
+    fit(layers=(23, 25, 27), gains=(.5, 1.0, 1.5, 2.0), sizes={"fit": (99, 113, 120, 80), "check": (71, 117, 100, 0)})
+
+
 def verdict():
     half = lambda name: {r["id"]: r for r in bench.lines(Path(f"benchmarks/bfcl__{name}.jsonl")) if bench.in_half(r["id"], "final")}
     old, new = half("fix-d"), half(NAME)
@@ -157,7 +163,7 @@ def verdict():
 
 
 if __name__ == "__main__":
-    commands = {"states": states, "fit": fit, "verdict": verdict}
+    commands = {"states": states, "fit": fit, "gentler": gentler, "verdict": verdict}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]]()
