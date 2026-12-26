@@ -54,3 +54,30 @@ fix-2-q6
   bfcl 750/800 done, about 6 min left
   bfcl 800/800 done, about 0 min left
 
+pushed: Add fix-2 q6 results
+=== fix-2 in q4
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+version: 0.8.0-dev (build 1, commit 060b2fe)
+built with GNU 13.3.0 for Linux x86_64
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/fix-2.bf16.gguf /home/mateo610/Desktop/hunt/4bit/fix-2-q4.gguf.partial Q4_K_M
+made fix-2-q4.gguf: 5.33 GB
+
+fix-2-q4
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/fix-2-q4.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  bfcl 50/800 done, about 96 min left
+  bfcl 100/800 done, about 77 min left
+  bfcl 150/800 done, about 62 min left
+  bfcl 200/800 done, about 60 min left
+  bfcl 250/800 done, about 59 min left
+  bfcl 300/800 done, about 54 min left
+  bfcl 350/800 done, about 48 min left
+  bfcl 400/800 done, about 43 min left
+  bfcl 450/800 done, about 40 min left
+  bfcl 500/800 done, about 34 min left
+  bfcl 550/800 done, about 28 min left
+  bfcl 600/800 done, about 23 min left
+  bfcl 650/800 done, about 18 min left
+  bfcl 700/800 done, about 12 min left
+  bfcl 750/800 done, about 6 min left
+  bfcl 800/800 done, about 0 min left
+
