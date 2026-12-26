@@ -1,0 +1,18 @@
+=== waiting for its turn since Sat Dec 26 04:58:20 AM EST 2026
+=== started Sat Dec 26 04:58:20 AM EST 2026
+2000 tasks; {'C1': 500, 'C2': 500, 'C3': 500, 'C4': 500}
+reference answers that pass where nothing breaks: 50 of 50
+ToolMaze is ready
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  maze 200/2000 done, about 17 min left
+  maze 400/2000 done, about 14 min left
+  maze 600/2000 done, about 12 min left
+  maze 800/2000 done, about 11 min left
+  maze 1000/2000 done, about 9 min left
+  maze 1200/2000 done, about 8 min left
+  maze 1400/2000 done, about 6 min left
+  maze 1600/2000 done, about 4 min left
+  maze 1800/2000 done, about 2 min left
+  maze 2000/2000 done, about 0 min left
