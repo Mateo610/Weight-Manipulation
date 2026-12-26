@@ -1,0 +1,19 @@
+=== waiting for its turn since Sat Dec 26 05:13:59 PM EST 2026
+=== started Sat Dec 26 05:13:59 PM EST 2026
+=== part 1: why the edits do not fire on ToolMaze
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  maze 200/200 done, about 0 min left
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 1082/2076 [00:00<00:00, 10812.97it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10262.89it/s]
+[W1226 17:18:32.567609628 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 301989888 bytes (free: 77529088, total: 25286672384).
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 1102/2076 [00:00<00:00, 11017.04it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 10973.41it/s]
+[W1226 17:22:27.798420200 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 301989888 bytes (free: 268894208, total: 25286672384).
+RIGHT AFTER AN ERROR
+                             moments   trigger  original calls  fix-d calls
+our scenes                        60      1.00              0%         100%
+BFCL                              60      0.58             17%          95%
+ToolMaze                          60      0.03             80%          83%
+ToolMaze, no instructions         60      0.34             97%         100%
+ToolMaze, BFCL wording            60      0.03             75%          73%
+trigger: average strength, where our own scenes are 1.00. calls: starts another tool call, whichever tool it is.

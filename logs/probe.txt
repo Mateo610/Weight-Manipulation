@@ -1,0 +1,8 @@
+RIGHT AFTER AN ERROR
+                             moments   trigger  original calls  fix-d calls
+our scenes                        60      1.00              0%         100%
+BFCL                              60      0.58             17%          95%
+ToolMaze                          60      0.03             80%          83%
+ToolMaze, no instructions         60      0.34             97%         100%
+ToolMaze, BFCL wording            60      0.03             75%          73%
+trigger: average strength, where our own scenes are 1.00. calls: starts another tool call, whichever tool it is.
