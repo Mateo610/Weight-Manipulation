@@ -1,1 +1,29 @@
 === waiting for its turn since Sat Dec 26 03:41:01 AM EST 2026
+=== started Sat Dec 26 10:13:31 AM EST 2026
+=== fix-2 in q8
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+version: 0.8.0-dev (build 1, commit 060b2fe)
+built with GNU 13.3.0 for Linux x86_64
+  $ /home/mateo610/venv/bin/python /home/mateo610/Desktop/hunt/bench/llama.cpp/convert_hf_to_gguf.py /home/mateo610/Desktop/hunt/repair/fix-2 --outtype bf16 --outfile /home/mateo610/Desktop/hunt/4bit/fix-2.bf16.gguf.partial
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/fix-2.bf16.gguf /home/mateo610/Desktop/hunt/4bit/fix-2-q8.gguf.partial Q8_0
+made fix-2-q8.gguf: 8.00 GB
+
+fix-2-q8
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/fix-2-q8.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 4 -c 131072 --swa-full --no-context-shift
+  bfcl 50/800 done, about 85 min left
+  bfcl 100/800 done, about 72 min left
+  bfcl 150/800 done, about 59 min left
+  bfcl 200/800 done, about 57 min left
+  bfcl 250/800 done, about 54 min left
+  bfcl 300/800 done, about 52 min left
+  bfcl 350/800 done, about 45 min left
+  bfcl 400/800 done, about 42 min left
+  bfcl 450/800 done, about 37 min left
+  bfcl 500/800 done, about 32 min left
+  bfcl 550/800 done, about 26 min left
+  bfcl 600/800 done, about 21 min left
+  bfcl 650/800 done, about 16 min left
+  bfcl 700/800 done, about 11 min left
+  bfcl 750/800 done, about 5 min left
+  bfcl 800/800 done, about 0 min left
+

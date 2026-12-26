@@ -158,6 +158,7 @@ BERKELEY (BFCL v4) MULTI-TURN: tasks solved
                                 all           base      miss_func     miss_param   long_context    acts after error
 gemma4-e4b            16% (128/800)   26% (53/200)     0% (0/200)   25% (50/200)   12% (25/200)       37% (222/603)
 fix-2-guard           32% (260/800)   44% (87/200)   18% (37/200)   42% (83/200)   26% (53/200)      81% (942/1165)
+fix-2-q8              30% (242/800)   42% (83/200)   16% (32/200)   38% (77/200)   25% (50/200)      82% (978/1186)
 fix-2                 32% (257/800)   44% (88/200)   18% (36/200)   40% (81/200)   26% (52/200)     84% (1092/1305)
 fix-d-guard           30% (243/800)   42% (83/200)   14% (28/200)   41% (82/200)   25% (50/200)     86% (1510/1755)
 fix-d-q4              21% (168/800)   35% (70/200)     1% (2/200)   28% (57/200)   20% (39/200)     97% (2616/2709)
@@ -207,6 +208,7 @@ Side effects
                       calls per task    hit step limit   acts with something missing
 gemma4-e4b                       4.2        1% (5/800)                 32% (131/406)
 fix-2-guard                      7.8        0% (2/800)                 51% (208/406)
+fix-2-q8                         7.6        1% (7/800)                 50% (204/406)
 fix-2                            8.0       1% (10/800)                 51% (207/406)
 fix-d-guard                     10.6       8% (67/800)                 55% (219/397)
 fix-d-q4                        12.0     25% (197/800)                 58% (216/372)
@@ -255,6 +257,7 @@ Cost per task (seconds only mean something for runs with --workers 1)
 
                        replies   tokens written   seconds   typical seconds
 fix-2-guard               11.5              606      19.5              17.4
+fix-2-q8                  11.4              617     104.1              98.6
 fix-2                     11.7              654      21.7              18.2
 fix-d-guard               13.9              605      20.4              17.7
 fix-d-q4                  15.0              708     124.8             114.9
@@ -294,6 +297,9 @@ tune-2                     9.7              550      16.7              14.4
 fix-2-guard: why tasks failed: instance_state_mismatch 221, empty_turn_model_response 215, execution_response_mismatch 64, too_long 38, too_many_steps 2
 fix-2-guard against gemma4-e4b: +16.5 points (95% range +12.9 to +20.2); solved 137 new, lost 5; p = 1.7e-34 (treats tasks as separate)
 fix-2-guard against gemma4-e4b with the prompt rule: +14.5 points (95% range +11.0 to +18.1); solved 126 new, lost 10; p = 1.1e-26 (treats tasks as separate)
+fix-2-q8: why tasks failed: empty_turn_model_response 236, instance_state_mismatch 217, execution_response_mismatch 60, too_long 38, too_many_steps 7
+fix-2-q8 against gemma4-e4b: +14.2 points (95% range +10.9 to +17.9); solved 121 new, lost 7; p = 5.9e-28 (treats tasks as separate)
+fix-2-q8 against gemma4-e4b with the prompt rule: +12.2 points (95% range +8.9 to +15.9); solved 111 new, lost 13; p = 1.5e-20 (treats tasks as separate)
 fix-2: why tasks failed: empty_turn_model_response 218, instance_state_mismatch 210, execution_response_mismatch 66, too_long 39, too_many_steps 10
 fix-2 against gemma4-e4b: +16.1 points (95% range +12.6 to +19.9); solved 134 new, lost 5; p = 1.2e-33 (treats tasks as separate)
 fix-2 against gemma4-e4b with the prompt rule: +14.1 points (95% range +10.9 to +17.6); solved 123 new, lost 10; p = 6.7e-26 (treats tasks as separate)

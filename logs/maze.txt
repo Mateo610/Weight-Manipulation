@@ -189,3 +189,6 @@ tune-2 against gemma4-e4b, broken: +0.8 points (95% range +0.1 to +1.6); solved 
 tune-2 against gemma4-e4b, must stop: -1.5 points (95% range -4.5 to +1.0); solved 2 new, lost 5; p = 0.45 (treats tasks as separate)
 tune-2 against gemma4-e4b, must go on: +1.1 points (95% range +0.4 to +2.0); solved 20 new, lost 4; p = 0.0015 (treats tasks as separate)
 tune-2 against gemma4-e4b, broken, strict: +0.8 points (95% range +0.1 to +1.6); solved 22 new, lost 9; p = 0.029 (treats tasks as separate)
+pushed: Finish ToolMaze
+=== finished Sat Dec 26 10:13:23 AM EST 2026
+To bring Pablo back: systemctl --user start pablo-swap pablo-tts
