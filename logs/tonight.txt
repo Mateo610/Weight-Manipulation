@@ -393,3 +393,39 @@ fix-d-q6
   bfcl 750/800 done, about 6 min left
   bfcl 800/800 done, about 0 min left
 
+pushed: Add q6 results
+=== part 2: q5 files
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+version: 0.8.0-dev (build 1, commit 060b2fe)
+built with GNU 13.3.0 for Linux x86_64
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/fix-d.bf16.gguf /home/mateo610/Desktop/hunt/4bit/fix-d-q5.gguf.partial Q5_K_M
+made fix-d-q5.gguf: 5.75 GB
+  $ /home/mateo610/venv/bin/python /home/mateo610/Desktop/hunt/bench/llama.cpp/convert_hf_to_gguf.py /home/mateo610/.cache/huggingface/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c --outtype bf16 --outfile /home/mateo610/Desktop/hunt/4bit/original.bf16.gguf.partial
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/original.bf16.gguf /home/mateo610/Desktop/hunt/4bit/original-q5.gguf.partial Q5_K_M
+made original-q5.gguf: 5.75 GB
+
+original-q5
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/original-q5.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  bfcl 50/800 done, about 39 min left
+  bfcl 100/800 done, about 36 min left
+  bfcl 150/800 done, about 34 min left
+  bfcl 200/800 done, about 36 min left
+  bfcl 250/800 done, about 35 min left
+  bfcl 300/800 done, about 32 min left
+  bfcl 350/800 done, about 29 min left
+  bfcl 400/800 done, about 28 min left
+  bfcl 450/800 done, about 23 min left
+  bfcl 500/800 done, about 20 min left
+  bfcl 550/800 done, about 17 min left
+  bfcl 600/800 done, about 14 min left
+  bfcl 650/800 done, about 10 min left
+  bfcl 700/800 done, about 7 min left
+  bfcl 750/800 done, about 3 min left
+  bfcl 800/800 done, about 0 min left
+
+
+fix-d-q5
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/fix-d-q5.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 6 -c 196608 --swa-full --no-context-shift
+  bfcl 50/800 done, about 108 min left
+  bfcl 100/800 done, about 85 min left
+  bfcl 150/800 done, about 67 min left
