@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  24%|██▎       | 490/2076 [00:00<00:00, 4850.38it/s]Loading weights:  47%|████▋     | 976/2076 [00:00<00:00, 3355.77it/s]Loading weights:  64%|██████▍   | 1338/2076 [00:00<00:00, 2712.18it/s]Loading weights:  81%|████████▏ | 1689/2076 [00:00<00:00, 2929.26it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 3264.80it/s]
+fit {'guess': 100, 'ask': 48, 'first': 100, 'go': 100, 'end': 100} check {'guess': 100, 'first': 100, 'go': 100}
+[W1226 17:24:41.086623021 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 272629760 bytes (free: 148176896, total: 25286672384).
+[W1226 17:26:01.164602914 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 348127232 bytes (free: 309657600, total: 25286672384).
+853s to measure fix-2
+{'layer': 19, 'gain': 0.5, 'guesses stopped': 1.1, 'useful calls kept': 100.0, 'first moves kept': 99.0}
+{'layer': 19, 'gain': 1.0, 'guesses stopped': 5.3, 'useful calls kept': 100.0, 'first moves kept': 99.0}
+{'layer': 19, 'gain': 1.5, 'guesses stopped': 6.4, 'useful calls kept': 99.0, 'first moves kept': 99.0}
+{'layer': 19, 'gain': 2.0, 'guesses stopped': 5.3, 'useful calls kept': 99.0, 'first moves kept': 98.0}
+{'layer': 21, 'gain': 0.5, 'guesses stopped': 7.4, 'useful calls kept': 100.0, 'first moves kept': 92.0}
+{'layer': 21, 'gain': 1.0, 'guesses stopped': 18.1, 'useful calls kept': 100.0, 'first moves kept': 89.0}
+{'layer': 21, 'gain': 1.5, 'guesses stopped': 25.5, 'useful calls kept': 99.0, 'first moves kept': 86.0}
+{'layer': 21, 'gain': 2.0, 'guesses stopped': 27.7, 'useful calls kept': 98.0, 'first moves kept': 83.0}
+{'layer': 23, 'gain': 0.5, 'guesses stopped': 13.8, 'useful calls kept': 100.0, 'first moves kept': 97.0}
+{'layer': 23, 'gain': 1.0, 'guesses stopped': 30.9, 'useful calls kept': 99.0, 'first moves kept': 93.0}
+{'layer': 23, 'gain': 1.5, 'guesses stopped': 41.5, 'useful calls kept': 92.9, 'first moves kept': 87.0}
+{'layer': 23, 'gain': 2.0, 'guesses stopped': 57.4, 'useful calls kept': 84.8, 'first moves kept': 82.0}
+{'layer': 25, 'gain': 0.5, 'guesses stopped': 21.3, 'useful calls kept': 100.0, 'first moves kept': 98.0}
+{'layer': 25, 'gain': 1.0, 'guesses stopped': 37.2, 'useful calls kept': 98.0, 'first moves kept': 93.0}
+{'layer': 25, 'gain': 1.5, 'guesses stopped': 50.0, 'useful calls kept': 91.9, 'first moves kept': 80.0}
+{'layer': 25, 'gain': 2.0, 'guesses stopped': 60.6, 'useful calls kept': 89.9, 'first moves kept': 78.0}
+No setting stops 30% of guesses while keeping 97% of useful calls, so nothing was saved.
