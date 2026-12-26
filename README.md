@@ -427,15 +427,30 @@ Rules written before running these (26 December 2026). Commands: `last.sh`.
 - **Random second edits.** Five edits on top of `fix-d` with the same matrix, size and trigger as `fix-2`'s second edit,
   but a random push. It passes if `fix-2` solves more odd-numbered tasks than all five.
 
-### Results so far
+### Results
 
 | BFCL v4 multi-turn, 800 tasks | File | Original | `fix-2` | Gain (97 needed) |
 | --- | ---: | ---: | ---: | ---: |
 | 8-bit | 8.0 GB | 123 (15.4%) | 242 (30.3%) | +119, passed |
 | 6-bit | 6.2 GB | 127 (15.9%) | 249 (31.1%) | +122, passed |
-| 4-bit | 5.3 GB | 117 (14.6%) | still running | |
+| 4-bit | 5.3 GB | 117 (14.6%) | 196 (24.5%) | +79, failed |
 
-Random second edits: still running.
+**Random second edits: passed, but only just.** `fix-2` solves more odd-numbered tasks than all five, by 2 tasks in the
+closest case.
+
+| On top of `fix-d` | 400 odd-numbered tasks | All 800 | Hits step limit |
+| --- | ---: | ---: | ---: |
+| Nothing (`fix-d`) | 116 | 236 | 18.9% |
+| **The real second edit (`fix-2`)** | **130** | 257 | **1.2%** |
+| Random 1 | 111 | 229 | 17.0% |
+| Random 2 | 128 | **261** | 5.2% |
+| Random 3 | 114 | 230 | 19.4% |
+| Random 4 | 106 | 231 | 23.8% |
+| Random 5 | 112 | 230 | 15.1% |
+
+Four of the five do nothing useful. Random 2 scores as well as `fix-2`, and slightly higher on all 800. So with only five to
+compare, chance cannot be ruled out for the second edit's gain in tasks solved. What none of them matches is the drop in runs
+that hit the step limit. The first edit's gain does not depend on this: it beat 20 of 20 random edits by a wide margin.
 
 ## A third benchmark: ToolMaze
 
