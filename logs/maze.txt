@@ -44,3 +44,43 @@ fix-d-guard
   maze 1600/2000 done, about 4 min left
   maze 1800/2000 done, about 2 min left
   maze 2000/2000 done, about 0 min left
+pushed: Add ToolMaze: --only fix-d --guard
+
+rand-1
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-1 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  maze 200/2000 done, about 17 min left
+  maze 400/2000 done, about 14 min left
+  maze 600/2000 done, about 12 min left
+  maze 800/2000 done, about 11 min left
+  maze 1000/2000 done, about 9 min left
+  maze 1200/2000 done, about 8 min left
+  maze 1400/2000 done, about 6 min left
+  maze 1600/2000 done, about 4 min left
+  maze 1800/2000 done, about 2 min left
+  maze 2000/2000 done, about 0 min left
+
+rand-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-2 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  maze 200/2000 done, about 17 min left
+  maze 400/2000 done, about 14 min left
+  maze 600/2000 done, about 12 min left
+  maze 800/2000 done, about 11 min left
+  maze 1000/2000 done, about 9 min left
+  maze 1200/2000 done, about 8 min left
+  maze 1400/2000 done, about 6 min left
+  maze 1600/2000 done, about 4 min left
+  maze 1800/2000 done, about 2 min left
+  maze 2000/2000 done, about 0 min left
+
+rand-3
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/rand-3 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  maze 200/2000 done, about 17 min left
+  maze 400/2000 done, about 14 min left
+  maze 600/2000 done, about 12 min left
+  maze 800/2000 done, about 11 min left
+  maze 1000/2000 done, about 9 min left
+  maze 1200/2000 done, about 8 min left
+  maze 1400/2000 done, about 6 min left
+  maze 1600/2000 done, about 4 min left
+  maze 1800/2000 done, about 2 min left
+  maze 2000/2000 done, about 0 min left
