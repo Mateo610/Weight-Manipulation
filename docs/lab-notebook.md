@@ -696,7 +696,10 @@ so), and an 8-bit file.
 - Rule 2 passes: 0.5% and 0.4% of tasks hit the step limit.
 - Rule 4 passes: 2 of 2,130 matrices differ, 0.66% of all numbers.
 - Rule 5 passes: with the printed code the original asks for the date again, and ours calls the tool with 06.10.2027.
-- Rule 3, thinking on and the 8-bit file: not finished yet.
+- Rule 3 passes: 13.8% → 15.6%, so 1.8 points more. It also uses the right tool more often (72.7% → 77.8%), and with the twelve other wordings
+  it solves 44 of 200 against 18.
+- **All five rules pass, so `careful-aimed` is published.**
+- Thinking on and the 8-bit file, which have no rule here: not finished yet.
 
 ## The finding
 
