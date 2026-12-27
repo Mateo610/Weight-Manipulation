@@ -99,7 +99,7 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 | Q8_0 | 8.0 GB | 15.4% | **26.9%** |
 | Q6_K | 6.2 GB | 15.9% | **27.3%** |
 
-4-bit is not offered, because an earlier version lost too much of the gain there.
+4-bit is not offered: it scores 22.8% (original 14.6%), which keeps too little of the gain.
 
 ## More
 

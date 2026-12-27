@@ -21,7 +21,7 @@ giving up. It is Gemma 4 E4B with two weight matrices edited and no training.
 
 - Turn thinking off, and use Gemma's own tool format. That is what the edits were made for.
 - Text only. The image and audio parts are not included.
-- 4-bit is not offered, because an earlier version lost too much of the gain there.
+- 4-bit is not offered: it scores 22.8% (original 14.6%), which keeps too little of the gain.
 - Limits and all other results are on the [main page](https://huggingface.co/Mateo610/Rebound-gemma-4-E4B).
 
 Made with llama.cpp. Changed from the original: `mlp.down_proj.weight` in layers 23 and 29, then made smaller. Apache 2.0, the same licence as

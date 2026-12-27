@@ -701,6 +701,8 @@ so), and an 8-bit file.
 - **All five rules pass, so `careful-aimed` is published.**
 - With thinking on, which had no rule: 247 of 800 against 260 for the original (-1.6 points, 95% range -4.1 to +0.9). So no gain there, and no clear harm.
 - The 8-bit file passes: 123 → 215 of 800 (15.4% → 26.9%), a gain of 92 tasks where 79 were needed.
+- The 4-bit file fails: 117 → 182 of 800 (14.6% → 22.8%), a gain of 65 where 79 were needed. It acts with something missing 42.1% of the time
+  (original at 4-bit: 33.7%) and hits the step limit in 3.2% of tasks (0.4%). It is not offered.
 
 ## The finding
 

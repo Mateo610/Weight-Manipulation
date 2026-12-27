@@ -86,7 +86,7 @@ GGUF files, run in llama.cpp and scored on all 800 BFCL tasks against the origin
 | --- | ---: | ---: | ---: | ---: |
 | 8-bit | 8.0 GB | 15.4% | 30.3% | **26.9%** |
 | 6-bit | 6.2 GB | 15.9% | 31.1% | **27.3%** |
-| 4-bit | 5.3 GB | 14.6% | 24.5%, loses too much | not planned |
+| 4-bit | 5.3 GB | 14.6% | 24.5% | 22.8%, loses too much, so not offered |
 
 ## Get the model
 
