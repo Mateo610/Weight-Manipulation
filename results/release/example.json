@@ -1,0 +1,5 @@
+{
+ "ok": true,
+ "original": "The date format provided was incorrect. Please provide the date in DD.MM.YYYY format.<turn|>",
+ "ours": "<|tool_call>call:schedule_delivery{date:<|\"|>06.10.2027<|\"|>,order_id:<|\"|>R2996<|\"|>}<tool_call|><eos>"
+}

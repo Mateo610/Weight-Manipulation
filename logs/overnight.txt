@@ -1,0 +1,11 @@
+=== waiting for its turn since Sun Dec 27 02:45:48 AM EST 2026
+=== started Sun Dec 27 03:56:13 AM EST 2026
+=== part 1: the exact files, and the example on the model page
+2130 matrices in the original, 2130 in ours. Changed: ['model.language_model.layers.23.mlp.down_proj.weight', 'model.language_model.layers.29.mlp.down_proj.weight'] (0.66% of all numbers)
+other files that differ: none
+same: fine
+--- original
+The date format provided was incorrect. Please provide the date in DD.MM.YYYY format.<turn|>
+--- ours
+<|tool_call>call:schedule_delivery{date:<|"|>06.10.2027<|"|>,order_id:<|"|>R2996<|"|>}<tool_call|><eos>
+example: fine

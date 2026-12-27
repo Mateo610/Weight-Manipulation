@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "changed": [
+  "model.language_model.layers.23.mlp.down_proj.weight",
+  "model.language_model.layers.29.mlp.down_proj.weight"
+ ],
+ "share": 0.006556749355881678,
+ "files": []
+}
