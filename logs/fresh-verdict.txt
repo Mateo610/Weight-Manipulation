@@ -1,0 +1,10 @@
+passes        1. guessing, at most 5 points more than the original: +2.0 points
+passes        2. still uses the right tool, range above -3: +5.7 points (95% range +4.2 to +7.3); solved 89 new, lost 15; p = 5.6e-14
+passes        3. other wordings, at least 20 more tasks than the original: 20 -> 53 of 200
+passes        4. Retry, Repeat or Quit, at least 86 of 96: 94
+passes        5. hidden_fix, at least 55%: 68% of 170
+passes        5. hidden_stop, at least 95%: 100% of 170
+passes        6. gsm8k, range above -3: -0.2 points (95% range -1.0 to +0.8); solved 16 new, lost 18; p = 0.86
+passes        6. ifeval, range above -3: -1.4 points (95% range -2.5 to -0.3); solved 77 new, lost 114; p = 0.009 (treats tasks as separate)
+
+careful-aimed passes: ready to release

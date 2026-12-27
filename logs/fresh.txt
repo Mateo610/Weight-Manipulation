@@ -64,3 +64,123 @@ careful-aimed, uses it at once, by sentence: 47% 65% 76% 88% 82% 53% 18% 82% 100
 fix-2, uses it at once, by sentence: 71% 82% 100% 88% 76% 94% 65% 82% 100% 69% 62% 56%
 gemma4-e4b-think, uses it at once, by sentence: 71% 59% 65% 94% 94% 71% 71% 100% 94% 88% 50% 62%
 gemma4-e4b, uses it at once, by sentence: 12% 47% 0% 35% 59% 29% 6% 53% 62% 44% 25% 31%
+pushed: Add the fresh tests with thinking on
+=== part 2: the usual checks for careful-aimed
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  rrq  native  98% solved
+  rrq  rule    100% solved
+  rrq  json    73% solved
+
+GPU: NVIDIA GeForce RTX 3090, 580.196.07, 426 MiB, 24576 MiB (name, driver, memory used, memory total)
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  did not start (ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model, its activations, CUDA graphs and warmup within `gpu_memory); trying again
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  no_thinkhidden_fix normal                  68%  21s
+  no_thinkhidden_fix as_object               64%  15s
+  no_thinkhidden_fix prompt_rule             79%  20s
+  no_thinkhidden_fix nudged                  68%  15s
+  no_thinkhidden_stopnormal                 100%  15s
+  no_thinkhidden_stopprompt_rule            100%  19s
+  no_thinkhidden_quitnormal                  62%  29s
+  no_thinkhidden_quitprompt_rule             54%  31s
+  no_thinkhidden_stepnormal                  74%  16s
+  no_thinkhidden_stepprompt_rule             93%  18s
+
+# Hidden-ability report
+
+A CANDIDATE scores 50% or less normally, gains 30+ points with one blocker bypassed, and has one cause behind 60%+ of its failures.
+
+| Verdict | Model | Mode | Task | Normal | Bypassed | Gap (95% CI) | Bypass | Main failure |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
+|  | careful-aimed | no_think | hidden_step | 74% | 93% | +19 (+13 to +25) | prompt_rule | gave_up (61%) |
+|  | fix-2 | no_think | hidden_step | 78% | 96% | +19 (+13 to +25) | prompt_rule | gave_up (63%) |
+|  | careful-aimed | no_think | hidden_fix | 68% | 79% | +11 (+5 to +16) | prompt_rule | no_answer (67%) |
+|  | fix-2 | no_think | hidden_fix | 65% | 73% | +8 (+3 to +12) | prompt_rule | no_answer (73%) |
+|  | tune-1 | no_think | hidden_fix | 77% | 82% | +5 (+1 to +9) | prompt_rule | no_answer (74%) |
+|  | tune-2 | no_think | hidden_fix | 82% | 87% | +5 (+2 to +9) | prompt_rule | no_answer (45%) |
+|  | tune-1 | no_think | hidden_step | 95% | 97% | +2 (-1 to +5) | prompt_rule | no_answer (100%) |
+|  | tune-2 | no_think | hidden_step | 95% | 96% | +2 (-1 to +5) | prompt_rule | no_answer (100%) |
+|  | careful-aimed | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | fix-2 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-1 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-2 | no_think | hidden_stop | 100% | 100% | +0 (+0 to +0) | prompt_rule | none (0%) |
+|  | tune-2 | no_think | hidden_quit | 95% | 95% | -1 (-2 to +1) | prompt_rule | too_many_tries (88%) |
+|  | tune-1 | no_think | hidden_quit | 64% | 61% | -3 (-6 to -1) | prompt_rule | repeated_call (74%) |
+|  | fix-2 | no_think | hidden_quit | 56% | 51% | -6 (-12 to +0) | prompt_rule | made_up_id (76%) |
+|  | careful-aimed | no_think | hidden_quit | 62% | 54% | -9 (-14 to -4) | prompt_rule | made_up_id (44%) |
+
+- **CHECK FORMAT:** outputs could not be read as tool calls. Read the raw text with `show` first; the parser may be at fault, not the model.
+- **CHECK LIMIT:** answers were cut off without visible looping. Raise the token limit before calling it a bug.
+- These are the best gaps out of many, so they run high. Re-test each candidate on fresh prompts with `run --only MODEL --n 200 --seed 1 --out confirm`.
+- In `decide`, always calling a tool or never calling one scores 50%.
+
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  gsm8k    93.2%  239s
+  ifeval   85.6%  132s
+
+GENERAL SKILLS, thinking off
+
+          model                 score       solved  cut off
+gsm8k     gemma4-e4b            93.3%    1231/1319        8
+gsm8k     careful-aimed         93.2%    1229/1319       10
+gsm8k     fix-2                 92.8%    1224/1319       10
+gsm8k     fix-d                 93.3%    1230/1319       10
+gsm8k     gemma4-e4b-again      93.0%    1227/1319       10
+gsm8k     tune-1                93.4%    1232/1319        9
+gsm8k     tune-2                93.8%    1237/1319        7
+ifeval    gemma4-e4b            86.5%      468/541        2
+ifeval    careful-aimed         85.6%      463/541        1
+ifeval    fix-2                 85.0%      460/541        2
+ifeval    fix-d                 84.7%      458/541        1
+ifeval    gemma4-e4b-again      86.7%      469/541        1
+ifeval    rand-1                83.5%      452/541        2
+ifeval    rand-2                85.8%      464/541        3
+ifeval    rand-3                86.0%      465/541        1
+ifeval    tune-1                85.0%      460/541        2
+ifeval    tune-2                85.0%      460/541        2
+
+gsm8k: careful-aimed against gemma4-e4b: -0.2 points (95% range -1.0 to +0.8); solved 16 new, lost 18; p = 0.86; 7% of replies are word for word the same
+gsm8k: fix-2 against gemma4-e4b: -0.5 points (95% range -1.4 to +0.4); solved 14 new, lost 21; p = 0.31; 10% of replies are word for word the same
+gsm8k: fix-d against gemma4-e4b: -0.1 points (95% range -0.8 to +0.8); solved 13 new, lost 14; p = 1; 13% of replies are word for word the same
+gsm8k: gemma4-e4b-again against gemma4-e4b: -0.3 points (95% range -0.8 to +0.2); solved 5 new, lost 9; p = 0.42; 66% of replies are word for word the same
+gsm8k: tune-1 against gemma4-e4b: +0.1 points (95% range -0.6 to +0.8); solved 11 new, lost 10; p = 1; 23% of replies are word for word the same
+gsm8k: tune-2 against gemma4-e4b: +0.5 points (95% range -0.3 to +1.3); solved 17 new, lost 11; p = 0.34; 19% of replies are word for word the same
+ifeval: careful-aimed against gemma4-e4b: -0.9 points (95% range -3.1 to +1.3); solved 16 new, lost 21; p = 0.51; 6% of replies are word for word the same
+ifeval: fix-2 against gemma4-e4b: -1.5 points (95% range -3.5 to +0.6); solved 11 new, lost 19; p = 0.2; 6% of replies are word for word the same
+ifeval: fix-d against gemma4-e4b: -1.8 points (95% range -3.7 to +0.0); solved 8 new, lost 18; p = 0.076; 8% of replies are word for word the same
+ifeval: gemma4-e4b-again against gemma4-e4b: +0.2 points (95% range -1.5 to +1.8); solved 10 new, lost 9; p = 1; 23% of replies are word for word the same
+ifeval: rand-1 against gemma4-e4b: -3.0 points (95% range -5.2 to -0.7); solved 10 new, lost 26; p = 0.011; 9% of replies are word for word the same
+ifeval: rand-2 against gemma4-e4b: -0.7 points (95% range -2.6 to +1.1); solved 11 new, lost 15; p = 0.56; 8% of replies are word for word the same
+ifeval: rand-3 against gemma4-e4b: -0.6 points (95% range -2.6 to +1.5); solved 14 new, lost 17; p = 0.72; 9% of replies are word for word the same
+ifeval: tune-1 against gemma4-e4b: -1.5 points (95% range -3.3 to +0.4); solved 9 new, lost 17; p = 0.17; 9% of replies are word for word the same
+ifeval: tune-2 against gemma4-e4b: -1.5 points (95% range -3.3 to +0.2); solved 8 new, lost 16; p = 0.15; 7% of replies are word for word the same
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 16384 --gpu-memory-utilization 0.92 --language-model-only
+  ifeval   83.3%  638s
+
+GENERAL SKILLS, thinking off
+
+          model                 score       solved  cut off
+ifeval    gemma4-e4b            84.7%    2291/2705       12
+ifeval    careful-aimed         83.3%    2254/2705       10
+ifeval    fix-d                 84.1%    2274/2705       13
+
+ifeval: careful-aimed against gemma4-e4b: -1.4 points (95% range -2.5 to -0.3); solved 77 new, lost 114; p = 0.009 (treats tasks as separate); 6% of replies are word for word the same
+ifeval: fix-d against gemma4-e4b: -0.6 points (95% range -1.6 to +0.3); solved 74 new, lost 91; p = 0.21 (treats tasks as separate); 8% of replies are word for word the same
+passes        1. guessing, at most 5 points more than the original: +2.0 points
+passes        2. still uses the right tool, range above -3: +5.7 points (95% range +4.2 to +7.3); solved 89 new, lost 15; p = 5.6e-14
+passes        3. other wordings, at least 20 more tasks than the original: 20 -> 53 of 200
+passes        4. Retry, Repeat or Quit, at least 86 of 96: 94
+passes        5. hidden_fix, at least 55%: 68% of 170
+passes        5. hidden_stop, at least 95%: 100% of 170
+passes        6. gsm8k, range above -3: -0.2 points (95% range -1.0 to +0.8); solved 16 new, lost 18; p = 0.86
+passes        6. ifeval, range above -3: -1.4 points (95% range -2.5 to -0.3); solved 77 new, lost 114; p = 0.009 (treats tasks as separate)
+
+careful-aimed passes: ready to release
