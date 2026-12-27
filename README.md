@@ -8,7 +8,7 @@ benchmark, with no training.**
   <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, first edit only 29.5%, both edits 32.1%, original with thinking on 32.5%">
 </picture>
 
-> **Status, late December 2026:** the main results are in. A more careful version looks promising but still needs a fresh test,
+> **Status, late December 2026:** the main results are in. A more careful version looks promising but still needs a last round of tests on fresh questions,
 > and the model is not released yet. Unfinished parts are marked ⏳.
 
 ## The bug

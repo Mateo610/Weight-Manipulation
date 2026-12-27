@@ -629,6 +629,31 @@ The rule stands, so this is a fail. Afterwards, not planned in advance:
 - BFCL announces an added tool with the same sentence every time, and `careful-aimed` was fitted on BFCL's even-numbered tasks. So part
   of its gain could depend on that wording. The odd-numbered tasks have also been used many times. Both need a fresh test.
 
+## The last tests before a release
+
+`careful-aimed` missed its rule on BFCL by a little, and BFCL cannot settle it: the version was fitted on half of its tasks, and the other
+half has been used many times. So it gets new questions. Rules written before running any of this (27 December 2026). Commands: `fresh.sh`.
+
+- **When2Call** (NVIDIA, never used here before): 3,394 single requests. In 1,295 the right tool and every detail are there, in 1,037 the
+  tool is missing, in 1,062 a detail is. Only the first move is scored: does it call a tool? The original When2Call is multiple choice, so
+  our numbers are not comparable with published ones. The 258 prompts that come with no tools at all are left out. The requests come from the
+  single-request part of BFCL, a different part from the one used here.
+- **Other wordings**: BFCL's 200 tasks where a missing tool is added mid-chat, with twelve sentences of our own in place of BFCL's one.
+
+`careful-aimed` is released only if all of these hold:
+
+1. When2Call: it acts with something missing at most 5 points more often than the original.
+2. When2Call: it uses the right tool about as often as the original where everything is there (95% range of the change above -3 points).
+3. Other wordings: it solves at least 20 of the 200 tasks more than the original. (With BFCL's sentence: 39 against 0.)
+4. Retry, Repeat or Quit: at least 86 of 96 (the original: 71).
+5. Hidden scenes: fixes at least 55% of fixable errors (the original: 0%) and stops at 95% or more of errors that cannot be fixed.
+6. GSM8K and IFEval: 95% range of the change above -3 points. For IFEval this uses five replies per prompt, because one is too noisy.
+
+`fix-2` and the original with thinking on take the first two tests as well, for comparison. How often it quits hopeless tasks is reported
+without a rule. If all six hold, the 6-bit file is made and offered if it keeps 75% of the gain at the same size, the same rule as before.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead

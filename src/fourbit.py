@@ -160,12 +160,11 @@ def verdict():
             gain = sum(fix.values()) - sum(plain.values())
             print(f"fix-d-{size}: {sum(plain.values())} -> {sum(fix.values())}, gain {gain}: "
                   f"{'passes' if gain >= KEEP * (sum(big_fix.values()) - sum(big.values())) else 'fails'}. " + bench.versus(plain, fix))
-    second = solved("fix-2")
-    for size in ("q8", "q6", "q5", "q4"):
-        plain, fix = solved(f"original-{size}"), solved(f"fix-2-{size}")
+    for of, size in [(m, z) for m in ("fix-2", "careful-aimed") for z in ("q8", "q6", "q5", "q4")]:
+        second, plain, fix = solved(of), solved(f"original-{size}"), solved(f"{of}-{size}")
         if len(plain) == len(fix) == len(big) == len(second):
             gain, want = sum(fix.values()) - sum(plain.values()), KEEP * (sum(second.values()) - sum(big.values()))
-            print(f"fix-2-{size}: {sum(plain.values())} -> {sum(fix.values())}, gain {gain} (needs {want:.0f}): "
+            print(f"{of}-{size}: {sum(plain.values())} -> {sum(fix.values())}, gain {gain} (needs {want:.0f}): "
                   f"{'passes' if gain >= want else 'fails'}. " + bench.versus(plain, fix))
     need = KEEP * (sum(big_fix.values()) - sum(big.values()))
     print(f"full size: {sum(big.values())} -> {sum(big_fix.values())} of {len(big)}; 4-bit must gain at least {need:.0f}")

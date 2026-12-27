@@ -15,6 +15,7 @@ Raw output, one folder per set of tests. To print a table again, for example:
 | `final` | The hidden scenes, run once after the first edit was final |
 | `extra` | The hidden scenes for later versions: both edits and the two fine-tunes |
 | `skills`, `skills_more`, `skills_qwen`, `skills_tools` | Maths, instruction following and ordinary tool use |
+| `fresh` | The last tests before a release: When2Call (`when2call__`) and other wordings when a tool is added (`wording__`) |
 | `scan` | Ten other small models, checked for the same bug |
 | `first_hunt` | The first search for unused skills, across several models and tasks |
 | `errors`, `errors_t1` | The bug itself, measured on 180 prompts (`t1` means temperature 1.0) |

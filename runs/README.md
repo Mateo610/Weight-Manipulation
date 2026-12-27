@@ -18,3 +18,4 @@ one before. To make and score the edits yourself, the commands in the main [READ
 | `last.sh` | Both edits in smaller files, and five random second edits |
 | `third.sh`, `fourth.sh` | A third edit against guessing (failed twice), and why ToolMaze did not move |
 | `sharp.sh`, `careful.sh` | Making the first edit respond only after errors |
+| `fresh.sh` | The last tests before a release, on questions nothing was fitted on |

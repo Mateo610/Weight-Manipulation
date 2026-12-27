@@ -272,7 +272,7 @@ def play_bfcl(model, entry):
     for t, said in enumerate(entry["question"]):
         if t in entry["late"]:
             tools += entry["late"][t]
-            said = [{"role": "user", "content": NEW_TOOLS}]
+            said = [{"role": "user", "content": entry.get("new_tools", NEW_TOOLS)}]
         msgs += said
         turns.append([])
         seen = []
@@ -316,13 +316,13 @@ def score_bfcl(name, entry, turns):
     return verdict["valid"], verdict.get("error_type", "ok").split(":")[-1]
 
 
-def run_bfcl(model, out, args):
+def run_bfcl(model, out, args, entries=None, tag="bfcl"):
     model.max_tokens = 4096 if args.think else 1024
     if args.rule:                                   # the original with one line of advice in the prompt
         model.spec = {**model.spec, "name": model.spec["name"] + "-rule", "rule": True, "id": model.spec["id"]}
-    path = out / f"bfcl__{model.spec['name']}.jsonl"
+    path = out / f"{tag}__{model.spec['name']}.jsonl"
     have = {r["id"] for r in lines(path)} if path.exists() else set()
-    entries = bfcl_entries()
+    entries = entries or bfcl_entries()
     if args.limit:
         entries = [e for s in BFCL_SETS for e in [x for x in entries if x["set"] == s][::200 // args.limit][:args.limit]]
     todo = [e for e in entries if e["id"] not in have and in_half(e["id"], args.half)]
@@ -352,9 +352,9 @@ def run_bfcl(model, out, args):
                 errors.append(repr(job.exception())[:300])
             if n % 50 == 0 or n == len(todo):
                 left = (time.time() - began) / n * (len(todo) - n) / 60
-                print(f"  bfcl {n}/{len(todo)} done, about {left:.0f} min left", flush=True)
+                print(f"  {tag} {n}/{len(todo)} done, about {left:.0f} min left", flush=True)
     if errors:
-        print(f"  bfcl {len(errors)} tasks failed to run and will be tried again next time: {errors[0]}", flush=True)
+        print(f"  {tag} {len(errors)} tasks failed to run and will be tried again next time: {errors[0]}", flush=True)
 
 
 class Replay(Model):
