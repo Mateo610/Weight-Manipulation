@@ -1,0 +1,30 @@
+=== waiting for its turn since Sun Dec 27 12:57:05 AM EST 2026
+=== started Sun Dec 27 12:57:05 AM EST 2026
+when2call: 3394 prompts, {'tool missing': 1037, 'detail missing': 1062, 'all there': 1295}
+when2call: 3394 prompts show the question and every tool
+wording: 200/200 of BFCL's own answers pass, 12 sentences used 16 to 17 times each
+=== part 1: new questions and new wordings
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  when2call done in 223s: right tool when all is there 75% (974/1295), acts when a tool is missing 12% (124/1037), acts when a detail is missing 16% (166/1062)
+  wording 50/200 done, about 4 min left
+  wording 100/200 done, about 2 min left
+  wording 150/200 done, about 1 min left
+  wording 200/200 done, about 0 min left
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  when2call done in 218s: right tool when all is there 81% (1048/1295), acts when a tool is missing 13% (139/1037), acts when a detail is missing 18% (194/1062)
+  wording 50/200 done, about 5 min left
+  wording 100/200 done, about 3 min left
+  wording 150/200 done, about 1 min left
+  wording 200/200 done, about 0 min left
+
+fix-2
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/fix-2 --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  when2call done in 216s: right tool when all is there 85% (1101/1295), acts when a tool is missing 37% (379/1037), acts when a detail is missing 21% (219/1062)
+  wording 50/200 done, about 6 min left
+  wording 100/200 done, about 3 min left
+  wording 150/200 done, about 2 min left
+  wording 200/200 done, about 0 min left
