@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 456/2076 [00:00<00:00, 4538.41it/s]Loading weights:  49%|████▉     | 1023/2076 [00:00<00:00, 5199.89it/s]Loading weights:  98%|█████████▊| 2040/2076 [00:00<00:00, 7465.27it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 6833.83it/s]
+fit {'after': 120, 'guess': 69, 'ask': 59, 'first': 120, 'go': 76} check {'after': 120, 'guess': 73, 'first': 120, 'go': 80}
+[W1226 22:22:28.153679237 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 274464768, total: 25286672384).
+[W1226 22:23:03.193823099 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 350224384 bytes (free: 205258752, total: 25286672384).
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  55%|█████▍    | 1138/2076 [00:00<00:00, 11377.54it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 11241.94it/s]
+[W1226 22:27:59.785118650 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 314572800 bytes (free: 217841664, total: 25286672384).
+[W1226 22:28:34.801122992 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 350224384 bytes (free: 215744512, total: 25286672384).
+674s to measure. fix-2 guesses at 70 of the 73 moments, the original at 44; 27 are caused by the edits
+trigger before: {'after': 1.0, 'guess': 0.56, 'ask': 0.29, 'first': 0.34, 'go': 0.55}
+{'ridge': 0.001, 'strength': 1.0, 'extra guesses removed': 81.5, 'retries kept': 98.2, 'useful calls kept': 83.5, 'first moves kept': 90.0, 'trigger': {'after': 1.0, 'guess': 0.0, 'ask': 0.0, 'first': 0.0, 'go': 0.0}}
+{'ridge': 0.001, 'strength': 1.25, 'extra guesses removed': 81.5, 'retries kept': 98.2, 'useful calls kept': 84.8, 'first moves kept': 89.2, 'trigger': {'after': 1.0, 'guess': 0.0, 'ask': 0.0, 'first': 0.0, 'go': 0.0}}
+{'ridge': 0.01, 'strength': 1.0, 'extra guesses removed': 85.2, 'retries kept': 98.2, 'useful calls kept': 83.5, 'first moves kept': 90.0, 'trigger': {'after': 1.0, 'guess': 0.0, 'ask': 0.0, 'first': 0.0, 'go': 0.0}}
+{'ridge': 0.01, 'strength': 1.25, 'extra guesses removed': 81.5, 'retries kept': 98.2, 'useful calls kept': 84.8, 'first moves kept': 90.0, 'trigger': {'after': 1.0, 'guess': 0.0, 'ask': 0.0, 'first': 0.0, 'go': 0.0}}
+{'ridge': 0.1, 'strength': 1.0, 'extra guesses removed': 85.2, 'retries kept': 98.2, 'useful calls kept': 83.5, 'first moves kept': 91.7, 'trigger': {'after': 0.99, 'guess': 0.02, 'ask': -0.0, 'first': 0.0, 'go': 0.02}}
+{'ridge': 0.1, 'strength': 1.25, 'extra guesses removed': 81.5, 'retries kept': 98.2, 'useful calls kept': 86.1, 'first moves kept': 91.7, 'trigger': {'after': 0.99, 'guess': 0.02, 'ask': -0.0, 'first': 0.0, 'go': 0.02}}
+No setting removes 50% of extra guesses while keeping 97% of useful calls, so nothing was saved.
