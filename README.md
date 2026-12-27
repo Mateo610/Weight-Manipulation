@@ -10,7 +10,7 @@ score on a public benchmark.**
 
 > **Status, 27 December 2026:** the final version, **Rebound**, passed all its tests. It is not published yet. Unfinished parts are marked ⏳.
 
-## The bug
+## The original bug
 
 When a tool rejects a call and says what to fix, Google's Gemma 4 E4B often stops, even when it has everything it needs:
 
@@ -135,5 +135,5 @@ By Matt Kraus, working with Claude (Anthropic).
 [Same Error, Different Recovery](https://arxiv.org/abs/2611.11581) and [Retry, Repeat or Quit](https://arxiv.org/abs/2612.08648) study how other
 models react to tool errors, and an earlier [GitHub issue](https://github.com/DevelopSolutionsLLC/ailocal/issues/84) noted Gemma 4 E4B giving up after one.
 
-⏳ Licence for this code: to be added. Gemma 4 is under Apache 2.0. Gemma is a trademark of Google LLC. This project is not affiliated with
+Copyright 2026 Matt Kraus. The code is under the [Apache 2.0 licence](LICENSE), and so is Gemma 4. Gemma is a trademark of Google LLC. This project is not affiliated with
 or endorsed by Google.

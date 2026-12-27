@@ -23,7 +23,7 @@ training**: no gradients, no fine-tuning, under 1% of the numbers in the model.
 
 When2Call is scored on the model's first move, not as multiple choice.
 
-## The bug
+## The original bug
 
 > **User:** Schedule delivery of order R2996 for October 6, 2027.<br>
 > **Tool:** Invalid date format. Dates must be written as DD.MM.YYYY.<br>
@@ -87,7 +87,6 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 - It guesses slightly more when something is missing. Ask the user before payments, deletions or anything else permanent.
 - It quits hopeless tasks less often: 62%, against 99% for the original. Use a step limit.
 - It follows detailed instructions slightly worse: 83.3% on IFEval, against 84.7%. Maths is unchanged.
-- It only helps with Gemma's own tool format, and not with every kind of broken tool: an earlier version did not improve on ToolMaze.
 - ⏳ Thinking on. Images and audio were not tested.
 
 ## Smaller files
