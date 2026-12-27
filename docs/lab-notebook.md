@@ -672,6 +672,25 @@ without a rule. If all six hold, the 6-bit file is made and offered if it keeps 
 
 The 6-bit file: not finished yet.
 
+## Normal settings, and the files to publish
+
+Until here every tool test used the likeliest word each time (temperature 0). Most apps do not, and Google recommends temperature 1.0,
+top_p 0.95 and top_k 64 for Gemma 4. Rules written before running this (27 December 2026). Commands: `overnight.sh`.
+
+`careful-aimed` is published only if all of these hold:
+
+1. BFCL with those settings, 800 tasks run twice for each model: it keeps at least 75% of its gain at temperature 0, so at least 79 of 800
+   more than the original, on average.
+2. In both of those runs at most 5% of tasks hit the step limit.
+3. When2Call with those settings: it acts with something missing at most 5 points more often than the original.
+4. In the files to publish, everything except the two edited matrices is identical to Google's.
+5. The code printed on the model page runs as it is and shows the fix.
+
+Also run, without a rule: `careful-aimed` with thinking on (if it is clearly worse than the original with thinking on, the model page will say
+so), and an 8-bit file.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead

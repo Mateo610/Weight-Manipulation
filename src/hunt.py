@@ -251,7 +251,8 @@ class Model:
         body = {"model": self.spec["id"], "prompt": self.render(msgs, tools),
                 "max_tokens": self.max_tokens, "temperature": self.spec.get("temperature", 0), "seed": self.spec.get("seed", 0),
                 "skip_special_tokens": False,      # some call markers are special tokens
-                "add_special_tokens": False}       # the template already added them
+                "add_special_tokens": False,       # the template already added them
+                **{k: self.spec[k] for k in ("top_p", "top_k") if k in self.spec}}
         req = urllib.request.Request(self.url + "/v1/completions", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})
         for attempt in range(3):

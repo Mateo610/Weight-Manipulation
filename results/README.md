@@ -16,6 +16,7 @@ Raw output, one folder per set of tests. To print a table again, for example:
 | `extra` | The hidden scenes for later versions: both edits and the two fine-tunes |
 | `skills`, `skills_more`, `skills_qwen`, `skills_tools` | Maths, instruction following and ordinary tool use |
 | `fresh` | The last tests before a release: When2Call (`when2call__`) and other wordings when a tool is added (`wording__`) |
+| `release` | Checks on the files to publish |
 | `scan` | Ten other small models, checked for the same bug |
 | `first_hunt` | The first search for unused skills, across several models and tasks |
 | `errors`, `errors_t1` | The bug itself, measured on 180 prompts (`t1` means temperature 1.0) |
@@ -26,4 +27,4 @@ Raw output, one folder per set of tests. To print a table again, for example:
 
 Names: `gemma4-e4b` is the original, `fix-d` the first edit, `fix-2` both edits, `rand-1` to `rand-20` random versions of the first edit,
 `rand2-1` to `rand2-5` random versions of the second, `tune-1` and `tune-2` the fine-tunes. The ending `-q8`, `-q6`, `-q5` or `-q4` means a smaller file,
-`-guard` a loop guard around the model, and `-think` thinking on.
+`-guard` a loop guard around the model, `-think` thinking on, and `-n1` or `-n2` normal sampling settings.

@@ -522,7 +522,12 @@ def pick(out, names, fallback, need, most_stuck):
 
 
 # --------------------------------------------------------------------- running
+NORMAL = {"temperature": 1.0, "top_p": 0.95, "top_k": 64}      # what Google recommends for Gemma 4, and what most apps use
+
+
 def run_model(spec, args, out, make_model=Model):
+    if args.normal is not None:
+        spec = {**spec, **NORMAL, "name": f"{spec['name']}-n{args.normal}", "seed": args.normal}
     proc, log, url = None, None, args.server
     try:
         if not url:
@@ -557,6 +562,7 @@ def main():
     p.add_argument("--server", help="use a vLLM server that is already running (needs one --only)")
     p.add_argument("--rule", action="store_true", help="bfcl only: add our one-line prompt rule (saved as NAME-rule)")
     p.add_argument("--think", action="store_true", help="turn thinking on (saved as NAME-think)")
+    p.add_argument("--normal", type=int, metavar="SEED", help="normal sampling settings, not the likeliest word each time (saved as NAME-nSEED)")
     p.add_argument("--guard", action="store_true", help="end a turn when the same error comes back three times (saved as NAME-guard)")
     p.add_argument("--half", choices=["choose", "final"], help="bfcl only: even-numbered tasks, or odd-numbered ones")
     p.add_argument("--base", default="gemma4-e4b", help="the model the others are compared with")

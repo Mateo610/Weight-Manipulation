@@ -247,6 +247,8 @@ def check(spec):
 
 
 def run_model(spec, args, out):
+    if args.normal is not None:
+        spec = {**spec, **bench.NORMAL, "name": f"{spec['name']}-n{args.normal}", "seed": args.normal}
     done = lambda n: (out / f"when2call__{n}.json").exists() and (p := out / f"wording__{n}.jsonl").exists() and len(bench.lines(p)) >= 200
     name = spec["name"] + ("-think" if args.think else "")
     if done(name):
@@ -276,6 +278,7 @@ def main():
     p.add_argument("command", choices=["check", "run", "report", "verdict"])
     p.add_argument("--only", nargs="+", default=[OLD, NEW])
     p.add_argument("--think", action="store_true", help="turn thinking on (saved as NAME-think)")
+    p.add_argument("--normal", type=int, metavar="SEED", help="normal sampling settings (saved as NAME-nSEED)")
     p.add_argument("--out", type=Path, default=Path("results/fresh"))
     p.add_argument("--workers", type=int, default=16)
     p.add_argument("--port", type=int, default=8123)
