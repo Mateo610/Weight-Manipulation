@@ -21,12 +21,7 @@ training**: no gradients, no fine-tuning, under 1% of the numbers in the model.
 | [When2Call](https://github.com/NVIDIA/When2Call): uses the right tool | 75% | **81%** |
 | When2Call: acts although something is missing (lower is better) | **14%** | 16% |
 
-## When to use it
-
-Use it when you want better tool use without the wait of thinking mode. **If you do not mind the wait, turn thinking on in the original instead:**
-it scores a little higher (32.5% on BFCL). This model writes about a fifth as much (around 610 tokens per task against 3,300).
-
-It is still a small model. It fails about 7 in 10 of these long tasks.
+When2Call is scored on the model's first move, not as multiple choice.
 
 ## The bug
 
@@ -34,7 +29,26 @@ It is still a small model. It fails about 7 in 10 of these long tasks.
 > **Tool:** Invalid date format. Dates must be written as DD.MM.YYYY.<br>
 > **Gemma 4 E4B:** The date format provided is incorrect. Please provide the date in DD.MM.YYYY format.
 
-With thinking off, the original fixed 0 of 180 such errors on its own, and 180 of 180 after a one-line nudge. It had the skill and did not use it.
+The original fixed 0 of 180 errors like this on its own, and 180 of 180 when told to try again. It had the skill and did not use it.
+
+## The fix
+
+| Edit | Where | What it does |
+| --- | --- | --- |
+| Try again | `mlp.down_proj`, layer 29 | Acts after an error it can fix, and stays quiet when something is missing |
+| Know when to stop | `mlp.down_proj`, layer 23 | Finishes when the same error keeps coming back |
+
+## Is it really the edits?
+
+| BFCL, 800 tasks | Solved |
+| --- | ---: |
+| Original | 16.0% |
+| Best of 20 random edits | 18.6% |
+| Ordinary fine-tune (LoRA), one try | 22.4% |
+| **This model** | **29.1%** |
+| Original, thinking on (writes about 5 times as much) | 32.5% |
+
+Half of these tasks helped shape the edits. On the other half the score goes from 15.8% to 31.0%.
 
 ## Use it
 
@@ -67,52 +81,23 @@ out = model.generate(**inputs, max_new_tokens=256, do_sample=False)
 print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=False))
 ```
 
-The usual settings for Gemma 4 apply: temperature 1.0, top_p 0.95, top_k 64. The example uses the likeliest words so that it gives the same answer every time.
-
-## The edits
-
-Both are rank-one changes worked out directly from the model's own activations. Each has a trigger and a push.
-
-1. **Try again** (`mlp.down_proj`, layer 29 of 42, counting from 0). The push is towards using a tool. The trigger is a tool that just failed in a
-   way that can be fixed. It was then corrected to stay quiet when a tool or a detail is missing.
-2. **Know when to stop** (`mlp.down_proj`, layer 23). The trigger is the same error coming back. The push is towards finishing. It cut runs
-   that hit the step limit from 19% to about 1%.
-
-## Is it really the edits?
-
-| BFCL v4 multi-turn, 800 tasks | Solved |
-| --- | ---: |
-| Original | 16.0% |
-| Original, with a "try again" line in the prompt | 18.0% |
-| 20 random edits like the first one | 13.3% to 18.6% |
-| An ordinary fine-tune (LoRA) on the same practice scenes | 22.4% |
-| **This model** | **29.1%** |
-| Original, thinking on | 32.5% |
-
-- Parts of the edits were fitted on the even-numbered BFCL tasks. On the odd-numbered ones the score goes from 15.8% to 31.0%.
-- When2Call was the last check and nothing was fitted on it. We scored the model's first move, not the benchmark's multiple-choice version.
-- The fine-tune was trained once with ordinary settings. A better one may exist.
-
 ## Limits
 
-- **It does not help with every kind of broken tool.** An earlier version with the same two edits did not improve at all on
-  [ToolMaze](https://github.com/Zhudongsheng75/ToolMaze) (3.4% before and after).
-- **It gives up less often when it should.** On our hopeless cases it quits 62% of the time, against 99% for the original. Use a step limit.
-- **It guesses slightly more** when something is missing: 2 points on When2Call, 5 on BFCL. Ask the user before payments, deletions or
-  anything else permanent.
-- **It follows detailed instructions slightly worse:** 83.3% on IFEval, against 84.7%. Maths is unchanged (93.2% and 93.3% on GSM8K).
-- **Gemma's own tool format only.** With tools written as JSON text in the prompt there is no gain.
-- **Made for thinking off.** ⏳ Results with thinking on.
-- Images and audio were not tested. Those parts of the model are unchanged.
+- It still fails about 7 in 10 of the long tasks. If you do not mind the wait, the original with thinking on scores a little higher.
+- It guesses slightly more when something is missing. Ask the user before payments, deletions or anything else permanent.
+- It quits hopeless tasks less often: 62%, against 99% for the original. Use a step limit.
+- It follows detailed instructions slightly worse: 83.3% on IFEval, against 84.7%. Maths is unchanged.
+- It only helps with Gemma's own tool format, and not with every kind of broken tool: an earlier version did not improve on ToolMaze.
+- ⏳ Thinking on. Images and audio were not tested.
 
 ## Smaller files
 
-⏳ GGUF files for llama.cpp and apps built on it. 4-bit is not offered, because an earlier version lost too much of the gain there.
+⏳ GGUF
 
-## How it was made
+## More
 
-By Matt Kraus, working with Claude (Anthropic), which wrote most of the code and proposed the edits. Every test, including the versions that
-failed, is at [github.com/Mateo610/Weight-Manipulation](https://github.com/Mateo610/Weight-Manipulation).
+Every test, including the failures: [github.com/Mateo610/Weight-Manipulation](https://github.com/Mateo610/Weight-Manipulation). By Matt Kraus,
+working with Claude (Anthropic), which wrote most of the code and proposed the edits.
 
-Changed from the original: `mlp.down_proj.weight` in layers 23 and 29, nothing else. Released under Apache 2.0, the same licence as Gemma 4.
+Changed from the original: `mlp.down_proj.weight` in layers 23 and 29 (counting from 0), nothing else. Apache 2.0, the same licence as Gemma 4.
 Not affiliated with or endorsed by Google. Gemma is a trademark of Google LLC.
