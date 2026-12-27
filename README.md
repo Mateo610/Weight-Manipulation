@@ -520,6 +520,38 @@ The same run also measures how strongly the first edit's trigger responds right 
 on ToolMaze, to see why it did not fire there. That measurement changes nothing. From here on ToolMaze is no longer untouched, so
 any later edit that uses it needs another benchmark as its test.
 
+### Results, round one
+
+**Third edit: not saved.** None of the 16 settings met the bar. Stopping more guesses also stopped useful first moves:
+
+| Layer, gain | Guesses stopped (30% needed) | Useful calls kept (97%) | Useful first moves kept (97%) |
+| --- | ---: | ---: | ---: |
+| 25, 0.5 | 21% | 100% | 98% |
+| 25, 1.0 | 37% | 98% | 93% |
+| 23, 1.0 | 31% | 99% | 93% |
+| 21, 2.0 | 28% | 98% | 83% |
+| 19, 1.5 | 6% | 99% | 99% |
+
+**Why the edits do not fire on ToolMaze.** Right after an error, 60 moments each:
+
+| | Trigger strength | Original makes another call | `fix-d` makes another call |
+| --- | ---: | ---: | ---: |
+| Our own scenes | 1.00 | 0% | 100% |
+| BFCL | 0.58 | 17% | 95% |
+| ToolMaze | 0.03 | 80% | 83% |
+| ToolMaze without its instructions | 0.34 | 97% | 100% |
+| ToolMaze with BFCL's error wording | 0.03 | 75% | 73% |
+
+ToolMaze's instructions almost silence the trigger. The wording of the error does not matter. But a stronger trigger would not
+help much, because the original already makes another call 80% of the time, and 97% without the instructions. It just makes the wrong
+one. These edits decide whether to act, not which action to take, so ToolMaze is out of reach for them.
+
+### Round two
+
+Rules written before running it (26 December 2026). Commands: `fourth.sh`. Each later layer did better in round one, up to the last
+one tried, so this tries layers 27, 29, 31 and 33 with four strengths, and learns from more first moves. The bar and the final
+rule are the same as in round one. This makes 32 settings tried for the third edit. If none passes, work on it stops here.
+
 Results: not run yet.
 
 ## The finding
@@ -568,7 +600,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `fourth.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |

@@ -3,6 +3,7 @@
 
   python third.py states         rebuild the moments to learn from (no GPU)
   python third.py fit            try each setting and save the best as fix-3, if one is good enough
+  python third.py later          a second round: later layers, and more first moves to learn from
   python third.py verdict        did it work? The rule is in README.md
   python third.py probe          why do the edits not fire on ToolMaze? (measures only, changes nothing)
 
@@ -109,6 +110,11 @@ def fit(model=f"repair/{BASE}", device="cuda", layers=LAYERS, gains=GAINS, most=
     repair.save_weights(src, Path("repair") / NAME, {(best[0]["layer"], "mlp.down_proj"): best[1]}, {"base": BASE, **best[0]})
 
 
+def later():
+    """Round two. In round one each later layer did better, up to the last one tried (25), and first moves were lost first."""
+    fit(layers=(27, 29, 31, 33), gains=(.5, .75, 1.0, 1.5), most=160)
+
+
 def verdict():
     bench.fetch_bfcl()
     entries = {e["id"]: e for e in bench.bfcl_entries()}
@@ -181,7 +187,7 @@ def probe(folders=None, device="cuda", most=60):
 
 
 if __name__ == "__main__":
-    commands = {"states": states, "fit": fit, "verdict": verdict, "probe": probe}
+    commands = {"states": states, "fit": fit, "later": later, "verdict": verdict, "probe": probe}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]]()
