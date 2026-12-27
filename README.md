@@ -75,7 +75,7 @@ it acted with something missing in 40.1% of cases, and the limit was 37.7%.
 - **It guesses slightly more**, by 2 to 5 points. As with any small model, ask the user before payments, deletions or anything else permanent.
 - **It follows detailed instructions slightly worse**, by 1.4 points on IFEval. The drop is small but real.
 - **It is worse at quitting.** On our own hopeless cases it gives up 62% of the time, against 99% for the original.
-- **Thinking off, and Gemma's own tool format, only.** With tools written as JSON in the prompt there is no gain.
+- **Thinking off, and Gemma's own tool format, only.** With thinking on it solves 30.9%, against 32.5% for the original. With tools written as JSON in the prompt there is no gain.
 - **One model.** The first edit's recipe did not improve either benchmark on Qwen3.5-2B, which has the same bug.
 
 ## Smaller files
@@ -84,7 +84,7 @@ GGUF files, run in llama.cpp and scored on all 800 BFCL tasks against the origin
 
 | | Size | Original | Before the correction | **Final version** |
 | --- | ---: | ---: | ---: | ---: |
-| 8-bit | 8.0 GB | 15.4% | 30.3% | |
+| 8-bit | 8.0 GB | 15.4% | 30.3% | **26.9%** |
 | 6-bit | 6.2 GB | 15.9% | 31.1% | **27.3%** |
 | 4-bit | 5.3 GB | 14.6% | 24.5%, loses too much | not planned |
 

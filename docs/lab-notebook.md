@@ -699,7 +699,8 @@ so), and an 8-bit file.
 - Rule 3 passes: 13.8% → 15.6%, so 1.8 points more. It also uses the right tool more often (72.7% → 77.8%), and with the twelve other wordings
   it solves 44 of 200 against 18.
 - **All five rules pass, so `careful-aimed` is published.**
-- Thinking on and the 8-bit file, which have no rule here: not finished yet.
+- With thinking on, which had no rule: 247 of 800 against 260 for the original (-1.6 points, 95% range -4.1 to +0.9). So no gain there, and no clear harm.
+- The 8-bit file passes: 123 → 215 of 800 (15.4% → 26.9%), a gain of 92 tasks where 79 were needed.
 
 ## The finding
 

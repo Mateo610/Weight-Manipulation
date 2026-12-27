@@ -16,6 +16,7 @@ giving up. It is Gemma 4 E4B with two weight matrices edited and no training.
 
 | File | Size | Original at the same size | This model |
 | --- | ---: | ---: | ---: |
+| Q8_0 | 8.0 GB | 15.4% | **26.9%** |
 | Q6_K | 6.2 GB | 15.9% | **27.3%** |
 
 - Turn thinking off, and use Gemma's own tool format. That is what the edits were made for.

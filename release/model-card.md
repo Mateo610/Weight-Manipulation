@@ -87,7 +87,8 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 - It guesses slightly more when something is missing. Ask the user before payments, deletions or anything else permanent.
 - It quits hopeless tasks less often: 62%, against 99% for the original. Use a step limit.
 - It follows detailed instructions slightly worse: 83.3% on IFEval, against 84.7%. Maths is unchanged.
-- ⏳ Thinking on. Images and audio were not tested.
+- Made for thinking off. With thinking on it gains nothing: 30.9% on BFCL, against 32.5% for the original.
+- Images and audio were not tested.
 
 ## Smaller files
 
@@ -95,6 +96,7 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 
 | File | Size | Original | This model |
 | --- | ---: | ---: | ---: |
+| Q8_0 | 8.0 GB | 15.4% | **26.9%** |
 | Q6_K | 6.2 GB | 15.9% | **27.3%** |
 
 4-bit is not offered, because an earlier version lost too much of the gain there.
