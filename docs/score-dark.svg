@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 346" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Tasks solved out of 800: Original 16.0%; Original, told to try again 18.0%; Best of 20 random edits 18.6%; Ordinary fine-tune (LoRA) 22.4%; First edit only 29.5%; Both edits 32.1%; Original, thinking on (slower) 32.5%">
+<rect width="100%" height="100%" fill="#191919"/>
+<text x="16" y="28" font-size="17" font-weight="600" fill="#efefef">Two edited matrices double the score, with no training</text>
+<text x="16" y="50" font-size="13" fill="#9c9c9c">Gemma 4 E4B, share of 800 multi-turn tool tasks solved (BFCL v4)</text>
+<text x="224" y="97.0" font-size="13" text-anchor="end" fill="#9c9c9c">Original</text>
+<path d="M236 82.0H444.1a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#5c5c5c"/>
+<text x="456.1" y="97.0" font-size="13" fill="#efefef">16.0%</text>
+<text x="224" y="133.0" font-size="13" text-anchor="end" fill="#9c9c9c">Original, told to try again</text>
+<path d="M236 118.0H470.6a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#5c5c5c"/>
+<text x="482.6" y="133.0" font-size="13" fill="#efefef">18.0%</text>
+<text x="224" y="169.0" font-size="13" text-anchor="end" fill="#9c9c9c">Best of 20 random edits</text>
+<path d="M236 154.0H478.9a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#5c5c5c"/>
+<text x="490.9" y="169.0" font-size="13" fill="#efefef">18.6%</text>
+<text x="224" y="205.0" font-size="13" text-anchor="end" fill="#9c9c9c">Ordinary fine-tune (LoRA)</text>
+<path d="M236 190.0H528.6a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#5c5c5c"/>
+<text x="540.6" y="205.0" font-size="13" fill="#efefef">22.4%</text>
+<text x="224" y="241.0" font-size="13" text-anchor="end" fill="#9c9c9c">First edit only</text>
+<path d="M236 226.0H623.1a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#5c5c5c"/>
+<text x="635.1" y="241.0" font-size="13" fill="#efefef">29.5%</text>
+<text x="224" y="277.0" font-size="13" text-anchor="end" fill="#efefef" font-weight="600">Both edits</text>
+<path d="M236 262.0H657.9a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#338ced"/>
+<text x="669.9" y="277.0" font-size="13" fill="#efefef" font-weight="600">32.1%</text>
+<text x="224" y="313.0" font-size="13" text-anchor="end" fill="#9c9c9c">Original, thinking on (slower)</text>
+<path d="M236 298.0H662.9a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H236z" fill="#5c5c5c"/>
+<text x="674.9" y="313.0" font-size="13" fill="#efefef">32.5%</text>
+<path d="M236 74V326" stroke="#3a3a3a" stroke-width="1"/>
+</svg>
