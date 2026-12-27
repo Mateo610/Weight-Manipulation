@@ -8,7 +8,7 @@ score on a public benchmark.**
   <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, two edits, final version 29.1%, original with thinking on 32.5%">
 </picture>
 
-> **Status, 27 December 2026:** the final version passed its last tests. It is not published yet. Unfinished parts are marked ⏳.
+> **Status, 27 December 2026:** the final version, **Rebound**, passed all its tests. It is not published yet. Unfinished parts are marked ⏳.
 
 ## The bug
 
@@ -129,7 +129,7 @@ Finished results are kept in this repository and skipped, so to score again from
 
 ## Credits
 
-By Matt Kraus, working with Claude (Anthropic), which wrote most of the code and proposed the edits.
+By Matt Kraus, working with Claude (Anthropic).
 
 [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) inspired the method.
 [Same Error, Different Recovery](https://arxiv.org/abs/2611.11581) and [Retry, Repeat or Quit](https://arxiv.org/abs/2612.08648) study how other

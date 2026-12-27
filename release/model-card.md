@@ -8,7 +8,7 @@ pipeline_tag: image-text-to-text
 tags: [tool-use, function-calling, agents, model-editing, no-training]
 ---
 
-# TryAgain (Gemma 4 E4B)
+# Rebound (Gemma 4 E4B)
 
 A small model that tries again when a tool call fails, instead of giving up. It is Gemma 4 E4B with **two weight matrices edited and no
 training**: no gradients, no fine-tuning, under 1% of the numbers in the model.
@@ -55,7 +55,7 @@ Half of these tasks helped shape the edits. On the other half the score goes fro
 ```python
 from transformers import AutoProcessor, AutoModelForMultimodalLM
 
-name = "Mateo610/TryAgain-gemma-4-E4B"
+name = "Mateo610/Rebound-gemma-4-E4B"
 processor = AutoProcessor.from_pretrained(name)
 model = AutoModelForMultimodalLM.from_pretrained(name, dtype="auto", device_map="auto")
 
@@ -92,7 +92,7 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 
 ## Smaller files
 
-[GGUF files](https://huggingface.co/Mateo610/TryAgain-gemma-4-E4B-GGUF) for llama.cpp. BFCL, 800 tasks:
+[GGUF files](https://huggingface.co/Mateo610/Rebound-gemma-4-E4B-GGUF) for llama.cpp. BFCL, 800 tasks:
 
 | File | Size | Original | This model |
 | --- | ---: | ---: | ---: |
@@ -103,7 +103,7 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 ## More
 
 Every test, including the failures: [github.com/Mateo610/Weight-Manipulation](https://github.com/Mateo610/Weight-Manipulation). By Matt Kraus,
-working with Claude (Anthropic), which wrote most of the code and proposed the edits.
+working with Claude (Anthropic).
 
 Changed from the original: `mlp.down_proj.weight` in layers 23 and 29 (counting from 0), nothing else. Apache 2.0, the same licence as Gemma 4.
 Not affiliated with or endorsed by Google. Gemma is a trademark of Google LLC.
