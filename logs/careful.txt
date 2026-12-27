@@ -88,3 +88,4 @@ careful-full                80          30.4%        1.0%             88        
 careful-half               104          41.7%        0.8%            103          42.6%        2.2%
 careful-aimed              109          34.3%        0.8%            124          40.1%        1.5%
 chosen on even-numbered tasks: careful-aimed. On odd-numbered ones it solves 124 (needs 110), acts with something missing in 40.1% (needs 37.7% or less), step limit 1.5% (needs 5% or less): fails
+pushed: Choose a careful version
