@@ -5,3 +5,5 @@ passes        4. only the two edited matrices differ from Google's files:
 passes        5. the code on the model page works and shows the fix: 
 
 all pass: publish it
+
+no rule: with thinking on, 260 -> 247 of 800. -1.6 points (95% range -4.1 to +0.9)

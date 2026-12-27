@@ -118,3 +118,34 @@ passes        4. only the two edited matrices differ from Google's files:
 passes        5. the code on the model page works and shows the fix: 
 
 all pass: publish it
+pushed: Add the fresh tests with normal settings, and the verdict
+=== part 3: our version with thinking on
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  bfcl 50/800 done, about 53 min left
+  bfcl 100/800 done, about 45 min left
+  bfcl 150/800 done, about 39 min left
+  bfcl 200/800 done, about 37 min left
+  bfcl 250/800 done, about 36 min left
+  bfcl 300/800 done, about 34 min left
+  bfcl 350/800 done, about 31 min left
+  bfcl 400/800 done, about 29 min left
+  bfcl 450/800 done, about 25 min left
+  bfcl 500/800 done, about 21 min left
+  bfcl 550/800 done, about 17 min left
+  bfcl 600/800 done, about 14 min left
+  bfcl 650/800 done, about 10 min left
+  bfcl 700/800 done, about 7 min left
+  bfcl 750/800 done, about 3 min left
+  bfcl 800/800 done, about 0 min left
+
+passes        1. normal settings, at least 75% of the gain: [100, 102] -> [198, 206] of 800, gain 101 (needs 79). +12.6 points (95% range +9.8 to +15.6)
+passes        2. normal settings, at most 5% at the step limit: 0.5%, 0.4%
+passes        3. normal settings, guessing on When2Call, at most 5 points more: 14% (290/2099) -> 16% (327/2099)
+passes        4. only the two edited matrices differ from Google's files: 
+passes        5. the code on the model page works and shows the fix: 
+
+all pass: publish it
+
+no rule: with thinking on, 260 -> 247 of 800. -1.6 points (95% range -4.1 to +0.9)
