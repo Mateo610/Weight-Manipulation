@@ -184,3 +184,32 @@ passes        6. gsm8k, range above -3: -0.2 points (95% range -1.0 to +0.8); so
 passes        6. ifeval, range above -3: -1.4 points (95% range -2.5 to -0.3); solved 77 new, lost 114; p = 0.009 (treats tasks as separate)
 
 careful-aimed passes: ready to release
+pushed: Add the usual checks and the verdict on careful-aimed
+=== part 3: the 6-bit file
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+version: 0.8.0-dev (build 1, commit 060b2fe)
+built with GNU 13.3.0 for Linux x86_64
+  $ /home/mateo610/venv/bin/python /home/mateo610/Desktop/hunt/bench/llama.cpp/convert_hf_to_gguf.py /home/mateo610/Desktop/hunt/repair/careful-aimed --outtype bf16 --outfile /home/mateo610/Desktop/hunt/4bit/careful-aimed.bf16.gguf.partial
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/careful-aimed.bf16.gguf /home/mateo610/Desktop/hunt/4bit/careful-aimed-q6.gguf.partial Q6_K
+made careful-aimed-q6.gguf: 6.20 GB
+
+careful-aimed-q6
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/careful-aimed-q6.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 4 -c 131072 --swa-full --no-context-shift
+  bfcl 50/800 done, about 75 min left
+  bfcl 100/800 done, about 63 min left
+  bfcl 150/800 done, about 53 min left
+  bfcl 200/800 done, about 53 min left
+  bfcl 250/800 done, about 52 min left
+  bfcl 300/800 done, about 51 min left
+  bfcl 350/800 done, about 45 min left
+  bfcl 400/800 done, about 41 min left
+  bfcl 450/800 done, about 37 min left
+  bfcl 500/800 done, about 32 min left
+  bfcl 550/800 done, about 26 min left
+  bfcl 600/800 done, about 21 min left
+  bfcl 650/800 done, about 16 min left
+  bfcl 700/800 done, about 11 min left
+  bfcl 750/800 done, about 5 min left
+  bfcl 800/800 done, about 0 min left
+
+careful-aimed-q6: 127 -> 218, gain 91 (needs 79): passes. +11.4 points (95% range +8.0 to +15.0); solved 107 new, lost 16; p = 1e-17 (treats tasks as separate)

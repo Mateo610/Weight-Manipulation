@@ -167,6 +167,7 @@ BERKELEY (BFCL v4) MULTI-TURN: tasks solved
 
                                 all           base      miss_func     miss_param   long_context    acts after error
 gemma4-e4b            16% (128/800)   26% (53/200)     0% (0/200)   25% (50/200)   12% (25/200)       37% (222/603)
+careful-aimed-q6      27% (218/800)   39% (78/200)   14% (28/200)   36% (71/200)   20% (41/200)      84% (885/1053)
 careful-aimed         29% (233/800)   38% (76/200)   20% (39/200)   38% (77/200)   20% (41/200)     87% (1001/1153)
 careful-full          21% (168/800)   33% (66/200)     2% (3/200)   30% (59/200)   20% (40/200)      87% (921/1060)
 careful-half          26% (207/800)   40% (81/200)     2% (4/200)   39% (78/200)   22% (44/200)     87% (1028/1187)
@@ -227,6 +228,7 @@ Side effects
 
                       calls per task    hit step limit   acts with something missing
 gemma4-e4b                       4.2        1% (5/800)                 32% (131/406)
+careful-aimed-q6                 6.9        1% (8/800)                 39% (158/406)
 careful-aimed                    7.3        1% (9/800)                 37% (151/406)
 careful-full                     6.1        1% (8/800)                 33% (133/406)
 careful-half                     7.0       2% (12/800)                 42% (171/406)
@@ -286,6 +288,7 @@ tune-2                           5.6       2% (14/800)                 33% (133/
 Cost per task (seconds only mean something for runs with --workers 1)
 
                        replies   tokens written   seconds   typical seconds
+careful-aimed-q6          10.7              603     102.9              96.6
 careful-aimed             11.1              611      19.5              16.6
 careful-full              10.0              600      18.4              15.5
 careful-half              10.8              609      19.4              16.3
@@ -334,6 +337,8 @@ rand2-5                   13.4              585      19.6              17.6
 tune-1                     9.7              533      17.1              15.1
 tune-2                     9.7              550      16.7              14.4
 
+careful-aimed-q6: why tasks failed: empty_turn_model_response 249, instance_state_mismatch 210, execution_response_mismatch 76, too_long 42, too_many_steps 5
+careful-aimed-q6 against gemma4-e4b: +11.2 points (95% range +8.0 to +14.8); solved 105 new, lost 15; p = 8.3e-18 (treats tasks as separate)
 careful-aimed: why tasks failed: empty_turn_model_response 236, instance_state_mismatch 214, execution_response_mismatch 69, too_long 41, too_many_steps 7
 careful-aimed against gemma4-e4b: +13.1 points (95% range +9.8 to +16.9); solved 118 new, lost 13; p = 2.4e-22 (treats tasks as separate)
 careful-full: why tasks failed: empty_turn_model_response 383, instance_state_mismatch 154, execution_response_mismatch 56, too_long 33, too_many_steps 6

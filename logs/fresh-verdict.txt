@@ -8,3 +8,4 @@ passes        6. gsm8k, range above -3: -0.2 points (95% range -1.0 to +0.8); so
 passes        6. ifeval, range above -3: -1.4 points (95% range -2.5 to -0.3); solved 77 new, lost 114; p = 0.009 (treats tasks as separate)
 
 careful-aimed passes: ready to release
+careful-aimed-q6: 127 -> 218, gain 91 (needs 79): passes. +11.4 points (95% range +8.0 to +15.0); solved 107 new, lost 16; p = 1e-17 (treats tasks as separate)
