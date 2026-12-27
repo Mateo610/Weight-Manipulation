@@ -583,6 +583,28 @@ Rules written before running this (26 December 2026). Commands: `sharp.sh`.
 - The final rule is the same as for the third edit: on the 400 odd-numbered tasks, at least 124 solved, acts in at most 42.3% of the
   turns where something is missing, and hits the step limit in at most 5%.
 
+### Results, round one
+
+**Not saved, but the cause is confirmed.** Before the correction the trigger was at 0.56 of its after-error strength at moments of
+guessing with nothing gone wrong, and at 0.55 and 0.34 at useful calls and first moves. The correction brings all of these to about zero.
+On tasks it was not fitted on it removes 81% to 85% of the 27 guesses that the edits caused and keeps 98% of retries. But it keeps only 84% to
+86% of the other useful calls and 89% to 92% of useful first moves, where 97% was needed. So part of the gain on BFCL comes from the edit
+making the model readier to act in general, and not only from retrying after errors.
+
+### Round two: what does caution cost?
+
+Rules written before running it (26 December 2026), and after seeing the result above. Commands: `careful.sh`. The checks in round
+one only predict quality, so this scores the versions on BFCL itself. All three edit the same two matrices as `fix-2`:
+
+- `careful-full`: the first edit responds only after an error. `careful-half`: half of that correction. `careful-aimed`: it is quiet only
+  where something is missing.
+- One is chosen on the 400 even-numbered tasks: the one that solves most, among those that act with something missing at most 5 points
+  more often than the original.
+- It passes if, on the 400 odd-numbered tasks, it solves at least 110 (27.5%, which keeps 70% of `fix-2`'s gain), acts with something
+  missing in at most 37.7% of turns (the original: 32.7%, `fix-2`: 52.0%) and hits the step limit in at most 5%.
+- This asks for less score than the earlier rules and for more caution. A pass does not make it better than `fix-2`. It makes it a choice
+  between the two. All three versions are reported.
+
 Results: not run yet.
 
 ## The finding
@@ -631,7 +653,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `fourth.sh`, `sharp.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `fourth.sh`, `sharp.sh`, `careful.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
