@@ -42,6 +42,7 @@ more guessing, so it was not chosen.
 | | Original | **Final version** | Before the correction | Original, thinking on |
 | --- | ---: | ---: | ---: | ---: |
 | [BFCL v4 multi-turn](https://github.com/ShishirPatil/gorilla), 800 long tool-use tasks | 16.0% | **29.1%** | 32.1% | 32.5% |
+| BFCL with normal sampling settings, average of two runs | 12.6% | **25.3%** | | |
 | [Retry, Repeat or Quit](https://github.com/farhab9738/Retry-Repeat-Quit), 96 tasks where a tool fails | 74% | **98%** | 98% | |
 | [When2Call](https://github.com/NVIDIA/When2Call): uses the right tool | 75% | **81%** | 85% | 80% |
 | When2Call: acts although something is missing (lower is better) | 14% | **16%** | 28% | 12% |
@@ -84,7 +85,7 @@ GGUF files, run in llama.cpp and scored on all 800 BFCL tasks against the origin
 | | Size | Original | Before the correction | **Final version** |
 | --- | ---: | ---: | ---: | ---: |
 | 8-bit | 8.0 GB | 15.4% | 30.3% | |
-| 6-bit | 6.2 GB | 15.9% | 31.1% | ⏳ |
+| 6-bit | 6.2 GB | 15.9% | 31.1% | **27.3%** |
 | 4-bit | 5.3 GB | 14.6% | 24.5%, loses too much | not planned |
 
 ## Get the model

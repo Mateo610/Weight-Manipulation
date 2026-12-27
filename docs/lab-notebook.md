@@ -670,7 +670,7 @@ without a rule. If all six hold, the 6-bit file is made and offered if it keeps 
 - BFCL's one sentence for an added tool is harder than most: the original never reacts to it, but does to other sentences 34% of the time. So
   the gain does not depend on that sentence, but the original's 0% there overstates its problem.
 
-The 6-bit file: not finished yet.
+The 6-bit file passes: 127 → 218 of 800 (15.9% → 27.3%), a gain of 91 tasks where 79 were needed.
 
 ## Normal settings, and the files to publish
 
@@ -689,7 +689,14 @@ top_p 0.95 and top_k 64 for Gemma 4. Rules written before running this (27 Decem
 Also run, without a rule: `careful-aimed` with thinking on (if it is clearly worse than the original with thinking on, the model page will say
 so), and an 8-bit file.
 
-Results: not run yet.
+**Results so far (27 December 2026):**
+
+- Rule 1 passes: 100 → 198 and 102 → 206 of 800 (12.6% → 25.3% on average). The gain is 101 tasks against 105 at temperature 0, and 79 were needed.
+  The original loses more from the randomness than the edited model does.
+- Rule 2 passes: 0.5% and 0.4% of tasks hit the step limit.
+- Rule 4 passes: 2 of 2,130 matrices differ, 0.66% of all numbers.
+- Rule 5 passes: with the printed code the original asks for the date again, and ours calls the tool with 06.10.2027.
+- Rule 3, thinking on and the 8-bit file: not finished yet.
 
 ## The finding
 

@@ -11,17 +11,21 @@ from pathlib import Path
 import json
 
 CARD, LICENSE, MODEL = Path("release/model-card.md"), Path("release/LICENSE"), Path("repair/careful-aimed")
+SMALL, SMALL_CARD = {"q6": "Q6_K", "q8": "Q8_0"}, Path("release/gguf-card.md")
 WRITTEN_FOR = "Mateo610/TryAgain-gemma-4-E4B"               # the name used on the page; replaced by the real one
 
 
 def problems():
     out = []
-    if "⏳" in CARD.read_text():
+    if "⏳" in CARD.read_text() + SMALL_CARD.read_text():
         out.append("the model page still has unfinished parts (⏳)")
     for check in ("same", "example"):
         f = Path(f"results/release/{check}.json")
         if not f.exists() or not json.loads(f.read_text())["ok"]:
             out.append(f"the check '{check}' has not passed: python src/release.py {check}")
+    for size, full in SMALL.items():
+        if f"| {full} |" in SMALL_CARD.read_text() and not Path(f"4bit/{MODEL.name}-{size}.gguf").exists():
+            out.append(f"the {full} file is missing from 4bit/")
     if not list(MODEL.glob("*.safetensors")):
         out.append(f"the model is not in {MODEL}")
     return out
@@ -48,10 +52,22 @@ def main():
         api.upload_file(repo_id=repo, path_or_fileobj=str(LICENSE), path_in_repo="LICENSE", commit_message="Add the licence")
         api.upload_file(repo_id=repo, path_or_fileobj=CARD.read_text().replace(WRITTEN_FOR, repo).encode(), path_in_repo="README.md",
                         commit_message="Add the model page")
-        print(f"\nUploaded, and private for now. Look it over: https://huggingface.co/{repo}\nThen: python src/publish.py public")
+        # Only the sizes that the page lists, so a file without a result is never offered.
+        small = f"{repo}-GGUF"
+        api.create_repo(small, private=True, exist_ok=True)
+        for size, full in SMALL.items():
+            if f"| {full} |" in SMALL_CARD.read_text():
+                api.upload_file(repo_id=small, path_or_fileobj=f"4bit/{MODEL.name}-{size}.gguf", path_in_repo=f"{args.name}-{full}.gguf",
+                                commit_message=f"Add {full}")
+        api.upload_file(repo_id=small, path_or_fileobj=str(LICENSE), path_in_repo="LICENSE", commit_message="Add the licence")
+        api.upload_file(repo_id=small, path_or_fileobj=SMALL_CARD.read_text().replace(WRITTEN_FOR, repo).encode(), path_in_repo="README.md",
+                        commit_message="Add the page")
+        print(f"\nUploaded, and private for now. Look them over:\n  https://huggingface.co/{repo}\n  https://huggingface.co/{small}"
+              "\nThen: python src/publish.py public")
     else:
-        api.update_repo_settings(repo, private=False)
-        print(f"Public: https://huggingface.co/{repo}")
+        for r in (repo, f"{repo}-GGUF"):
+            api.update_repo_settings(r, private=False)
+            print(f"Public: https://huggingface.co/{r}")
 
 
 if __name__ == "__main__":

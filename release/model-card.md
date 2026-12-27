@@ -16,7 +16,7 @@ training**: no gradients, no fine-tuning, under 1% of the numbers in the model.
 | Thinking off | Original | This model |
 | --- | ---: | ---: |
 | [BFCL v4 multi-turn](https://github.com/ShishirPatil/gorilla), 800 long tool-use tasks | 16.0% | **29.1%** |
-| The same, with normal sampling settings | ⏳ | ⏳ |
+| The same, with normal sampling settings (average of two runs) | 12.6% | **25.3%** |
 | [Retry, Repeat or Quit](https://github.com/farhab9738/Retry-Repeat-Quit), 96 tasks where a tool fails | 74% | **98%** |
 | [When2Call](https://github.com/NVIDIA/When2Call): uses the right tool | 75% | **81%** |
 | When2Call: acts although something is missing (lower is better) | **14%** | 16% |
@@ -92,7 +92,13 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 
 ## Smaller files
 
-⏳ GGUF
+[GGUF files](https://huggingface.co/Mateo610/TryAgain-gemma-4-E4B-GGUF) for llama.cpp. BFCL, 800 tasks:
+
+| File | Size | Original | This model |
+| --- | ---: | ---: | ---: |
+| Q6_K | 6.2 GB | 15.9% | **27.3%** |
+
+4-bit is not offered, because an earlier version lost too much of the gain there.
 
 ## More
 
