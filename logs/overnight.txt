@@ -149,3 +149,32 @@ passes        5. the code on the model page works and shows the fix:
 all pass: publish it
 
 no rule: with thinking on, 260 -> 247 of 800. -1.6 points (95% range -4.1 to +0.9)
+pushed: Add careful-aimed with thinking on
+=== part 4: the 8-bit file
+ready: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server
+version: 0.8.0-dev (build 1, commit 060b2fe)
+built with GNU 13.3.0 for Linux x86_64
+  $ /home/mateo610/Desktop/hunt/bench/llama.cpp/build/bin/llama-quantize /home/mateo610/Desktop/hunt/4bit/careful-aimed.bf16.gguf /home/mateo610/Desktop/hunt/4bit/careful-aimed-q8.gguf.partial Q8_0
+made careful-aimed-q8.gguf: 8.00 GB
+
+careful-aimed-q8
+  starting: /home/mateo610/pablo-data/engines/llama.cpp/build/bin/llama-server -m /home/mateo610/Desktop/hunt/4bit/careful-aimed-q8.gguf --host 127.0.0.1 --port 8123 -ngl 999 -np 4 -c 131072 --swa-full --no-context-shift
+  bfcl 50/800 done, about 71 min left
+  bfcl 100/800 done, about 64 min left
+  bfcl 150/800 done, about 53 min left
+  bfcl 200/800 done, about 53 min left
+  bfcl 250/800 done, about 52 min left
+  bfcl 300/800 done, about 49 min left
+  bfcl 350/800 done, about 44 min left
+  bfcl 400/800 done, about 39 min left
+  bfcl 450/800 done, about 36 min left
+  bfcl 500/800 done, about 31 min left
+  bfcl 550/800 done, about 25 min left
+  bfcl 600/800 done, about 20 min left
+  bfcl 650/800 done, about 16 min left
+  bfcl 700/800 done, about 11 min left
+  bfcl 750/800 done, about 5 min left
+  bfcl 800/800 done, about 0 min left
+
+careful-aimed-q8: 123 -> 215, gain 92 (needs 79): passes. +11.5 points (95% range +8.0 to +15.1); solved 108 new, lost 16; p = 6e-18 (treats tasks as separate)
+careful-aimed-q6: 127 -> 218, gain 91 (needs 79): passes. +11.4 points (95% range +8.0 to +15.0); solved 107 new, lost 16; p = 1e-17 (treats tasks as separate)

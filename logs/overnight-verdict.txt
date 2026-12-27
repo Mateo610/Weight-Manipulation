@@ -7,3 +7,5 @@ passes        5. the code on the model page works and shows the fix:
 all pass: publish it
 
 no rule: with thinking on, 260 -> 247 of 800. -1.6 points (95% range -4.1 to +0.9)
+careful-aimed-q8: 123 -> 215, gain 92 (needs 79): passes. +11.5 points (95% range +8.0 to +15.1); solved 108 new, lost 16; p = 6e-18 (treats tasks as separate)
+careful-aimed-q6: 127 -> 218, gain 91 (needs 79): passes. +11.4 points (95% range +8.0 to +15.0); solved 107 new, lost 16; p = 1e-17 (treats tasks as separate)
