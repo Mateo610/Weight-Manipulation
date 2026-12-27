@@ -552,7 +552,17 @@ Rules written before running it (26 December 2026). Commands: `fourth.sh`. Each 
 one tried, so this tries layers 27, 29, 31 and 33 with four strengths, and learns from more first moves. The bar and the final
 rule are the same as in round one. This makes 32 settings tried for the third edit. If none passes, work on it stops here.
 
-Results: not run yet.
+**Round two: not saved either.** None of the 16 settings met the bar. The best ones stop more guesses than in round one, but they all
+lose too many useful first moves:
+
+| Layer, gain | Guesses stopped (30% needed) | Useful calls kept (97%) | Useful first moves kept (97%) |
+| --- | ---: | ---: | ---: |
+| 29, 0.5 | 45% | 97% | 91% |
+| 31, 0.5 | 34% | 95% | 93% |
+| 27, 0.75 | 33% | 97% | 91% |
+| 27, 0.5 | 24% | 99% | 94% |
+
+So work on a third matrix stops here, as planned.
 
 ## Sharpening the first edit
 
