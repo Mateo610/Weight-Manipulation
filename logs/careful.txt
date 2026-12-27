@@ -79,3 +79,12 @@ careful-aimed
   bfcl 750/800 done, about 1 min left
   bfcl 800/800 done, about 0 min left
 
+pushed: Add careful-aimed
+                  even: solved  acts, missing  step limit    odd: solved  acts, missing  step limit
+gemma4-e4b                  65          31.9%        0.8%             63          32.7%        0.5%
+fix-d                      120          52.6%       19.5%            116          55.8%       18.2%
+fix-2                      127          50.0%        0.5%            130          52.0%        2.0%
+careful-full                80          30.4%        1.0%             88          35.1%        1.0%
+careful-half               104          41.7%        0.8%            103          42.6%        2.2%
+careful-aimed              109          34.3%        0.8%            124          40.1%        1.5%
+chosen on even-numbered tasks: careful-aimed. On odd-numbered ones it solves 124 (needs 110), acts with something missing in 40.1% (needs 37.7% or less), step limit 1.5% (needs 5% or less): fails
