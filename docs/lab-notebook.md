@@ -652,7 +652,25 @@ half has been used many times. So it gets new questions. Rules written before ru
 `fix-2` and the original with thinking on take the first two tests as well, for comparison. How often it quits hopeless tasks is reported
 without a rule. If all six hold, the 6-bit file is made and offered if it keeps 75% of the gain at the same size, the same rule as before.
 
-Results: not run yet.
+**Result (27 December 2026): `careful-aimed` passes all six.** `fix-2` would have failed the first.
+
+| | Original | `careful-aimed` | `fix-2` | Original, thinking on |
+| --- | ---: | ---: | ---: | ---: |
+| When2Call, right tool when everything is there | 75% | 81% | 85% | 80% |
+| When2Call, acts when the tool is missing | 12% | 13% | 37% | 11% |
+| When2Call, acts when a detail is missing | 16% | 18% | 21% | 14% |
+| Other wordings, solved of 200 | 20 | 53 | 54 | 68 |
+| Other wordings, uses the new tool at once | 34% | 69% | 79% | 76% |
+| Retry, Repeat or Quit | 71 | 94 | 94 | |
+| Hidden scenes: fix, another step, stop, quit | 0, 16, 100, 99% | 68, 74, 100, 62% | 65, 78, 100, 56% | |
+
+- Guessing on When2Call: +2.0 points (95% range +1.3 to +2.8). Small, but not noise.
+- Right tool on When2Call: +5.7 points (+4.2 to +7.3).
+- GSM8K: -0.2 points (-1.0 to +0.8). IFEval: -1.4 points (-2.5 to -0.3), so a small real drop, inside the limit.
+- BFCL's one sentence for an added tool is harder than most: the original never reacts to it, but does to other sentences 34% of the time. So
+  the gain does not depend on that sentence, but the original's 0% there overstates its problem.
+
+The 6-bit file: not finished yet.
 
 ## The finding
 

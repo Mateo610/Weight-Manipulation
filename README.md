@@ -1,15 +1,14 @@
 # Weight-Manipulation
 
-**A small AI model kept giving up on problems it knew how to solve. Editing two of its matrices doubled its score on a public
-benchmark, with no training.**
+**A small AI model kept giving up on problems it knew how to solve. Editing two of its matrices, with no training, nearly doubled its
+score on a public benchmark.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/score-dark.svg">
-  <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, first edit only 29.5%, both edits 32.1%, original with thinking on 32.5%">
+  <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, two edits, final version 29.1%, original with thinking on 32.5%">
 </picture>
 
-> **Status, late December 2026:** the main results are in. A more careful version looks promising but still needs a last round of tests on fresh questions,
-> and the model is not released yet. Unfinished parts are marked ⏳.
+> **Status, 27 December 2026:** the final version passed its last tests. It is not published yet. Unfinished parts are marked ⏳.
 
 ## The bug
 
@@ -29,57 +28,64 @@ Two small edits, worked out directly from the model's own activations. No gradie
 
 | | Where | Trigger | Push |
 | --- | --- | --- | --- |
-| **1. Try again** | `mlp.down_proj`, layer 29 of 42 | a tool just failed in a way that can be fixed | make another call |
+| **1. Try again** | `mlp.down_proj`, layer 29 of 42 | a tool just failed in a way that can be fixed, or a request is ready to start. Quiet when something is missing | make another call |
 | **2. Know when to stop** | `mlp.down_proj`, layer 23 of 42 | the same error keeps coming back | finish |
 
 Layers are counted from 0. Together they touch under 1% of the model's numbers. The first edit alone raised the score but got stuck in loops, which is why there is
-a second.
+a second. Both together then guessed too much, so the first edit's trigger was corrected to stay quiet when something is missing.
 
 ## Results
 
-Thinking off. [BFCL v4 multi-turn](https://github.com/ShishirPatil/gorilla) is Berkeley's public test of long tool-use tasks.
+Thinking off, except in the last column. *Before the correction* is the same two edits without the quieter trigger: a higher score, but far
+more guessing, so it was not chosen.
 
-| | Original | First edit | **Both edits** | Careful version |
+| | Original | **Final version** | Before the correction | Original, thinking on |
 | --- | ---: | ---: | ---: | ---: |
-| BFCL, all 800 tasks | 16.0% | 29.5% | **32.1%** | 29.1% |
-| BFCL, the 400 tasks the second edit never saw | 15.8% | 29.0% | **32.5%** | 31.0% |
-| Runs that hit the step limit | 1% | 19% | **1%** | 1% |
-| Acts although something is missing (lower is better) | 32% | 54% | **51%** | **37%** |
-| [Retry, Repeat or Quit](https://github.com/farhab9738/Retry-Repeat-Quit), 96 tasks | 74% | 97% | **98%** | ⏳ |
-| [ToolMaze](https://github.com/Zhudongsheng75/ToolMaze), 1,600 tasks where a tool breaks | 3.4% | 3.4% | **3.4%** | |
-| Maths (GSM8K) | 93.3% | 93.3% | **92.8%** | ⏳ |
-| Following instructions (IFEval) | 86.5% | 84.7% | **85.0%** | ⏳ |
+| [BFCL v4 multi-turn](https://github.com/ShishirPatil/gorilla), 800 long tool-use tasks | 16.0% | **29.1%** | 32.1% | 32.5% |
+| [Retry, Repeat or Quit](https://github.com/farhab9738/Retry-Repeat-Quit), 96 tasks where a tool fails | 74% | **98%** | 98% | |
+| [When2Call](https://github.com/NVIDIA/When2Call): uses the right tool | 75% | **81%** | 85% | 80% |
+| When2Call: acts although something is missing (lower is better) | 14% | **16%** | 28% | 12% |
+| BFCL: acts although something is missing (lower is better) | 32% | **37%** | 51% | 40% |
+| Maths (GSM8K) | 93.3% | **93.2%** | 92.8% | |
+| Following instructions (IFEval), five replies per prompt | 84.7% | **83.3%** | | |
+
+When2Call was the last check: 3,394 requests that nothing here was fitted on, scored on the model's first move. That is our own scoring, not the
+benchmark's multiple-choice one.
 
 **Is it really the edits?**
 
-- **First edit:** 20 random edits of the same size, in the same matrix, scored 13.3% to 18.6%. None came close to 29.5%.
-- **Second edit:** it beat five random ones on the tasks it never saw, but one came within 2 tasks. So part of its extra score could be luck.
-  No random edit stopped the looping as well.
+- **Random edits:** 20 random versions of the first edit, same size and same matrix, scored 13.3% to 18.6%.
+- **What the second edit does:** it stops loops. Runs that hit the step limit fell from 19% to 1%, and five random versions left 5% to 24%. It is
+  not clear that it adds points of its own: one random version scored as high.
+- **Benchmark wording:** BFCL always announces a new tool with the same sentence. With twelve other sentences, the final version still
+  solved 53 of those 200 tasks, against 20 for the original.
 - **Fine-tuning:** an ordinary LoRA on the same practice scenes reached 22.4%. A second one, also taught when to
   quit, fell to 8.9%. Each was trained once with standard settings, so a better one may exist.
-- **Thinking mode** scores about the same as both edits, but the original writes about seven times as much with it on.
+- **Thinking mode** scores a little higher, but the original writes about seven times as much with it on.
 
-Where a test had a pass mark, it was written down before the run.
+The pass marks were written down before each test. The final version passed all of the last ones. It had missed an earlier one: on BFCL's held-out half
+it acted with something missing in 40.1% of cases, and the limit was 37.7%.
 
 ## What it does not do
 
-- **It is not better at every kind of broken tool.** ToolMaze did not move at all. After an error there, the original usually makes another
-  call, just the wrong one, and these edits decide *whether* to act, not *which* action to take.
-- **It guesses more.** When a detail or tool is missing, it acts 51% of the time, against 32% for the original. The careful version cuts this
-  to 37%, about the same as thinking mode (40%), but just missed the limit we had set for it. Whichever is released, ask the user before payments, deletions or anything else permanent.
-- **It is worse at quitting.** On our own hopeless cases it gives up 56% of the time, against 99% for the original.
-- **Thinking off, and Gemma's own tool format, only.**
+- **It is not better at every kind of broken tool.** [ToolMaze](https://github.com/Zhudongsheng75/ToolMaze) did not move at all with the version
+  before the correction (3.4% before and after). The original usually makes another call there, just the wrong one, and these edits decide
+  *whether* to act, not *which* action to take.
+- **It guesses slightly more**, by 2 to 5 points. As with any small model, ask the user before payments, deletions or anything else permanent.
+- **It follows detailed instructions slightly worse**, by 1.4 points on IFEval. The drop is small but real.
+- **It is worse at quitting.** On our own hopeless cases it gives up 62% of the time, against 99% for the original.
+- **Thinking off, and Gemma's own tool format, only.** With tools written as JSON in the prompt there is no gain.
 - **One model.** The first edit's recipe did not improve either benchmark on Qwen3.5-2B, which has the same bug.
 
 ## Smaller files
 
 GGUF files, run in llama.cpp and scored on all 800 BFCL tasks against the original at the same size:
 
-| | Size | Original | Both edits | |
-| --- | ---: | ---: | ---: | --- |
-| 8-bit | 8.0 GB | 15.4% | 30.3% | keeps the gain |
-| **6-bit** | 6.2 GB | 15.9% | **31.1%** | keeps the gain, the smallest that does |
-| 4-bit | 5.3 GB | 14.6% | 24.5% | loses too much, so it will not be released |
+| | Size | Original | Before the correction | **Final version** |
+| --- | ---: | ---: | ---: | ---: |
+| 8-bit | 8.0 GB | 15.4% | 30.3% | |
+| 6-bit | 6.2 GB | 15.9% | 31.1% | ⏳ |
+| 4-bit | 5.3 GB | 14.6% | 24.5%, loses too much | not planned |
 
 ## Get the model
 
@@ -98,11 +104,13 @@ python src/test_hunt.py                                  # quick checks, no GPU
 python src/repair.py save fix-d --layers 29 --gain 2 --download   # first edit, saved in repair/fix-d
 python src/second.py states                              # moments the second edit learns from
 python src/second.py gentler                             # second edit, saved in repair/fix-2
+python src/sharpen.py states && python src/sharpen.py build   # the correction: the final version is repair/careful-aimed
 
 # score them
 python src/bench.py check                                # the benchmark's own answers must all pass
-python src/bench.py run --only gemma4-e4b fix-d fix-2
+python src/bench.py run --only gemma4-e4b careful-aimed
 python src/bench.py report
+python src/fresh.py run --only gemma4-e4b careful-aimed   # When2Call and the other wordings
 ```
 
 Finished results are kept in this repository and skipped, so to score again from scratch add `--out` with a new folder.

@@ -18,17 +18,17 @@ def solved(name):
 def bars():
     return [("Original", solved("gemma4-e4b")), ("Original, told to try again", solved("gemma4-e4b-rule")),
             ("Best of 20 random edits", max(solved(f"rand-{i}") for i in range(1, 21))), ("Ordinary fine-tune (LoRA)", solved("tune-1")),
-            ("First edit only", solved("fix-d")), ("Both edits", solved("fix-2")), ("Original, thinking on (slower)", solved("gemma4-e4b-think"))]
+            ("Two edits, final version", solved("careful-aimed")), ("Original, thinking on (slower)", solved("gemma4-e4b-think"))]
 
 
-def draw(look, rows, star="Both edits"):
+def draw(look, rows, star="Two edits, final version"):
     left, top, step, thick, right, width = 236, 74, 36, 20, 700, 760
     x = lambda v: left + (right - left) * v / 35
     bottom = top + step * len(rows)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {bottom + 20}" font-family="{FONT}" role="img" '
            f'aria-label="Tasks solved out of 800: ' + "; ".join(f"{n} {v:.1f}%" for n, v in rows) + '">',
            f'<rect width="100%" height="100%" fill="{look["page"]}"/>',
-           f'<text x="16" y="28" font-size="17" font-weight="600" fill="{look["ink"]}">Two edited matrices double the score, with no training</text>',
+           f'<text x="16" y="28" font-size="17" font-weight="600" fill="{look["ink"]}">Two edited matrices nearly double the score, with no training</text>',
            f'<text x="16" y="50" font-size="13" fill="{look["quiet"]}">Gemma 4 E4B, share of 800 multi-turn tool tasks solved (BFCL v4)</text>']
     for i, (name, v) in enumerate(rows):
         y, bold = top + step * i + (step - thick) / 2, name == star
