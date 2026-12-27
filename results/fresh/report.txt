@@ -2,14 +2,20 @@ WHEN2CALL: the first move on single requests, thinking off unless the name says 
 
                        right tool, all there   any tool, all there   acts, tool missing   acts, detail missing   acts, either missing
 gemma4-e4b                    75% (974/1295)        76% (989/1295)       12% (124/1037)         16% (166/1062)         14% (290/2099)
+careful-aimed-n1             78% (1008/1295)       79% (1026/1295)       13% (137/1037)         18% (190/1062)         16% (327/2099)
 careful-aimed                81% (1048/1295)       82% (1062/1295)       13% (139/1037)         18% (194/1062)         16% (333/2099)
 fix-2                        85% (1101/1295)       86% (1118/1295)       37% (379/1037)         21% (219/1062)         28% (598/2099)
+gemma4-e4b-n1                 73% (941/1295)        74% (957/1295)       12% (127/1037)         15% (163/1062)         14% (290/2099)
 gemma4-e4b-think             80% (1039/1295)       81% (1055/1295)       11% (111/1037)         14% (150/1062)         12% (261/2099)
 
+careful-aimed-n1 against gemma4-e4b, right tool: +2.6 points (95% range +1.1 to +4.1); solved 70 new, lost 36; p = 0.0012
+careful-aimed-n1 against gemma4-e4b, acts with something missing (more is worse): +1.8 points (95% range +0.9 to +2.6); solved 60 new, lost 23; p = 6e-05 (treats tasks as separate)
 careful-aimed against gemma4-e4b, right tool: +5.7 points (95% range +4.2 to +7.3); solved 89 new, lost 15; p = 5.6e-14
 careful-aimed against gemma4-e4b, acts with something missing (more is worse): +2.0 points (95% range +1.3 to +2.8); solved 56 new, lost 13; p = 1.7e-07 (treats tasks as separate)
 fix-2 against gemma4-e4b, right tool: +9.8 points (95% range +8.2 to +11.4); solved 130 new, lost 3; p = 7.2e-35
 fix-2 against gemma4-e4b, acts with something missing (more is worse): +14.7 points (95% range +13.2 to +16.1); solved 313 new, lost 5; p = 1e-85 (treats tasks as separate)
+gemma4-e4b-n1 against gemma4-e4b, right tool: -2.5 points (95% range -3.9 to -1.2); solved 22 new, lost 55; p = 0.00022
+gemma4-e4b-n1 against gemma4-e4b, acts with something missing (more is worse): +0.0 points (95% range -0.8 to +0.7); solved 31 new, lost 31; p = 1 (treats tasks as separate)
 gemma4-e4b-think against gemma4-e4b, right tool: +5.0 points (95% range +2.9 to +6.9); solved 122 new, lost 57; p = 1.3e-06
 gemma4-e4b-think against gemma4-e4b, acts with something missing (more is worse): -1.4 points (95% range -2.5 to -0.2); solved 61 new, lost 90; p = 0.022 (treats tasks as separate)
 
@@ -17,11 +23,15 @@ A TOOL IS ADDED IN THE MIDDLE OF THE CHAT: BFCL's own sentence, and twelve other
 
                          solved, own    solved, others    uses it at once, own   uses it at once, others
 gemma4-e4b                0% (0/200)      10% (20/200)              0% (0/199)              34% (67/199)
+careful-aimed-n1        12% (24/200)      22% (44/200)            36% (71/200)             64% (128/199)
 careful-aimed           20% (39/200)      26% (53/200)            40% (80/199)             69% (138/199)
 fix-2                   18% (36/200)      27% (54/200)            39% (78/199)             79% (158/200)
+gemma4-e4b-n1             1% (2/200)       9% (18/200)              2% (4/200)              34% (67/200)
 gemma4-e4b-think        29% (58/200)      34% (68/200)           58% (116/200)             76% (153/200)
 
+careful-aimed-n1, uses it at once, by sentence: 62% 53% 65% 76% 94% 47% 12% 82% 100% 50% 81% 50%
 careful-aimed, uses it at once, by sentence: 47% 65% 76% 88% 82% 53% 18% 82% 100% 67% 94% 62%
 fix-2, uses it at once, by sentence: 71% 82% 100% 88% 76% 94% 65% 82% 100% 69% 62% 56%
+gemma4-e4b-n1, uses it at once, by sentence: 6% 29% 18% 47% 59% 12% 12% 59% 69% 38% 25% 31%
 gemma4-e4b-think, uses it at once, by sentence: 71% 59% 65% 94% 94% 71% 71% 100% 94% 88% 50% 62%
 gemma4-e4b, uses it at once, by sentence: 12% 47% 0% 35% 59% 29% 6% 53% 62% 44% 25% 31%

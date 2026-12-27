@@ -94,3 +94,27 @@ careful-aimed
   bfcl 750/800 done, about 1 min left
   bfcl 800/800 done, about 0 min left
 
+pushed: Add careful-aimed with normal settings, run 2
+
+gemma4-e4b
+  starting: vllm serve google/gemma-4-E4B-it --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  when2call done in 231s: right tool when all is there 73% (941/1295), acts when a tool is missing 12% (127/1037), acts when a detail is missing 15% (163/1062)
+  wording 50/200 done, about 4 min left
+  wording 100/200 done, about 2 min left
+  wording 150/200 done, about 1 min left
+  wording 200/200 done, about 0 min left
+
+careful-aimed
+  starting: vllm serve /home/mateo610/Desktop/hunt/repair/careful-aimed --host 127.0.0.1 --port 8123 --max-model-len 32768 --gpu-memory-utilization 0.92 --language-model-only
+  when2call done in 226s: right tool when all is there 78% (1008/1295), acts when a tool is missing 13% (137/1037), acts when a detail is missing 18% (190/1062)
+  wording 50/200 done, about 6 min left
+  wording 100/200 done, about 3 min left
+  wording 150/200 done, about 1 min left
+  wording 200/200 done, about 0 min left
+passes        1. normal settings, at least 75% of the gain: [100, 102] -> [198, 206] of 800, gain 101 (needs 79). +12.6 points (95% range +9.8 to +15.6)
+passes        2. normal settings, at most 5% at the step limit: 0.5%, 0.4%
+passes        3. normal settings, guessing on When2Call, at most 5 points more: 14% (290/2099) -> 16% (327/2099)
+passes        4. only the two edited matrices differ from Google's files: 
+passes        5. the code on the model page works and shows the fix: 
+
+all pass: publish it

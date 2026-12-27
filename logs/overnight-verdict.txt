@@ -1,0 +1,7 @@
+passes        1. normal settings, at least 75% of the gain: [100, 102] -> [198, 206] of 800, gain 101 (needs 79). +12.6 points (95% range +9.8 to +15.6)
+passes        2. normal settings, at most 5% at the step limit: 0.5%, 0.4%
+passes        3. normal settings, guessing on When2Call, at most 5 points more: 14% (290/2099) -> 16% (327/2099)
+passes        4. only the two edited matrices differ from Google's files: 
+passes        5. the code on the model page works and shows the fix: 
+
+all pass: publish it
