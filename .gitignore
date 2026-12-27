@@ -18,3 +18,4 @@ benchmarks_trial/
 repair/second-states.json
 repair/third-states.json
 maze_probe/
+repair/sharpen-states.json

@@ -554,6 +554,27 @@ rule are the same as in round one. This makes 32 settings tried for the third ed
 
 Results: not run yet.
 
+## Sharpening the first edit
+
+The first edit is meant to respond after an error. But of the 78 turns where `fix-2` acts with something missing and the
+original does not, 59 are in conversations where no error has happened yet. So most of the extra guessing comes from the first
+edit's trigger going off when it should not, and the better repair is to correct that trigger and not to add a matrix that
+cancels it.
+
+Task by task on all 800, `fix-2` solves 134 that the original does not and loses 5. Where a detail is missing at first, it solves
+40.5% against 25.0%. So the extra guessing is real, but on BFCL it does not make those tasks come out worse overall.
+
+Rules written before running this (26 December 2026). Commands: `sharp.sh`.
+
+- `fix-4` is `fix-2` with the first edit's trigger corrected by least squares: close to zero where nothing has gone wrong, unchanged
+  right after an error. It edits the same two matrices. It is fitted on `fix-2`'s saved runs of even-numbered tasks.
+- Six settings are tried. One is saved only if, on tasks it was not fitted on, it removes at least 50% of the guesses that the edits
+  caused and keeps at least 97% of retries after an error, of other useful calls and of useful first moves.
+- The final rule is the same as for the third edit: on the 400 odd-numbered tasks, at least 124 solved, acts in at most 42.3% of the
+  turns where something is missing, and hits the step limit in at most 5%.
+
+Results: not run yet.
+
 ## The finding
 
 When a tool rejects a call and explains what to fix, **Gemma 4 E4B gives up instead
@@ -600,7 +621,7 @@ there; something stops the model from using it.
 | `hunt.py` | Tests models normally and with a suspected blocker bypassed, then ranks the gaps |
 | `repair.py` | Diagnoses the bug layer by layer and tries closed-form, rank-one weight edits |
 | `scenes.py` | Error scenarios: practice ones guide the edit, hidden ones only score it |
-| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `fourth.sh`, `benchmarks.sh` | The exact commands behind each set of results |
+| `round3.sh`, `round4.sh`, `round5.sh`, `round6.sh`, `final.sh`, `next.sh`, `more.sh`, `qwen.sh`, `strong.sh`, `later.sh`, `extra.sh`, `tonight.sh`, `maze.sh`, `last.sh`, `third.sh`, `fourth.sh`, `sharp.sh`, `benchmarks.sh` | The exact commands behind each set of results |
 | `skills.py` | Maths and instruction following, original against edited |
 | `scan.py`, `models-scan.json` | Looks for the same bug in other small models |
 | `bench.py` | Runs two public benchmarks on the original and edited models |
@@ -610,6 +631,7 @@ there; something stops the model from using it.
 | `maze.py` | Runs ToolMaze |
 | `second.py` | Fits the second edit on real transcripts |
 | `third.py` | Fits the third edit, and measures the first one on ToolMaze moments |
+| `sharpen.py` | Corrects the first edit so that it responds only after an error |
 | `models.json` | The models under test |
 | `test_hunt.py` | Checks that need no GPU |
 
