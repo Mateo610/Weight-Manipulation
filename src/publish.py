@@ -12,7 +12,7 @@ import json
 
 CARD, LICENSE, MODEL = Path("release/model-card.md"), Path("release/LICENSE"), Path("repair/careful-aimed")
 SMALL, SMALL_CARD = {"q6": "Q6_K", "q8": "Q8_0"}, Path("release/gguf-card.md")
-WRITTEN_FOR = "Mateo610/Rebound-gemma-4-E4B"               # the name used on the page; replaced by the real one
+WRITTEN_FOR = "Wasabipapi223/Rebound-gemma-4-E4B"               # the name used on the page; replaced by the real one
 
 
 def problems():

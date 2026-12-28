@@ -8,7 +8,8 @@ score on a public benchmark.**
   <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, two edits, final version 29.1%, original with thinking on 32.5%">
 </picture>
 
-> **Status, 27 December 2026:** the final version, **Rebound**, passed all its tests. It is not published yet. Unfinished parts are marked ⏳.
+> **The model is called Rebound.** Get it on Hugging Face: [full model](https://huggingface.co/Wasabipapi223/Rebound-gemma-4-E4B) or
+> [smaller GGUF files](https://huggingface.co/Wasabipapi223/Rebound-gemma-4-E4B-GGUF).
 
 ## The original bug
 
@@ -90,7 +91,8 @@ GGUF files, run in llama.cpp and scored on all 800 BFCL tasks against the origin
 
 ## Get the model
 
-⏳ Not published yet. The Hugging Face link will go here.
+- [Rebound-gemma-4-E4B](https://huggingface.co/Wasabipapi223/Rebound-gemma-4-E4B), the full model
+- [Rebound-gemma-4-E4B-GGUF](https://huggingface.co/Wasabipapi223/Rebound-gemma-4-E4B-GGUF), 8-bit and 6-bit files for llama.cpp
 
 ## Reproduce it
 

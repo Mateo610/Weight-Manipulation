@@ -55,7 +55,7 @@ Half of these tasks helped shape the edits. On the other half the score goes fro
 ```python
 from transformers import AutoProcessor, AutoModelForMultimodalLM
 
-name = "Mateo610/Rebound-gemma-4-E4B"
+name = "Wasabipapi223/Rebound-gemma-4-E4B"
 processor = AutoProcessor.from_pretrained(name)
 model = AutoModelForMultimodalLM.from_pretrained(name, dtype="auto", device_map="auto")
 
@@ -92,7 +92,7 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 
 ## Smaller files
 
-[GGUF files](https://huggingface.co/Mateo610/Rebound-gemma-4-E4B-GGUF) for llama.cpp. BFCL, 800 tasks:
+[GGUF files](https://huggingface.co/Wasabipapi223/Rebound-gemma-4-E4B-GGUF) for llama.cpp. BFCL, 800 tasks:
 
 | File | Size | Original | This model |
 | --- | ---: | ---: | ---: |
