@@ -4,6 +4,7 @@
   hf auth login                        once, with a token that can write
   python src/publish.py upload         check everything, then upload to a private page
   python src/publish.py public         make that page public
+  python src/publish.py pages          update only the text of both pages, and drop their old versions
 """
 import argparse, sys
 from pathlib import Path
@@ -33,7 +34,7 @@ def problems():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["upload", "public"])
+    p.add_argument("command", choices=["upload", "public", "pages"])
     p.add_argument("--name", default=WRITTEN_FOR.split("/")[1])
     args = p.parse_args()
     from huggingface_hub import HfApi
@@ -42,7 +43,13 @@ def main():
         repo = f"{api.whoami()['name']}/{args.name}"
     except Exception:
         sys.exit("Not signed in to Hugging Face. Run this first: hf auth login")
-    if args.command == "upload":
+    if args.command == "pages":
+        for r, card in ((repo, CARD), (f"{repo}-GGUF", SMALL_CARD)):
+            api.upload_file(repo_id=r, path_or_fileobj=card.read_text().replace(WRITTEN_FOR, repo).encode(), path_in_repo="README.md",
+                            commit_message="Update the page")
+            api.super_squash_history(repo_id=r, commit_message="Add the model")
+            print(f"Updated: https://huggingface.co/{r}")
+    elif args.command == "upload":
         found = problems()
         if found:
             sys.exit("Nothing was uploaded:\n- " + "\n- ".join(found))
