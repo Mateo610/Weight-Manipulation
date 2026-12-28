@@ -103,7 +103,7 @@ print(processor.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_token
 
 ## More
 
-Every test, including the failures: [github.com/Mateo610/Weight-Manipulation](https://github.com/Mateo610/Weight-Manipulation). By Wasabipapi223,
+Every test, including the failures: [github.com/Mateo610/Weight-Manipulation](https://github.com/Mateo610/Weight-Manipulation). By Matt Kraus,
 working with Claude (Anthropic).
 
 Changed from the original: `mlp.down_proj.weight` in layers 23 and 29 (counting from 0), nothing else. Apache 2.0, the same licence as Gemma 4.
