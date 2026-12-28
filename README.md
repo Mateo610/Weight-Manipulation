@@ -5,7 +5,7 @@ score on a public benchmark.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/score-dark.svg">
-  <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, two edits, final version 29.1%, original with thinking on 32.5%">
+  <img src="docs/score-light.svg" width="760" alt="Tasks solved out of 800 on BFCL v4 multi-turn: original 16.0%, original told to try again 18.0%, best of 20 random edits 18.6%, ordinary fine-tune 22.4%, Rebound (two edits) 29.1%, original with thinking on 32.5%">
 </picture>
 
 > **The model is called Rebound.** Get it on Hugging Face: [full model](https://huggingface.co/Wasabipapi223/Rebound-gemma-4-E4B) or

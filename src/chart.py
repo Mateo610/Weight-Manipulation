@@ -18,10 +18,10 @@ def solved(name):
 def bars():
     return [("Original", solved("gemma4-e4b")), ("Original, told to try again", solved("gemma4-e4b-rule")),
             ("Best of 20 random edits", max(solved(f"rand-{i}") for i in range(1, 21))), ("Ordinary fine-tune (LoRA)", solved("tune-1")),
-            ("Two edits, final version", solved("careful-aimed")), ("Original, thinking on (slower)", solved("gemma4-e4b-think"))]
+            ("Rebound (two edits)", solved("careful-aimed")), ("Original, thinking on (slower)", solved("gemma4-e4b-think"))]
 
 
-def draw(look, rows, star="Two edits, final version"):
+def draw(look, rows, star="Rebound (two edits)"):
     left, top, step, thick, right, width = 236, 74, 36, 20, 700, 760
     x = lambda v: left + (right - left) * v / 35
     bottom = top + step * len(rows)
